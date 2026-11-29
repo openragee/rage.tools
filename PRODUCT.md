@@ -72,7 +72,7 @@ Undecided:
 
 ## Evidence on Hand
 
-- `data/gta6/natives.json`: 6,798 natives of GTA VI Xbox 1.0.2.1 (merged 2026-11-28), 2,778 of them named.
+- `data/gta6/natives.json`: 6,798 natives of GTA VI Xbox 1.0.2.1 (merged 2026-11-28), 3,276 of them named.
 - `data/gta6/handlers.tsv`: script and call counts per native.
 - No catalogue data, no images, no testimonials, no usage numbers. Future work must not invent any.
 
