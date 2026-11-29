@@ -194,7 +194,7 @@ A 9px rounded square in a status colour. It leads each list row, sits beside the
 
 ### Picture card
 
-A panel with a picture frame over a caption. The frame is a soft radial gradient from raised to panel, square for vehicles and objects, 4:3 for weapons and 3:4 for peds, where the square render is cropped to the long subject. Until a picture loads, or where none was made, the frame shows the section's icon in a dim stroke; a picture fades in over 0.3s and grows 5% under the pointer. The caption is the model name in the data face and a meta line: the group and, for vehicles and weapons, the part count. The selected card takes the selected tint and a red border and name. Arrow keys move through the grid by card and by row.
+A panel with a picture frame over a caption. The frame is a soft radial gradient from raised to panel, square, but 4:3 for weapons, where the square render is cropped to the long subject. Until a picture loads, or where none was made, the frame shows the section's icon in a dim stroke; a picture fades in over 0.3s and grows 5% under the pointer. The caption is the model name in the data face and a meta line: the group and, for vehicles and weapons, the part count. The selected card takes the selected tint and a red border and name. Arrow keys move through the grid by card and by row.
 
 ### Native map
 

@@ -244,15 +244,17 @@ body.sel .pics #cdetail { display: block; }
 .card.on { border-color: var(--accent); background: var(--sel); }
 .card:focus-visible { outline-offset: 1px; border-radius: 10px; }
 .ph { position: relative; aspect-ratio: 1; display: grid; place-items: center; overflow: hidden; background: radial-gradient(110% 85% at 50% 30%, #242a34 0%, #1a1e25 55%, var(--panel) 100%); }
-/* a long weapon fills a wide frame, a standing ped a tall one: the square picture is cropped to it */
-[data-kind=weapons] .ph { aspect-ratio: 4 / 3; } [data-kind=peds] .ph { aspect-ratio: 3 / 4; }
-:is([data-kind=weapons], [data-kind=peds]) .ph img { inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* a long weapon fills a wide frame: the square picture is cropped to it */
+[data-kind=weapons] .ph { aspect-ratio: 4 / 3; }
+[data-kind=weapons] .ph img { inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .ph > .i { width: 30px; height: 30px; color: #343a45; stroke-width: 1.4; }
 .ph img { position: absolute; inset: 6%; width: 88%; height: 88%; object-fit: contain; opacity: 0; transition: opacity .3s, transform .3s cubic-bezier(.2, .7, .3, 1); }
 .ph img.in { opacity: 1; }
 .card:hover .ph img { transform: scale(1.05); }
-.cap { display: grid; gap: 1px; padding: 9px 11px 10px; border-top: 1px solid var(--line-soft); }
-.cap .nm { font: 600 13px/1.35 var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cap { display: flex; flex-direction: column; gap: 2px; padding: 9px 11px 10px; border-top: 1px solid var(--line-soft); }
+.cap .nm { font: 600 13px/1.35 var(--mono); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.cap small { margin-top: auto; }
+.cap { flex: 1; }
 .card.on .cap .nm { color: var(--accent); }
 .cap small { display: flex; gap: 8px; font-size: 12px; color: var(--dim); min-width: 0; }
 .cap small span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
