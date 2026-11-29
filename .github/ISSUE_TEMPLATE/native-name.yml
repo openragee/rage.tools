@@ -1,0 +1,50 @@
+name: Submit a native's name
+description: Propose a name for a GTA VI script native and choose how you are credited.
+title: "Name for 0x"
+labels: ["native-name"]
+body:
+  - type: input
+    id: hash
+    attributes:
+      label: Native hash
+      description: The 64-bit hash as the site shows it.
+      placeholder: "0x004EEA922F2370BD"
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: Proposed name
+      description: Upper case with underscores, as natives are written.
+      placeholder: SET_HELI_SHOOT_RATE_MODIFIER
+    validations:
+      required: true
+  - type: input
+    id: namespace
+    attributes:
+      label: Namespace
+      description: Leave empty if you do not know it.
+      placeholder: TASK
+  - type: textarea
+    id: evidence
+    attributes:
+      label: How you found it
+      description: A script that calls it, what its handler does, or the same native in another RAGE game. Do not paste leaked source code or game files.
+    validations:
+      required: true
+  - type: dropdown
+    id: credit
+    attributes:
+      label: Credit
+      description: How the site names you beside this native.
+      options:
+        - My GitHub username
+        - Another name (write it below)
+        - Anonymous
+    validations:
+      required: true
+  - type: input
+    id: credit_name
+    attributes:
+      label: Name to credit
+      description: Only if you chose another name. At most 40 characters.

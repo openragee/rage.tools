@@ -1,0 +1,670 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Reference for modding RAGE games: GTA VI script natives, hash tools and links.">
+<meta name="theme-color" content="#101216">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%23ff4d6a'/%3E%3Cpath d='M5 12V4h3.2a2.4 2.4 0 0 1 .6 4.7L11 12' fill='none' stroke='%23101216' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>rage.tools</title>
+<style>
+:root {
+  --bg: #101216; --panel: #171a1f; --raised: #1f232a; --line: #2a2f38; --line-soft: #20242b;
+  --text: #e8ebf1; --dim: #9aa3b2;
+  --accent: #ff4d6a; --accent-ink: #1c060a; --sel: #2a1a21;
+  --ok: #35c48d; --warn: #f0b243; --none: #5d6675;
+  --ui: system-ui, "Segoe UI Variable Text", "Segoe UI", -apple-system, "Helvetica Neue", sans-serif;
+  --mono: "Cascadia Mono", "SF Mono", "JetBrains Mono", Consolas, Menlo, monospace;
+  --head: 52px; --rail: 208px;
+}
+* { box-sizing: border-box; }
+html { color-scheme: dark; scrollbar-color: var(--line) var(--bg); scroll-padding-top: calc(var(--head) + 110px); }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 var(--ui); font-variant-numeric: tabular-nums; }
+::selection { background: var(--accent); color: var(--accent-ink); }
+a { color: inherit; text-decoration: none; }
+button, input, select, textarea { font: inherit; color: inherit; caret-color: var(--accent); }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+h1, h2, h3 { margin: 0; font-weight: 650; letter-spacing: -.01em; text-wrap: balance; }
+[hidden] { display: none !important; }
+mark { background: none; color: var(--accent); }
+.i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+kbd { font: 11px var(--mono); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--dim); }
+
+/* shell */
+.top { position: fixed; inset: 0 0 auto 0; z-index: 6; height: var(--head); display: flex; align-items: center; gap: 14px; padding: 0 16px 0 0; background: var(--panel); border-bottom: 1px solid var(--line); }
+.brand { width: var(--rail); flex: none; padding-left: 18px; font-size: 18px; font-weight: 700; letter-spacing: -.02em; }
+.brand i { font-style: normal; color: var(--accent); }
+.game { flex: none; display: flex; align-items: center; gap: 7px; border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; font-size: 13px; font-weight: 600; }
+.game::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.find { flex: 1 1 280px; max-width: 620px; min-width: 0; display: flex; align-items: center; gap: 8px; background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 0 10px; color: var(--dim); }
+.find:focus-within { border-color: var(--accent); }
+.find input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; padding: 8px 0; color: var(--text); }
+.find input::placeholder { color: var(--dim); }
+.build { margin-left: auto; font-size: 12px; color: var(--dim); white-space: nowrap; }
+.rail { position: fixed; inset: var(--head) auto 0 0; z-index: 5; width: var(--rail); padding: 10px 8px; background: var(--panel); border-right: 1px solid var(--line); overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
+.rail a, .rail span { display: flex; align-items: center; gap: 11px; padding: 8px 10px; border-radius: 7px; color: var(--dim); font-weight: 550; }
+.rail a:hover { color: var(--text); background: var(--raised); }
+.rail a.on { color: var(--text); background: var(--sel); }
+.rail a.on .i { color: var(--accent); }
+.rail small { margin-left: auto; font-size: 11px; font-weight: 500; color: var(--dim); }
+.rail span { cursor: default; font-weight: 450; }
+.rail span small { border: 1px solid var(--line); border-radius: 99px; padding: 0 7px; }
+.rail hr { width: 100%; border: 0; border-top: 1px solid var(--line); margin: 8px 0; }
+.content { margin: var(--head) 0 0 var(--rail); min-width: 0; }
+main { padding: 22px 24px 60px; }
+
+/* panels and controls */
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+.panel > header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 13px 16px; border-bottom: 1px solid var(--line); }
+.panel h2 { font-size: 15px; }
+.btn { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); border-radius: 6px; padding: 5px 11px; font-size: 13px; color: var(--dim); background: var(--raised); white-space: nowrap; }
+.btn:hover { color: var(--text); border-color: var(--none); }
+.btn .i { width: 15px; height: 15px; }
+select { appearance: none; background: var(--raised) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' fill='none' stroke='%239aa3b2' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 9px center / 12px; border: 1px solid var(--line); border-radius: 6px; padding: 6px 30px 6px 11px; font-size: 13px; max-width: 100%; }
+.seg { display: flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--raised); }
+.seg button { padding: 6px 11px; font-size: 13px; color: var(--dim); }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button:hover { color: var(--text); }
+.seg button.on { background: var(--sel); color: var(--text); }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 3px; background: var(--c); flex: none; }
+.named { --c: var(--ok); } .tentative { --c: var(--warn); } .unnamed { --c: var(--none); }
+
+/* home */
+.pagehead h1 { font-size: 26px; }
+.pagehead p { margin: 6px 0 20px; color: var(--dim); max-width: 72ch; }
+.homegrid { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 18px; align-items: start; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-left: auto; font-size: 12px; color: var(--dim); }
+.legend span { display: flex; align-items: center; gap: 6px; }
+#map { display: flex; flex-wrap: wrap; gap: 14px 16px; align-items: flex-start; padding: 16px; min-height: 260px; }
+#map figure { margin: 0; }
+#map figcaption a { display: block; font-size: 11px; font-weight: 600; color: var(--dim); margin-bottom: 4px; white-space: nowrap; }
+#map figcaption a:hover { color: var(--accent); }
+#map canvas { display: block; cursor: pointer; }
+#probe { position: fixed; z-index: 8; pointer-events: none; max-width: 340px; background: var(--raised); border: 1px solid var(--line); border-radius: 7px; padding: 7px 10px; font: 12px var(--mono); overflow-wrap: anywhere; box-shadow: 0 8px 24px -8px #000; }
+#probe b { display: block; font-weight: 500; }
+#probe span { color: var(--dim); }
+.side { display: grid; gap: 18px; }
+.secs > * { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line-soft); }
+.secs > :last-child { border-bottom: 0; }
+.secs b { font-weight: 600; }
+.secs p { grid-column: 2 / -1; margin: 0; font-size: 13px; color: var(--dim); }
+.secs em { font-style: normal; font-size: 11px; color: var(--dim); border: 1px solid var(--line); border-radius: 99px; padding: 0 8px; }
+.secs a:hover { background: var(--raised); }
+.secs a em { color: var(--ok); border-color: currentColor; }
+.secs div { color: var(--dim); }
+.facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 7px 16px; margin: 0; padding: 14px 16px; font-size: 13px; }
+.facts dt { color: var(--dim); }
+.facts dd { margin: 0; overflow-wrap: anywhere; }
+.gets { display: flex; flex-wrap: wrap; gap: 6px; }
+.panel .gets { padding: 0 16px 16px; }
+
+/* natives */
+.browse { display: grid; grid-template-columns: minmax(0, 1fr) 430px; gap: 18px; align-items: start; }
+.bar { position: sticky; top: var(--head); z-index: 3; background: var(--bg); padding: 0 0 10px; margin-top: -6px; }
+.bar > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 6px; }
+#count { margin-left: auto; font-size: 13px; color: var(--dim); white-space: nowrap; }
+#quick { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+#quick button { flex: none; border: 1px solid var(--line); border-radius: 99px; padding: 3px 11px; font-size: 12px; color: var(--dim); background: var(--panel); }
+#quick button:hover { color: var(--text); }
+#quick button.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.cols, .row { display: grid; grid-template-columns: 9px minmax(0, 1fr) 64px 170px; gap: 12px; padding: 0 14px; align-items: center; }
+.cols { height: 30px; font-size: 12px; color: var(--dim); border-bottom: 1px solid var(--line); }
+.num { text-align: right; }
+.row { min-height: 31px; padding-block: 5px; border-bottom: 1px solid var(--line-soft); font: 13px var(--mono); }
+.row:hover { background: var(--raised); }
+.row.on { background: var(--sel); }
+.row.on .nm { color: var(--accent); }
+.row > span { min-width: 0; }
+.row .line { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .ns, .row .sig, .row .num, .row .guess, .row .how { color: var(--dim); }
+.row .nm { font-weight: 600; }
+.row .guess { display: block; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .how { font: 12px var(--ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.empty { color: var(--dim); padding: 30px 16px; margin: 0; }
+#detail { position: sticky; top: calc(var(--head) + 16px); max-height: calc(100vh - var(--head) - 32px); overflow: auto; scrollbar-width: thin; padding: 16px; }
+#detail h2 { font: 600 16px/1.3 var(--mono); overflow-wrap: anywhere; letter-spacing: 0; padding-right: 30px; }
+#detail h2 span { color: var(--dim); font-weight: 400; }
+.decl { margin-top: 12px; font: 13px/1.5 var(--mono); background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 10px 12px; overflow-wrap: anywhere; }
+.note { color: var(--dim); font-size: 12px; margin: 6px 0 0; }
+.guessbox { margin-top: 12px; border: 1px solid color-mix(in srgb, var(--warn) 45%, var(--line)); background: color-mix(in srgb, var(--warn) 8%, var(--panel)); border-radius: 7px; padding: 9px 12px; }
+.guessbox small { display: block; color: var(--dim); }
+.guessbox b { font: 500 13px var(--mono); overflow-wrap: anywhere; }
+#detail .facts { padding: 14px 0; }
+#detail .facts dd { font-family: var(--mono); }
+#detail .facts dd.plain { font-family: var(--ui); display: flex; align-items: center; gap: 7px; }
+.near { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; }
+.near h3 { font-size: 14px; }
+.near p { color: var(--dim); margin: 3px 0 8px; font-size: 12px; }
+.near a { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 10px; padding: 3px 6px; font: 12px var(--mono); border-radius: 5px; overflow-wrap: anywhere; }
+.near a:hover { background: var(--raised); }
+.near a span { color: var(--dim); }
+.near a.me { color: var(--accent); }
+#close { display: none; position: absolute; top: 12px; right: 12px; color: var(--dim); padding: 4px; }
+.hint { color: var(--dim); margin: 0; }
+
+/* hash, links */
+.page { max-width: 980px; }
+textarea { width: 100%; min-height: 130px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font: 13px var(--mono); display: block; resize: vertical; }
+textarea:focus { outline: 0; border-color: var(--accent); }
+table { width: 100%; border-collapse: collapse; margin-top: 16px; font: 13px var(--mono); }
+th { text-align: left; font: 12px var(--ui); color: var(--dim); }
+th, td { padding: 7px 18px 7px 0; border-bottom: 1px solid var(--line-soft); overflow-wrap: anywhere; }
+.steps { margin: 0; padding: 14px 16px 14px 38px; display: grid; gap: 10px; color: var(--dim); max-width: 78ch; }
+.steps b { color: var(--text); font-weight: 600; }
+.steps a, .who { color: var(--text); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+table.inpanel { margin: 0; }
+table.inpanel th, table.inpanel td { padding: 9px 16px; font-family: var(--ui); }
+table.inpanel tr:last-child td { border-bottom: 0; }
+.linklist section { margin-bottom: 18px; }
+.linklist a { display: grid; grid-template-columns: minmax(0, 250px) minmax(0, 1fr); gap: 4px 20px; padding: 12px 16px; border-bottom: 1px solid var(--line-soft); }
+.linklist a:last-child { border-bottom: 0; }
+.linklist a:hover { background: var(--raised); }
+.linklist a:hover b { color: var(--accent); }
+.linklist b { font-weight: 600; }
+.linklist small { display: block; font: 12px var(--mono); color: var(--dim); overflow-wrap: anywhere; }
+.linklist span { color: var(--dim); }
+
+@media (max-width: 1280px) { .homegrid { grid-template-columns: minmax(0, 1fr); } .browse { grid-template-columns: minmax(0, 1fr) 380px; } .build { display: none; } }
+@media (max-width: 1040px) {
+  :root { --rail: 56px; }
+  .brand { width: auto; padding-left: 16px; }
+  .rail a, .rail span { justify-content: center; padding: 10px 0; }
+  .rail b, .rail small { display: none; }
+  .browse { grid-template-columns: minmax(0, 1fr); }
+  #detail { display: none; }
+  .sel #detail { display: block; position: fixed; inset: var(--head) 0 0 var(--rail); max-height: none; z-index: 4; border: 0; border-radius: 0; }
+  #close { display: block; }
+}
+@media (max-width: 700px) {
+  :root { --head: 96px; --rail: 0px; }
+  .top { flex-wrap: wrap; align-content: center; row-gap: 8px; padding: 0 12px; }
+  .brand { padding-left: 0; } .game { margin-left: auto; }
+  .find { order: 3; flex-basis: 100%; max-width: none; }
+  .rail { inset: auto 0 0 0; width: auto; flex-direction: row; justify-content: space-around; padding: 4px 6px calc(4px + env(safe-area-inset-bottom)); border-right: 0; border-top: 1px solid var(--line); overflow: visible; }
+  .rail a { flex: 1; flex-direction: column; gap: 2px; padding: 6px 0; font-size: 11px; }
+  .rail b { display: block; font-weight: 550; }
+  .rail span, .rail hr { display: none; }
+  main { padding: 16px 12px 90px; }
+  .bar { position: static; }
+  .cols, .row { grid-template-columns: 9px minmax(0, 1fr) 96px; }
+  .cols .num, .row .num { display: none; }
+  .row .line { white-space: normal; overflow-wrap: anywhere; }
+  .row .sig { display: none; }
+  .sel #detail { inset: var(--head) 0 0 0; padding-bottom: 90px; }
+  .linklist a { grid-template-columns: minmax(0, 1fr); }
+}
+</style>
+</head>
+<body>
+<svg hidden>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-natives" viewBox="0 0 24 24"><path d="M9 6l-5 6 5 6M15 6l5 6-5 6"/></symbol>
+  <symbol id="i-vehicles" viewBox="0 0 24 24"><path d="M3 16l2-6.5A2 2 0 0 1 7 8h10a2 2 0 0 1 2 1.5L21 16v3H3zM7 19v1.5M17 19v1.5M6.5 15h2M15.5 15h2"/></symbol>
+  <symbol id="i-weapons" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></symbol>
+  <symbol id="i-peds" viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="3.5"/><path d="M5 21c0-4 3-7 7-7s7 3 7 7"/></symbol>
+  <symbol id="i-objects" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5"/></symbol>
+  <symbol id="i-animations" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l6 3.5-6 3.5z"/></symbol>
+  <symbol id="i-hash" viewBox="0 0 24 24"><path d="M9.5 4l-2 16M16.5 4l-2 16M4.5 9h16M3.5 15h16"/></symbol>
+  <symbol id="i-links" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.300l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.700 5.700l1-1"/></symbol>
+  <symbol id="i-contribute" viewBox="0 0 24 24"><path d="M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19zM13.500 7l3.500 3.500"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
+</svg>
+
+<header class="top">
+  <a class="brand" href="#/">rage<i>.</i>tools</a>
+  <span class="game" title="Other RAGE games come later">GTA VI</span>
+  <label class="find"><svg class="i"><use href="#i-search"/></svg>
+    <input type="search" id="q" placeholder="Search natives by name, hash or guess" aria-label="Search natives"><kbd>/</kbd></label>
+  <span class="build" id="build"></span>
+</header>
+
+<nav class="rail" aria-label="Sections">
+  <a href="#/" data-p="home"><svg class="i"><use href="#i-home"/></svg><b>Home</b></a>
+  <a href="#/gta6/natives" data-p="natives"><svg class="i"><use href="#i-natives"/></svg><b>Natives</b><small id="railCount"></small></a>
+  <span><svg class="i"><use href="#i-vehicles"/></svg><b>Vehicles</b><small>soon</small></span>
+  <span><svg class="i"><use href="#i-weapons"/></svg><b>Weapons</b><small>soon</small></span>
+  <span><svg class="i"><use href="#i-peds"/></svg><b>Peds</b><small>soon</small></span>
+  <span><svg class="i"><use href="#i-objects"/></svg><b>Objects</b><small>soon</small></span>
+  <span><svg class="i"><use href="#i-animations"/></svg><b>Animations</b><small>soon</small></span>
+  <hr>
+  <a href="#/tools" data-p="tools"><svg class="i"><use href="#i-hash"/></svg><b>Hash</b></a>
+  <a href="#/links" data-p="links"><svg class="i"><use href="#i-links"/></svg><b>Links</b></a>
+  <a href="#/contribute" data-p="contribute"><svg class="i"><use href="#i-contribute"/></svg><b>Contribute</b></a>
+</nav>
+
+<div class="content">
+<main id="home" hidden>
+  <div class="pagehead">
+    <h1>GTA VI modding reference</h1>
+    <p id="lede">Loading the natives list.</p>
+  </div>
+  <div class="homegrid">
+    <section class="panel">
+      <header><h2>Every script native, by namespace</h2>
+        <div class="legend"><span><i class="dot named"></i>Named</span><span><i class="dot tentative"></i>Tentative name</span><span><i class="dot unnamed"></i>Unnamed</span></div></header>
+      <div id="map"></div>
+    </section>
+    <div class="side">
+      <section class="panel">
+        <header><h2>Sections</h2></header>
+        <div class="secs">
+          <a href="#/gta6/natives"><svg class="i"><use href="#i-natives"/></svg><b>Natives</b><em>open</em><p id="secNatives">Script natives with hashes, handlers and how each name was found.</p></a>
+          <a href="#/tools"><svg class="i"><use href="#i-hash"/></svg><b>Hash</b><em>open</em><p>Joaat hashes for model, weapon and animation names.</p></a>
+          <a href="#/links"><svg class="i"><use href="#i-links"/></svg><b>Links</b><em>open</em><p>Other native databases and parser structure browsers.</p></a>
+          <a href="#/contribute"><svg class="i"><use href="#i-contribute"/></svg><b>Contribute</b><em>open</em><p>Submit a native's name and be credited for it.</p></a>
+          <div><svg class="i"><use href="#i-vehicles"/></svg><b>Vehicles</b><em>planned</em><p>Model names, hashes and handling data.</p></div>
+          <div><svg class="i"><use href="#i-weapons"/></svg><b>Weapons</b><em>planned</em><p>Weapon names, hashes, components and ammunition.</p></div>
+          <div><svg class="i"><use href="#i-peds"/></svg><b>Peds</b><em>planned</em><p>Ped models with their variations.</p></div>
+          <div><svg class="i"><use href="#i-objects"/></svg><b>Objects</b><em>planned</em><p>Prop models with bounds and archive paths.</p></div>
+          <div><svg class="i"><use href="#i-animations"/></svg><b>Animations</b><em>planned</em><p>Dictionaries and clips with their durations.</p></div>
+        </div>
+      </section>
+      <section class="panel">
+        <header><h2>Data</h2></header>
+        <dl class="facts" id="dataFacts"></dl>
+        <div class="gets">
+          <a class="btn" href="data/gta6/natives.json" download="gta6-natives.json"><svg class="i"><use href="#i-download"/></svg>JSON</a>
+          <button class="btn" data-get="h"><svg class="i"><use href="#i-download"/></svg>C header</button>
+          <button class="btn" data-get="csv"><svg class="i"><use href="#i-download"/></svg>CSV</button>
+        </div>
+      </section>
+    </div>
+  </div>
+  <div id="probe" hidden></div>
+</main>
+
+<main id="natives" hidden>
+  <div class="browse">
+    <div>
+      <div class="bar">
+        <div>
+          <select id="ns" aria-label="Namespace"></select>
+          <div class="seg" id="tiers" role="group" aria-label="Status">
+            <button data-t="">All</button><button data-t="named">Named</button><button data-t="tentative">Tentative</button><button data-t="unnamed">Unnamed</button>
+          </div>
+          <select id="sort" aria-label="Sort"><option value="">Sort by name</option><option value="calls">Most called first</option></select>
+          <span id="count"></span>
+        </div>
+        <div id="quick" aria-label="Largest namespaces"></div>
+      </div>
+      <div class="panel">
+        <div class="cols"><span></span><span>Native</span><span class="num" title="Call sites in the game's scripts">Calls</span><span>How it was named</span></div>
+        <div id="list"></div>
+      </div>
+    </div>
+    <aside id="detail" class="panel"></aside>
+  </div>
+</main>
+
+<main id="tools" hidden>
+  <div class="page">
+    <div class="pagehead"><h1>Joaat hash</h1>
+      <p>The game looks models, weapons and animation dictionaries up by this hash of their lower-case name. Enter one name per line.</p></div>
+    <textarea id="names" spellcheck="false" aria-label="Names to hash" placeholder="adder&#10;weapon_pistol"></textarea>
+    <table id="hashes"></table>
+  </div>
+</main>
+
+<main id="links" hidden>
+  <div class="page linklist">
+    <div class="pagehead"><h1>Links</h1><p>Other references for RAGE games. Each opens in a new tab.</p></div>
+    <section class="panel"><header><h2>Natives</h2></header>
+      <a href="https://alloc8or.re/gta5/nativedb/" rel="noopener noreferrer" target="_blank"><div><b>alloc8or native DB</b><small>alloc8or.re</small></div><span>Native databases for GTA V and Red Dead Redemption 2, with parameter names and comments.</span></a>
+    </section>
+    <section class="panel"><header><h2>Parser structures</h2></header>
+      <a href="https://cfx.su/ragepar.html" rel="noopener noreferrer" target="_blank"><div><b>RAGE parser structures</b><small>cfx.su/ragepar.html</small></div><span>A browser of the engine's parser structures and their fields.</span></a>
+      <a href="https://alexguirre.github.io/rage-parser-dumps/" rel="noopener noreferrer" target="_blank"><div><b>rage::par dumps</b><small>alexguirre.github.io/rage-parser-dumps</small></div><span>Parser structure dumps by game and build, with a diff between builds.</span></a>
+    </section>
+    <section class="panel"><header><h2>Tools</h2></header>
+      <a href="https://github.com/openragee/openrage" rel="noopener noreferrer" target="_blank"><div><b>OpenRage</b><small>github.com/openragee/openrage</small></div><span>Asset editor for the RAGE engine. The natives on this site come from its research.</span></a>
+    </section>
+  </div>
+</main>
+
+<main id="contribute" hidden>
+  <div class="page">
+    <div class="pagehead"><h1>Contribute a native's name</h1>
+      <p>More than half of the natives have no name yet. If you worked one out, submit it: an accepted name appears on the site with your credit beside it.</p></div>
+    <section class="panel">
+      <header><h2>How a name gets in</h2></header>
+      <ol class="steps">
+        <li><b>Open a native and press "Suggest a name".</b> The form opens on GitHub with the hash filled in. You can also <a href="https://github.com/openragee/rage.tools/issues/new?template=native-name.yml" target="_blank" rel="noopener noreferrer">open a blank form</a>.</li>
+        <li><b>Give the name and how you found it.</b> A script that calls it, what its handler does, or the same native in another RAGE game. Never paste leaked source code.</li>
+        <li><b>Choose your credit.</b> Your GitHub username, another name, or anonymous. The form needs a GitHub account either way; anonymous means the site shows "anon".</li>
+        <li><b>A maintainer reviews it.</b> An accepted name is added to the list as a tentative, community name until the research confirms it.</li>
+      </ol>
+      <div class="gets">
+        <a class="btn" href="https://github.com/openragee/rage.tools/issues/new?template=native-name.yml" target="_blank" rel="noopener noreferrer"><svg class="i"><use href="#i-contribute"/></svg>Submit a name</a>
+        <a class="btn" href="https://github.com/openragee/rage.tools/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">Read the rules</a>
+        <a class="btn" href="#/gta6/natives?tier=unnamed&sort=calls">Most called unnamed natives</a>
+      </div>
+    </section>
+    <section class="panel" style="margin-top: 18px">
+      <header><h2>Contributors</h2></header>
+      <table id="people" class="inpanel"></table>
+    </section>
+  </div>
+</main>
+</div>
+
+<script>
+const CHUNK = 300; // rows added per scroll step
+const SVG = 'http://www.w3.org/2000/svg';
+const $ = id => document.getElementById(id);
+const el = (tag, props, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); e.append(...kids); return e; };
+const icon = name => { const s = document.createElementNS(SVG, 'svg'), u = document.createElementNS(SVG, 'use'); s.setAttribute('class', 'i'); u.setAttribute('href', '#i-' + name); s.append(u); return s; };
+const fmt = n => n.toLocaleString('en-US');
+const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const TIER_LABEL = { named: 'Named', tentative: 'Tentative name', unnamed: 'Unnamed' };
+const FIELD = { rva: 'Handler RVA', calls: 'Call sites in scripts', confidence: 'How it was named', evidence: 'Evidence', margin: 'Margin',
+  estimate_evidence: 'Guess evidence', scripthook_vi_guess: 'ScriptHook VI guess', scripthook_vi_confidence: 'ScriptHook VI confidence',
+  layout_guess: 'Layout guess', listing_name: 'Listing name', ctx_cos: 'Context similarity' };
+const SHOWN_ELSEWHERE = new Set(['name', 'confidence', 'arg_cells', 'return_cells', 'estimate', 'estimate_confidence']);
+const REPO = 'https://github.com/openragee/rage.tools';
+
+// An accepted submission credits its author, and names the native for as long as the research has no name for it.
+function credit(n, c) {
+  n.by = typeof c.by === 'string' && c.by.trim() ? c.by.trim().slice(0, 40) : 'anon';
+  n.proof = typeof c.evidence === 'string' ? c.evidence : '';
+  if (n.tier !== 'unnamed' || !/^_?[A-Z][A-Z0-9_]*$/.test(c.name || '')) return;
+  n.name = c.name; n.tier = 'tentative'; n.how = 'community'; n.guess = '';
+  if (/^[A-Z]+$/.test(c.namespace || '')) n.ns = c.namespace;
+}
+// A credit as a node: "@name" links to that GitHub account, anything else is plain text.
+const byline = by => /^@[A-Za-z0-9-]{1,39}$/.test(by) ? el('a', { href: 'https://github.com/' + by.slice(1), target: '_blank', rel: 'noopener noreferrer', className: 'who' }, by) : by;
+const suggestUrl = n => `${REPO}/issues/new?` + new URLSearchParams({ template: 'native-name.yml', title: 'Name for ' + n.hash, hash: n.hash, ...(n.tier === 'unnamed' ? {} : { name: n.name, namespace: n.ns }) });
+
+function drawContributors() {
+  const tally = new Map();
+  for (const n of natives) if (n.by) tally.set(n.by, (tally.get(n.by) || 0) + 1);
+  const list = [...tally].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  $('people').replaceChildren(...(list.length
+    ? [el('tr', {}, el('th', {}, 'Contributor'), el('th', {}, 'Natives named')), ...list.map(([by, count]) => el('tr', {}, el('td', {}, byline(by)), el('td', {}, fmt(count))))]
+    : [el('tr', {}, el('td', {}, 'No accepted submission yet. Yours would be the first.'))]));
+}
+
+let natives = [], byHash = new Map(), byRva = [], build = '', hits = [], words = [], drawn = 0, lastKey = null, rows = new Map();
+
+// A name is tentative when its label says it was guessed, inferred, or rests on medium evidence.
+const tierOf = c => c === 'unnamed' ? 'unnamed' : /medium|guess|inferred|differs|layout|context/.test(c) ? 'tentative' : 'named';
+
+function joaat(text) {
+  let h = 0;
+  for (const c of new TextEncoder().encode(text.toLowerCase())) { h = (h + c) >>> 0; h = (h + (h << 10)) >>> 0; h = (h ^ (h >>> 6)) >>> 0; }
+  h = (h + (h << 3)) >>> 0; h = (h ^ (h >>> 11)) >>> 0;
+  return (h + (h << 15)) >>> 0;
+}
+
+// Keeps the natives that pass the namespace and tier filters and hold every search word in name, hash or guess.
+function filter(list, { q = '', ns = '', tier = '' }) {
+  const need = q.toLowerCase().split(/\s+/).filter(Boolean);
+  return list.filter(n => (!ns || n.ns === ns) && (!tier || n.tier === tier) && need.every(w => n.hay.includes(w)));
+}
+
+// The text as nodes, with the search words marked.
+function marked(text) {
+  const low = text.toLowerCase(), cuts = [], out = [];
+  for (const w of words) for (let i = low.indexOf(w); i >= 0; i = low.indexOf(w, i + w.length)) cuts.push([i, i + w.length]);
+  cuts.sort((a, b) => a[0] - b[0]);
+  let at = 0;
+  for (const [a, b] of cuts) { if (a < at) continue; out.push(text.slice(at, a), el('mark', {}, text.slice(a, b))); at = b; }
+  return [...out, text.slice(at)];
+}
+
+// A declaration for the native: typed when its evidence note opens with "(types) -> type:", otherwise one Any per cell.
+function signature(n, typed = true) {
+  const m = typed && /^(?:confidence:\w+: )?\(([^()]*)\)\s*->\s*([^:]+):/.exec(n.raw.evidence || n.raw.estimate_evidence || '');
+  const out = n.raw.return_cells;
+  const ret = m ? m[2].trim() : out === 0 ? 'void' : out === 1 ? 'Any' : `Any[${out}]`;
+  const args = m ? m[1].trim() : Array.from({ length: n.raw.arg_cells }, (_, i) => 'Any p' + i).join(', ');
+  return { ret, args, read: !!m, text: `${ret} ${n.name}(${args})` };
+}
+
+function headerText() {
+  const out = [`// ${build}. Every native as a declaration: one Any per script cell, since the types are not known.`];
+  for (const [ns, list] of Object.entries(Object.groupBy(natives, n => n.ns)))
+    out.push('', `namespace ${ns} {`, ...list.map(n => `\t${signature(n, false).text}; // ${n.hash} ${n.how}`), '}');
+  return out.join('\n') + '\n';
+}
+function csvText() {
+  return ['hash,namespace,name,status,how_named,arg_cells,return_cells,handler_rva,calls',
+    ...natives.map(n => [n.hash, n.ns, n.name, n.tier, n.how, n.raw.arg_cells, n.raw.return_cells, n.raw.rva, n.raw.calls].join(','))].join('\n') + '\n';
+}
+function save(name, type, text) {
+  const a = el('a', { href: URL.createObjectURL(new Blob([text], { type })), download: name });
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+const route = () => { const [path, qs = ''] = location.hash.slice(1).split('?'); return { parts: path.split('/').filter(Boolean), p: new URLSearchParams(qs) }; };
+const nativesUrl = (hash, p) => '#/gta6/natives' + (hash ? '/' + hash : '') + (p.toString() ? '?' + p : '');
+function setParam(key, value) {
+  const { parts, p } = route();
+  value ? p.set(key, value) : p.delete(key);
+  history.replaceState(null, '', nativesUrl(parts[2], p));
+  render();
+}
+
+function render() {
+  const { parts, p } = route();
+  const page = parts[0] === 'gta6' ? 'natives' : ['tools', 'links', 'contribute'].includes(parts[0]) ? parts[0] : 'home';
+  for (const m of document.querySelectorAll('main')) m.hidden = m.id !== page;
+  for (const a of document.querySelectorAll('.rail a')) { a.classList.toggle('on', a.dataset.p === page); a.ariaCurrent = a.dataset.p === page ? 'page' : null; }
+  document.body.classList.toggle('sel', page === 'natives' && !!parts[2]);
+  if (page === 'natives' && natives.length) renderNatives(parts[2], p);
+  if (page === 'home' && natives.length && !$('map').childElementCount) drawMap();
+}
+
+function renderNatives(selected, p) {
+  const key = p.toString(), first = lastKey === null;
+  if (key !== lastKey) {
+    lastKey = key;
+    const ns = p.get('ns') || '', tier = p.get('tier') || '', sort = p.get('sort') || '';
+    if ($('q').value !== (p.get('q') || '')) $('q').value = p.get('q') || '';
+    $('ns').value = ns; $('sort').value = sort;
+    for (const b of $('quick').children) b.classList.toggle('on', b.dataset.ns === ns);
+    for (const b of $('tiers').children) { b.classList.toggle('on', b.dataset.t === tier); b.ariaPressed = b.dataset.t === tier; }
+    words = (p.get('q') || '').toLowerCase().split(/\s+/).filter(Boolean);
+    hits = filter(natives, { q: p.get('q') || '', ns, tier });
+    if (sort === 'calls') hits = hits.slice().sort((a, b) => b.raw.calls - a.raw.calls);
+    $('count').textContent = hits.length === natives.length ? fmt(hits.length) + ' natives' : `${fmt(hits.length)} of ${fmt(natives.length)}`;
+    $('list').replaceChildren();
+    rows.clear(); drawn = 0;
+    if (hits.length) drawMore(); else $('list').append(el('p', { className: 'empty' }, 'No native matches. Try fewer words, another namespace, or All.'));
+  }
+  if (first) { // a shared link lands on its native, not on the top of the list
+    const i = hits.findIndex(n => n.hash === selected);
+    while (i >= drawn) drawMore();
+    rows.get(selected)?.scrollIntoView({ block: 'center' });
+  }
+  for (const [hash, row] of rows) row.classList.toggle('on', hash === selected);
+  drawDetail(byHash.get(selected), p);
+}
+
+const sentinel = el('div', {});
+new IntersectionObserver(e => { if (e[0].isIntersecting && drawn < hits.length) drawMore(); }, { rootMargin: '600px' }).observe(sentinel);
+function drawMore() {
+  const { parts, p } = route();
+  for (const n of hits.slice(drawn, drawn + CHUNK)) {
+    const sig = signature(n);
+    const row = el('a', { className: 'row' + (n.hash === parts[2] ? ' on' : ''), href: nativesUrl(n.hash, p) },
+      el('i', { className: 'dot ' + n.tier, title: TIER_LABEL[n.tier] }),
+      el('span', {}, el('span', { className: 'line' }, el('span', { className: 'ns' }, n.ns + '::'), el('span', { className: 'nm' }, ...marked(n.name)), el('span', { className: 'sig' }, ` (${sig.args})${sig.ret === 'void' ? '' : ' → ' + sig.ret}`)),
+        ...(n.guess ? [el('span', { className: 'guess' }, 'maybe ', ...marked(n.guess))] : [])),
+      el('span', { className: 'num' }, fmt(n.raw.calls)),
+      el('span', { className: 'how', title: n.how }, n.how));
+    rows.set(n.hash, row);
+    $('list').append(row);
+  }
+  drawn = Math.min(hits.length, drawn + CHUNK);
+  $('list').append(sentinel);
+}
+
+function drawDetail(n, p) {
+  if (!n) return $('detail').replaceChildren(el('p', { className: 'hint' }, 'Pick a native to read what is known about it. ',
+    el('kbd', {}, '/'), ' searches, ', el('kbd', {}, '↑'), ' ', el('kbd', {}, '↓'), ' move through the list, ', el('kbd', {}, 'Esc'), ' closes.'));
+  const copy = (label, text) => el('button', { className: 'btn', onclick: e => navigator.clipboard.writeText(text).then(() => { e.target.textContent = 'Copied'; setTimeout(() => e.target.textContent = label, 1200); }) }, label);
+  const dl = el('dl', { className: 'facts' }, el('dt', {}, 'Hash'), el('dd', {}, n.hash),
+    el('dt', {}, 'Status'), el('dd', { className: 'plain' }, el('i', { className: 'dot ' + n.tier }), TIER_LABEL[n.tier]));
+  dl.append(el('dt', {}, 'How it was named'), el('dd', {}, n.how));
+  if (n.by) dl.append(el('dt', {}, 'Submitted by'), el('dd', { className: 'plain' }, byline(n.by)));
+  if (n.proof) dl.append(el('dt', {}, 'Submitted evidence'), el('dd', { className: 'plain' }, n.proof));
+  for (const [k, v] of Object.entries(n.raw)) if (!SHOWN_ELSEWHERE.has(k)) dl.append(el('dt', {}, FIELD[k] || k.replaceAll('_', ' ')), el('dd', {}, String(v)));
+  if (n.files != null) dl.append(el('dt', {}, 'Scripts that call it'), el('dd', {}, fmt(n.files)));
+  dl.append(el('dt', {}, 'Cells'), el('dd', {}, `${n.raw.arg_cells} in, ${n.raw.return_cells} out`), el('dt', {}, 'Build'), el('dd', {}, build));
+  const sig = signature(n), close = el('a', { id: 'close', href: nativesUrl('', p), ariaLabel: 'Close' }, icon('close'));
+  const near = el('div', { className: 'near' }, el('h3', {}, 'Handlers next to it'),
+    el('p', {}, 'In address order. Natives of one family tend to sit together, which is how many names were placed.'),
+    ...byRva.slice(Math.max(0, n.at - 3), n.at + 4).map(m => el('a', { href: nativesUrl(m.hash, p), className: m === n ? 'me' : '' }, el('span', {}, m.raw.rva), `${m.ns}::${m.name}`)));
+  $('detail').replaceChildren(close,
+    el('h2', {}, el('span', {}, n.ns + '::'), n.name),
+    el('div', { className: 'decl' }, sig.text),
+    el('p', { className: 'note' }, sig.read ? 'Types as read from the handler.' : 'The types are not known yet: each parameter stands for one script cell.'),
+    ...(n.guess ? [el('div', { className: 'guessbox' }, el('small', {}, `Best guess, ${n.raw.estimate_confidence || 'unrated'} confidence`), el('b', {}, n.guess))] : []),
+    dl,
+    el('div', { className: 'gets' }, copy('Copy hash', n.hash), copy('Copy name', n.name), copy('Copy declaration', sig.text + ';'), copy('Copy link', location.origin + location.pathname + '#/gta6/natives/' + n.hash),
+      el('a', { className: 'btn', href: suggestUrl(n), target: '_blank', rel: 'noopener noreferrer' }, n.tier === 'unnamed' ? 'Suggest a name' : 'Suggest a better name')),
+    near);
+  $('detail').scrollTop = 0;
+}
+
+// One block per namespace, one square per native, the named ones first.
+// Drawn once for the width at load; a resize keeps the old column counts until a reload.
+function drawMap() {
+  const size = 5, step = 6, dpr = devicePixelRatio || 1, maxCols = Math.floor((($('map').clientWidth || 352) - 32) / step);
+  const colour = { named: css('--ok'), tentative: css('--warn'), unnamed: css('--none') };
+  const order = { named: 0, tentative: 1, unnamed: 2 };
+  const last = ([ns]) => ns === 'UNKNOWN'; // the natives with no namespace yet close the map, as one wide block
+  const groups = Object.entries(Object.groupBy(natives, n => n.ns)).sort((a, b) => last(a) - last(b) || b[1].length - a[1].length);
+  const blocks = groups.map(([ns, list]) => {
+    list = list.slice().sort((a, b) => order[a.tier] - order[b.tier]);
+    const cols = last([ns]) ? maxCols : Math.min(maxCols, Math.max(4, Math.ceil(Math.sqrt(list.length * 2)))), lines = Math.ceil(list.length / cols);
+    const canvas = el('canvas', { width: cols * step * dpr, height: lines * step * dpr });
+    canvas.style.width = cols * step + 'px'; canvas.style.height = lines * step + 'px';
+    const at = e => list[Math.floor(e.offsetY / step) * cols + Math.floor(e.offsetX / step)];
+    canvas.onmousemove = e => {
+      const n = at(e), tip = $('probe');
+      tip.hidden = !n;
+      if (!n) return;
+      tip.replaceChildren(el('b', {}, `${n.ns}::${n.name}`), ...(n.guess ? [el('span', {}, 'maybe ' + n.guess + ' ')] : []), el('span', {}, `${n.hash}, ${TIER_LABEL[n.tier].toLowerCase()}`));
+      tip.style.left = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8) + 'px';
+      tip.style.top = (e.clientY + 18 + tip.offsetHeight > innerHeight ? e.clientY - tip.offsetHeight - 10 : e.clientY + 18) + 'px';
+    };
+    canvas.onmouseleave = () => $('probe').hidden = true;
+    canvas.onclick = e => { const n = at(e); if (n) location.hash = '#/gta6/natives/' + n.hash; };
+    $('map').append(el('figure', {}, el('figcaption', {}, el('a', { href: '#/gta6/natives?ns=' + ns }, `${last([ns]) ? 'No namespace yet' : ns} ${fmt(list.length)}`)), canvas));
+    const g = canvas.getContext('2d'); g.scale(dpr, dpr);
+    return { g, list, cols, done: 0 };
+  });
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches, start = performance.now();
+  (function frame(now) {
+    const t = still ? 1 : Math.max(0, Math.min(1, (now - start) / 900)); // a frame's timestamp can precede start
+    for (const b of blocks) {
+      const upto = Math.ceil(b.list.length * (1 - (1 - t) ** 4));
+      for (let i = b.done; i < upto; i++) { b.g.fillStyle = colour[b.list[i].tier]; b.g.fillRect((i % b.cols) * step, Math.floor(i / b.cols) * step, size, size); }
+      b.done = upto;
+    }
+    if (t < 1) requestAnimationFrame(frame);
+  })(start);
+}
+
+function drawHashes() {
+  const names = $('names').value.split('\n').map(s => s.trim()).filter(Boolean);
+  $('hashes').replaceChildren(...(names.length ? [el('tr', {}, ...['Name', 'Hex', 'Unsigned', 'Signed'].map(t => el('th', {}, t)))] : []),
+    ...names.map(s => { const h = joaat(s); return el('tr', {}, ...[s, '0x' + h.toString(16).toUpperCase().padStart(8, '0'), h, h | 0].map(v => el('td', {}, String(v)))); }));
+}
+
+addEventListener('hashchange', render);
+$('q').addEventListener('input', e => route().parts[0] === 'gta6' ? setParam('q', e.target.value)
+  : location.hash = nativesUrl('', new URLSearchParams(e.target.value ? { q: e.target.value } : {})));
+document.addEventListener('click', e => {
+  const get = e.target.closest('[data-get]');
+  if (get) get.dataset.get === 'h' ? save('gta6-natives.h', 'text/plain', headerText()) : save('gta6-natives.csv', 'text/csv', csvText());
+});
+$('tiers').addEventListener('click', e => e.target.dataset.t != null && setParam('tier', e.target.dataset.t));
+$('ns').addEventListener('change', e => { setParam('ns', e.target.value); scrollTo(0, 0); });
+$('sort').addEventListener('change', e => setParam('sort', e.target.value));
+$('quick').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { setParam('ns', b.classList.contains('on') ? '' : b.dataset.ns); scrollTo(0, 0); } });
+$('names').addEventListener('input', drawHashes);
+addEventListener('keydown', e => {
+  const tag = document.activeElement.tagName, { parts, p } = route();
+  if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(tag)) { e.preventDefault(); $('q').focus(); $('q').select(); }
+  if (e.key === 'Escape' && parts[2]) location.hash = nativesUrl('', p);
+  if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && parts[0] === 'gta6' && !/TEXTAREA|SELECT/.test(tag) && hits.length) {
+    e.preventDefault();
+    const i = Math.max(0, Math.min(hits.length - 1, hits.findIndex(n => n.hash === parts[2]) + (e.key === 'ArrowDown' ? 1 : -1)));
+    while (i >= drawn) drawMore();
+    location.replace(nativesUrl(hits[i].hash, p));
+    rows.get(hits[i].hash).scrollIntoView({ block: 'nearest' });
+  }
+});
+render();
+
+// The accepted submissions are an overlay on the research list; the page works without them.
+const submissions = fetch('data/gta6/contributions.json').then(r => r.ok ? r.json() : []).then(list => Array.isArray(list) ? list : []).catch(() => []);
+fetch('data/gta6/natives.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(async data => {
+  const accepted = new Map((await submissions).filter(c => c && typeof c.hash === 'string').map(c => [c.hash.toUpperCase().replace('0X', '0x'), c]));
+  const [game, merged = ''] = (data.build || '').split(',').map(s => s.trim());
+  build = game;
+  for (const [ns, group] of Object.entries(data)) {
+    if (typeof group !== 'object') continue;
+    for (const [hash, raw] of Object.entries(group)) {
+      const tier = tierOf(raw.confidence), guess = tier === 'unnamed' ? raw.estimate || '' : '';
+      const n = { ns, hash, name: raw.name, tier, guess, raw, how: raw.confidence };
+      if (accepted.has(hash)) credit(n, accepted.get(hash));
+      n.hay = `${n.ns}::${n.name} ${hash} ${n.guess} ${n.by || ''}`.toLowerCase();
+      natives.push(n);
+    }
+  }
+  drawContributors();
+  natives.sort((a, b) => a.ns.localeCompare(b.ns) || a.name.localeCompare(b.name));
+  byHash = new Map(natives.map(n => [n.hash, n]));
+  byRva = natives.slice().sort((a, b) => parseInt(a.raw.rva, 16) - parseInt(b.raw.rva, 16));
+  byRva.forEach((n, i) => n.at = i);
+  // The per-native script counts are an extra; the page works without them.
+  fetch('data/gta6/handlers.tsv').then(r => r.ok ? r.text() : '').then(tsv => {
+    const [head, ...lines] = tsv.trim().split('\n').map(l => l.split('\t')), col = head.indexOf('files');
+    if (col >= 0) for (const l of lines) { const n = byHash.get(l[0]); if (n) n.files = +l[col]; }
+  }).catch(() => {});
+  const count = t => natives.filter(n => n.tier === t).length, named = count('named'), tentative = count('tentative'), unnamed = count('unnamed');
+  $('lede').textContent = `Every script native of ${build}, with its hash, its handler and how its name was found. ${fmt(named + tentative)} of ${fmt(natives.length)} have a name so far.`;
+  $('secNatives').textContent = `${fmt(natives.length)} script natives with hashes, handlers and how each name was found.`;
+  $('railCount').textContent = fmt(natives.length);
+  $('build').textContent = `${build}, ${merged}`;
+  $('dataFacts').append(...Object.entries({ Build: build, Updated: merged.replace('merged ', ''), Natives: fmt(natives.length), Named: fmt(named), 'Tentative names': fmt(tentative), Unnamed: fmt(unnamed) })
+    .flatMap(([k, v]) => [el('dt', {}, k), el('dd', {}, v)]));
+  const groups = Object.entries(Object.groupBy(natives, n => n.ns)), label = ns => ns === 'UNKNOWN' ? 'No namespace yet' : ns;
+  $('ns').append(el('option', { value: '' }, `All namespaces (${fmt(natives.length)})`), ...groups.map(([ns, list]) => el('option', { value: ns }, `${label(ns)} (${fmt(list.length)})`)));
+  $('quick').append(...groups.sort((a, b) => b[1].length - a[1].length).slice(0, 14).map(([ns, list]) => { const b = el('button', {}, `${label(ns)} ${fmt(list.length)}`); b.dataset.ns = ns; return b; }));
+  render();
+  if (location.search === '?selftest') selftest();
+}).catch(e => { $('lede').textContent = $('count').textContent = 'The natives list did not load (' + e.message + '). Reload the page to try again.'; });
+
+// index.html?selftest writes a console error for each check that fails.
+function selftest() {
+  const t = [{ ns: 'A', tier: 'unnamed', hay: 'a::_0x01 0x01 b::foo' }, { ns: 'B', tier: 'named', hay: 'b::foo_bar 0x02 ' }];
+  console.assert(filter(t, {}).length === 2, 'no filter keeps all');
+  console.assert(filter(t, { q: 'FOO bar' }).length === 1, 'every word must match, in any case');
+  console.assert(filter(t, { q: 'foo' }).length === 2, 'the guess is searched');
+  console.assert(filter(t, { ns: 'A' }).length === 1 && filter(t, { tier: 'named' })[0].ns === 'B', 'namespace and tier');
+  console.assert(joaat('adder') === 0xB779A091 && joaat('ADDER') === 0xB779A091, 'joaat of a known model name');
+  const sig = (evidence, a, r) => signature({ name: 'N', raw: { evidence, arg_cells: a, return_cells: r } });
+  console.assert(sig('(entity, bool) -> bool: reads a flag', 2, 1).text === 'bool N(entity, bool)' && sig('', 2, 0).text === 'void N(Any p0, Any p1)', 'signature');
+  words = ['get']; console.assert(marked('GET_X').some(x => x.tagName === 'MARK' && x.textContent === 'GET'), 'search words are marked'); words = [];
+  console.assert(csvText().split('\n').length === natives.length + 2 && headerText().includes('namespace ENTITY {'), 'downloads');
+  const blank = () => ({ ns: 'UNKNOWN', name: '_0x01', tier: 'unnamed', how: 'unnamed', guess: 'X' }), a = blank(), b = blank(), c = { ...blank(), tier: 'named', name: 'KEPT' };
+  credit(a, { name: 'GET_THING', namespace: 'MISC', by: '@some-one' }); credit(b, { name: 'bad name<' }); credit(c, { name: 'OTHER', by: 'x' });
+  console.assert(a.name === 'GET_THING' && a.ns === 'MISC' && a.tier === 'tentative' && a.how === 'community' && a.by === '@some-one', 'a submission names an unnamed native');
+  console.assert(b.name === '_0x01' && b.by === 'anon' && c.name === 'KEPT' && c.by === 'x', 'a bad name is refused, and a named native keeps its name');
+  console.assert(byline('@some-one').href === 'https://github.com/some-one' && byline('anon') === 'anon' && byline('@bad/../x') === '@bad/../x', 'only a plain username links');
+  console.assert(tierOf('unnamed') === 'unnamed' && tierOf('listing') === 'named' && tierOf('exe-behaviour-medium') === 'tentative', 'tiers');
+  console.log('selftest done');
+}
+</script>
+</body>
+</html>

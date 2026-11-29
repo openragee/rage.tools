@@ -1,0 +1,48 @@
+# Contributing a native's name
+
+rage.tools lists every GTA VI script native, and most have no name yet. If you worked one out, submit it and be credited.
+
+## Submit
+
+- **From the site:** open a native and press "Suggest a name". The form opens here with the hash filled in.
+- **From GitHub:** open a new issue with the "Submit a native's name" form.
+- **As a pull request:** add an entry to `data/gta6/contributions.json` (format below).
+
+Say how you found the name: a script that calls the native, what its handler does, or the same native in another RAGE game. A name with no evidence is not accepted.
+
+Never paste leaked source code or game files, here or in an issue.
+
+## Credit
+
+Choose one in the form:
+
+- **Your GitHub username.** The site shows `@username`, linked to your profile.
+- **Another name**, up to 40 characters, shown as plain text.
+- **Anonymous.** The site shows "anon". The issue itself is still posted from your GitHub account, so use a pull request from another account or ask a maintainer to submit for you if that matters to you.
+
+## What happens next
+
+A maintainer checks the name against the handler and the scripts. An accepted name is added to `data/gta6/contributions.json`. The site then shows it as a tentative name labelled "community", with your credit, and counts it on the Contribute page. If the research later confirms or replaces the name, the research's name is shown and your credit stays.
+
+## Entry format
+
+`data/gta6/contributions.json` is a list of entries:
+
+```json
+[
+  {
+    "hash": "0x004EEA922F2370BD",
+    "name": "SET_HELI_SHOOT_RATE_MODIFIER",
+    "namespace": "TASK",
+    "by": "@username",
+    "evidence": "Called with a heli and a float in the heli chase mission script.",
+    "date": "2026-11-29"
+  }
+]
+```
+
+- `hash` and `name` are required. A name is upper case letters, digits and underscores.
+- `namespace` is optional.
+- `by` is `@username` for a GitHub account, any other text for a plain name, and `anon` or nothing for an anonymous credit.
+
+The site ignores an entry whose name is not written that way, and never lets an entry rename a native the research has already named.

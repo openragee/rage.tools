@@ -1,0 +1,85 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Users
+
+Three groups, served equally (owner, 2026-11-29):
+
+- **Script and menu developers**, who look up a native's hash, name and parameters while they write code against the game.
+- **Reverse engineers**, who want the evidence behind each name, the handler addresses, and what is still unknown.
+- **Asset and map modders**, who look up model, weapon, ped and animation names with their data.
+
+All of them arrive mid-task with a name or a hash in hand and want the answer fast, usually with other tools open beside the page.
+
+## Product Purpose
+
+rage.tools is a modding reference hub for games on Rockstar's RAGE engine. It starts with GTA VI and is meant to take other RAGE games later. It publishes the GTA VI script natives research, and is planned to list vehicles, weapons, peds, objects and animations with their debug data, alongside tools and links to other references.
+
+It succeeds when a modder can find a native or a model, see how far its name can be trusted, and take the data away.
+
+## Positioning
+
+Against the existing references (alloc8or's native DB, Forge by Pleb Masters, the parser dump sites), the owner chose all four of these:
+
+- **First for GTA VI.** It covers GTA VI before the others do.
+- **Shows its evidence.** Every name states how sure it is and why, so nobody ships a guessed name without knowing.
+- **One hub.** Natives, models, animations, tools and links in one place, across RAGE games in time.
+- **Open data.** Everything downloads as files, with no account and no API key.
+
+## Operating Context
+
+- The natives data is OpenRage's research: `data/gta6/natives.json` is a copy of its merged natives list, and `handlers.tsv` beside it adds per-native script counts. Updating the site is copying those files.
+- Each native carries a 64-bit hash, a handler address, argument and return cell counts, a call count, a label saying how it was named, and for some an evidence note or a best guess.
+- The site sorts those labels into Named, Tentative name and Unnamed. That split is a reading of the labels made while building the site, not a ruling of the research.
+- The site links to OpenRage (owner, 2026-11-29).
+
+## Capabilities and Constraints
+
+Built:
+
+- A natives browser: search by name, hash or guess, namespace and status filters, sort, a detail panel with a declaration, the evidence, neighbouring handlers and copy buttons, and links that reproduce a view.
+- A home page with a map of every native by namespace and status.
+- A joaat hash calculator.
+- A links page.
+- Downloads of the natives as JSON, a C header of declarations, and CSV.
+
+- Contributions (owner, 2026-11-29): anyone can submit a native's name through a GitHub issue form, reached from each native, or a pull request. An accepted name is laid over the research list from `data/gta6/contributions.json`, shown as a tentative community name, and credited to a GitHub username, another name, or "anon". A submission never renames a native the research has named.
+
+Planned, with no data exported yet: vehicles, weapons, peds, objects, animations.
+
+Fixed rules (owner, 2026-11-29):
+
+- **No person is named.** The site and its public repository, `openragee/rage.tools`, are published under the OpenRage account (owner, 2026-11-29); nothing on the site or in its files names an individual who runs it.
+- **No third-party requests.** No analytics, no fonts or scripts from other hosts, no trackers.
+- **Static, no backend.** Plain files on a CDN: no accounts, no database, no server code.
+
+Undecided:
+
+- Whether the catalogue hosts rendered images of game models. The owner did not make "no game files" a fixed rule, and the question is still open.
+- Hosting and deployment. Nothing is deployed.
+- Parameter types for most natives are not known; only cell counts are.
+
+## Brand Commitments
+
+- The name is rage.tools, on the domain of the same name.
+- No logo, voice guide or other identity asset exists yet.
+- The look is the category's familiar one, by the owner's choice (2026-11-29): a modern dark product that sits beside Forge by Pleb Masters and the Cfx.re natives docs, with their craft as the bar. Concept-led looks (a field guide, a parts catalogue, a lexicon) were shown and rejected as too odd.
+
+## Evidence on Hand
+
+- `data/gta6/natives.json`: 6,798 natives of GTA VI Xbox 1.0.2.1 (merged 2026-11-28), 2,778 of them named.
+- `data/gta6/handlers.tsv`: script and call counts per native.
+- No catalogue data, no images, no testimonials, no usage numbers. Future work must not invent any.
+
+## Product Principles
+
+1. **Say how sure.** A tentative or guessed name is never shown as settled.
+2. **Answer the lookup first.** The page serves someone mid-task; everything else waits behind the search.
+3. **Give the data away.** Whatever the site shows, a visitor can download.
+4. **Ask nothing of the visitor.** No account, no tracking, no outside request.
+5. **One shape per game.** What is built for GTA VI should take another RAGE game without a redesign.
