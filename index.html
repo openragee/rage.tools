@@ -623,7 +623,7 @@ function drawHashes() {
 // The catalogue: one list and one detail panel serve every kind of model.
 const KINDS = {
   vehicles: { pics: true, title: 'Vehicles', path: '', noPath: true, group: 'Class', parts: 'Parts', label: g => g },
-  weapons: { pics: true, title: 'Weapons', path: 'models/weapons/', flat: true, group: 'Group', parts: 'Parts', label: g => g },
+  weapons: { pics: true, title: 'Weapons', path: 'models/weapons/', flat: true, group: 'Type', parts: 'Parts', label: g => g },
   peds: { title: 'Peds', path: 'packs/base/data/character_kits_streamed/', flat: true, group: 'Prefix', parts: '', label: g => g },
   objects: { pics: true, title: 'Objects', path: 'levels/americas/props/', group: 'Set', parts: 'Detail levels', label: g => g },
   animations: { title: 'Animations', path: '', group: 'Folder', parts: 'Clips', label: g => g.replace(/^anim\//, '') },
@@ -720,7 +720,8 @@ function drawModel(kind, r, p) {
   const copy = (label, text) => el('button', { className: 'btn', onclick: e => navigator.clipboard.writeText(text).then(() => { e.target.textContent = 'Copied'; setTimeout(() => e.target.textContent = label, 1200); }) }, label);
   const hash64 = '0x' + murmur64(r.name).toString(16).toUpperCase().padStart(16, '0'), path = K.path + (K.flat ? '' : r.group + '/') + r.name;
   const a = r.arch, xyz = at => `${a[at]}, ${a[at + 1]}, ${a[at + 2]}`, size = a && [5, 6, 7].map(i => +(a[i] - a[i - 3]).toFixed(3)).join(' × ');
-  const facts = { 'Joaat hash': '0x' + hex8(r.hash), Unsigned: r.hash, Signed: r.hash | 0, '64-bit name hash': hash64, ...(r.info?.game ? { 'Game name': r.info.game } : {}), ...(r.info?.type ? { Type: r.info.type } : {}), ...(r.info?.handling ? { Handling: r.info.handling } : {}), [K.group]: K.label(r.group), ...(K.noPath ? {} : { Path: path }), ...(r.archive ? { Archive: r.archive } : {}), ...(r.kind ? { 'File kind': r.kind } : {}),
+  const bare = !!r.info?.weapon && !r.kind;
+  const facts = { ...(r.info?.weapon ? { 'Weapon hash': r.info.weapon } : {}), ...(bare ? {} : { 'Joaat hash': '0x' + hex8(r.hash), Unsigned: r.hash, Signed: r.hash | 0, '64-bit name hash': hash64 }), ...(r.info?.clip ? { 'Clip size': r.info.clip } : {}), ...(r.info?.loadouts ? { Loadouts: r.info.loadouts } : {}), ...(r.info?.game ? { 'Game name': r.info.game } : {}), ...(r.info?.type ? { Type: r.info.type } : {}), ...(r.info?.handling ? { Handling: r.info.handling } : {}), [K.group]: K.label(r.group), ...(K.noPath || bare ? {} : { Path: path }), ...(r.archive && !bare ? { Archive: r.archive } : {}), ...(r.kind ? { 'File kind': r.kind } : {}),
     ...(a ? { 'LOD distance': a[0], 'HD texture distance': a[1], 'Box min': xyz(2), 'Box max': xyz(5), 'Size (x × y × z)': size, 'Sphere radius': a[8], Flags: '0x' + hex8(a[9]), 'Asset type': ASSET_TYPES[a[10]] } : {}) };
   const clipBox = kind === 'animations' && r.count ? el('div', { className: 'near' }, el('h3', {}, `Clips (${fmt(r.count)})`), el('p', {}, 'Loading the clips.')) : null;
   if (clipBox) {
