@@ -354,7 +354,7 @@ table.ref tr:hover td { background: var(--raised); }
         <header><h2>Natives data</h2></header>
         <dl class="facts" id="dataFacts"></dl>
         <div class="gets">
-          <a class="btn" href="https://github.com/ragetools/vi-natives/blob/main/natives/natives.json" target="_blank" rel="noopener noreferrer"><svg class="i"><use href="#i-download"/></svg>JSON</a>
+          <a class="btn" href="https://raw.githubusercontent.com/ragetools/vi-natives/dist/natives.json" download="gta6-natives.json"><svg class="i"><use href="#i-download"/></svg>JSON</a>
           <button class="btn" data-get="h"><svg class="i"><use href="#i-download"/></svg>C header</button>
           <button class="btn" data-get="csv"><svg class="i"><use href="#i-download"/></svg>CSV</button>
         </div>
@@ -570,8 +570,10 @@ const FIELD = { rva: 'Handler RVA', calls: 'Call sites in scripts', confidence: 
   layout_guess: 'Layout guess', listing_name: 'Listing name', ctx_cos: 'Context similarity', aliases: 'Also known as', description: 'Description', return_description: 'Returns' };
 const SHOWN_ELSEWHERE = new Set(['name', 'confidence', 'arg_cells', 'return_cells', 'estimate', 'estimate_confidence', 'return_type', 'params']);
 const REPO = 'https://github.com/ragetools/rage.tools';
-// The natives and the parser schema are read from the vi-natives repository as it stands on main.
+// The natives are vi-natives' natives.json, which its CI builds from the Markdown files on main and publishes on the
+// dist branch; the parser schema is structs/structs.json on main.
 const VI_NATIVES = 'https://raw.githubusercontent.com/ragetools/vi-natives/main/', VI_NATIVES_REPO = 'https://github.com/ragetools/vi-natives';
+const VI_NATIVES_JSON = 'https://raw.githubusercontent.com/ragetools/vi-natives/dist/natives.json';
 const BUILD = 'xboxsx-930';
 
 // An accepted submission credits its author, and names the native for as long as the research has no name for it.
@@ -1321,11 +1323,11 @@ render();
 
 // The accepted submissions are an overlay on the research list; the page works without them.
 const submissions = fetch('data/gta6/contributions.json').then(r => r.ok ? r.json() : []).then(list => Array.isArray(list) ? list : []).catch(() => []);
-// vi-natives' natives/natives.json: { NAMESPACE: { hash: { name, aliases, confidence, return_type, params, description,
+// vi-natives' natives.json: { NAMESPACE: { hash: { name, aliases, confidence, return_type, params, description,
 // return_description, examples, research } } }. `research` is rage.tools' record, missing on the few natives the research
 // never saw. A "rage.tools estimate" name is shown as an unnamed native's best guess, as the research ranks it.
 const cellsOf = type => ['Entity', 'Ped', 'Vehicle', 'Object', 'Vector3'].includes(type) ? 2 : 1;
-fetch(VI_NATIVES + 'natives/natives.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(async data => {
+fetch(VI_NATIVES_JSON).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(async data => {
   const accepted = new Map((await submissions).filter(c => c && typeof c.hash === 'string').map(c => [c.hash.toUpperCase().replace('0X', '0x'), c]));
   build = BUILD;
   for (const [ns, group] of Object.entries(data)) {

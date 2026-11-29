@@ -10,7 +10,7 @@ Open a native on the site and press "Suggest a name", or open an issue here with
 
 ## How the site is built
 
-It is a static site: `index.html` and the files under `data/`. There is no build step and no backend. The natives and the parser schema are read straight from [ragetools/vi-natives](https://github.com/ragetools/vi-natives) on `main` (`natives/natives.json`, `structs/structs.json`, through raw.githubusercontent.com), so a change merged there shows on the site at once.
+It is a static site: `index.html` and the files under `data/`. There is no build step and no backend. The natives and the parser schema are read straight from [ragetools/vi-natives](https://github.com/ragetools/vi-natives) through raw.githubusercontent.com: `natives.json` from its `dist` branch, which its CI rebuilds from the Markdown files on every push to `main`, and `structs/structs.json` from `main`. A change merged there shows on the site once that build has run.
 
 - Serve the folder with any static host. Opening `index.html` from disk does not work, because the page fetches its data.
 - `data/gta6/handlers.tsv` adds how many scripts call each native.

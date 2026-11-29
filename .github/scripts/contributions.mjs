@@ -6,7 +6,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-const LIST = 'data/gta6/contributions.json', NATIVES = 'https://raw.githubusercontent.com/ragetools/vi-natives/main/natives/natives.json';
+const LIST = 'data/gta6/contributions.json', NATIVES = 'https://raw.githubusercontent.com/ragetools/vi-natives/dist/natives.json';
 const HASH = /^0x[0-9A-F]{16}$/, NAME = /^_?[A-Z][A-Z0-9_]{2,79}$/, SPACE = /^[A-Z]{2,24}$/, DATE = /^\d{4}-\d{2}-\d{2}$/;
 const KEYS = ['hash', 'name', 'namespace', 'by', 'evidence', 'date'];
 const MAX_NEW = 50, MAX_BYTES = 1_000_000;
