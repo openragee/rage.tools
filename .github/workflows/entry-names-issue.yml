@@ -1,0 +1,48 @@
+name: Entry names from an issue
+
+# Checks a "Submit names of archive entries" issue and adds every name whose hash is an unnamed entry to data/gta6/names.json.
+# The issue's text is read as data by the base branch's checker.
+on:
+  issues:
+    types: [opened, edited, reopened]
+
+permissions:
+  contents: write
+  issues: write
+  pages: write
+
+concurrency:
+  group: entry-names
+  cancel-in-progress: false
+
+jobs:
+  accept:
+    if: github.event.issue.state == 'open' && contains(github.event.issue.labels.*.name, 'entry-name')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check and accept
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ISSUE: ${{ github.event.issue.number }}
+          AUTHOR: ${{ github.event.issue.user.login }}
+          BODY: ${{ github.event.issue.body }}
+        run: |
+          set -u
+          printf '%s' "$BODY" > "$RUNNER_TEMP/body.md"
+          rc=0; node .github/scripts/entry-names.mjs issue "$RUNNER_TEMP/body.md" "$AUTHOR" > "$RUNNER_TEMP/comment.md" || rc=$?
+          [ "$rc" -le 1 ] || { echo "The checker itself failed."; exit 1; }
+          if [ "$rc" -eq 0 ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/gta6/names.json
+            git commit --quiet --message "Entry names from $AUTHOR (#$ISSUE)"
+            # The native names workflow pushes to the same branch, so take its commit first if it landed meanwhile.
+            git push --quiet || { git pull --rebase --quiet && git push --quiet; }
+            gh issue comment "$ISSUE" --repo "$REPO" --body-file "$RUNNER_TEMP/comment.md"
+            gh issue close "$ISSUE" --repo "$REPO" --reason completed
+            gh api -X POST "repos/$REPO/pages/builds" > /dev/null || true
+          else
+            gh issue comment "$ISSUE" --repo "$REPO" --body-file "$RUNNER_TEMP/comment.md"
+          fi

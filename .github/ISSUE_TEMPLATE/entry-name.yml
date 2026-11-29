@@ -1,0 +1,32 @@
+name: Submit names of archive entries
+description: Give names for GTA VI archive entries the site lists as unnamed. A name is accepted when its hash matches one.
+title: "Entry names"
+labels: ["entry-name"]
+body:
+  - type: textarea
+    id: names
+    attributes:
+      label: Names
+      description: One name a line, with its extension for a plain file (speech.awc). A path is fine; only the part after the last / is used. Case does not matter. Do not paste game files.
+      placeholder: |
+        prop_thing_01a
+        ci_up_mtlmgr_v4_tlk_l.awc
+      render: text
+    validations:
+      required: true
+  - type: dropdown
+    id: credit
+    attributes:
+      label: Credit
+      description: How the site names you beside these entries.
+      options:
+        - My GitHub username
+        - Another name (write it below)
+        - Anonymous
+    validations:
+      required: true
+  - type: input
+    id: credit_name
+    attributes:
+      label: Name to credit
+      description: Only if you chose another name. At most 40 characters.

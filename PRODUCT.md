@@ -50,9 +50,12 @@ Built:
 
 - Contributions (owner, 2026-11-29): anyone can submit a native's name through a GitHub issue form, reached from each native, or a pull request. An accepted name is laid over the research list from `data/gta6/contributions.json`, shown as a tentative community name, and credited to a GitHub username, another name, or "anon". A submission never renames a native the research has named.
 
-- A catalogue of vehicles, weapons, ped character kits, objects and animation clip dictionaries, listed from the game's file tables: name, joaat and 64-bit name hashes, group, path, archive, and the parts or detail levels of a model. Objects carry their box, sphere, LOD distance and flags, and a clip dictionary lists its clips with their length. It has no thumbnails, and no handling data, weapon statistics or ped variations: those need readers that OpenRage does not have yet.
+- A catalogue of vehicles, weapons, ped character kits, objects and animation clip dictionaries, listed from the game's file tables: name, joaat and 64-bit name hashes, group, path, archive, and the parts or detail levels of a model. Objects carry their box, sphere, LOD distance and flags, and a clip dictionary lists its clips with their length. Weapons and vehicles have pictures; weapons carry their slots, parts and statistics, and vehicles their definition, handling and performance figures, as the game states them.
 
 - Engine references (2026-11-29): the file formats with their platform prefixes and the games that use each, the class-name namespaces, and the PC builds of GTA V and Red Dead Redemption 2 with dates, updates and DLC packs. They are other people's work, taken from the archived rage.re forum and a community spreadsheet, shown with a link to each source. The two GTA V build lists are merged into one, and a note says how each disagreement between them was settled and where a source calls itself a draft.
+
+- Research pages (2026-11-29): every compiled script program with the natives it calls, and on each native the scripts that call it; the parser schema's structures and enums with members, types, offsets and base classes, named where a name is recovered; the archive entries still known only by hash, with a name tester and an issue form that accepts a name on its hash alone (`data/gta6/names.json`); and a measured comparison of the Xbox Series and PlayStation 5 builds.
+- Tools (2026-11-29): one search across every section (Ctrl K), a hash lookup over every name the site knows (sharded under `data/gta6/hashes/`), JSON and CSV downloads for every catalogue kind, and a chart of natives named over time.
 
 Fixed rules (owner, 2026-11-29):
 

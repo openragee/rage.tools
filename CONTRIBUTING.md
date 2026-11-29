@@ -46,3 +46,37 @@ A workflow checks the submission within a minute: the hash must be a native the 
 - `by` is `@username` for a GitHub account, any other text for a plain name, and `anon` or nothing for an anonymous credit.
 
 The site ignores an entry whose name is not written that way, and never lets an entry rename a native the research has already named.
+
+# Contributing names of archive entries
+
+The site lists the archive entries of the GTA VI build whose names are still unknown (`data/gta6/unnamed.json`), each by the game's 64-bit hash of its name. If you know or guess a name, submit it: the hash decides, so no person reviews it.
+
+## Submit
+
+- **From GitHub:** open a new issue with the "Submit names of archive entries" form and write one name a line. A path is fine (only the part after the last `/` counts), case does not matter, and a plain file keeps its extension (`speech.awc`). Up to 500 names a submission.
+- **As a pull request:** add entries to the end of `data/gta6/names.json` (format below), and change no other file.
+
+The credit is chosen as for a native's name: your GitHub username, another name, or anonymous.
+
+## What happens next
+
+A workflow hashes each name within a minute. A name is accepted when its hash is an entry in `data/gta6/unnamed.json` that nobody has named yet; the others are listed in the reply with the reason. An issue with at least one accepted name has those names added to `data/gta6/names.json` and is closed; an issue with none gets a comment and is checked again when you edit it. A pull request is approved and merged when every entry it adds is accepted.
+
+## Entry format
+
+`data/gta6/names.json` is a list of entries:
+
+```json
+[
+  {
+    "hash": "0xC5DFEB180225A12A",
+    "name": "tempesta",
+    "by": "@username",
+    "date": "2026-11-29"
+  }
+]
+```
+
+- `hash` is `0x` and 16 upper-case hex digits: the low 64 bits of MurmurHash3 x64-128, seed 0, of the lower-case name.
+- `name` is the leaf name in lower case, with no folder: letters, digits and `_ @ . + - [ ]`.
+- `by` is `@username`, another name or `anon`, as for natives; `date` is `YYYY-MM-DD`.

@@ -42,7 +42,7 @@ kbd { font: 11px var(--mono); border: 1px solid var(--line); border-radius: 4px;
 .find { flex: 1 1 280px; max-width: 620px; min-width: 0; display: flex; align-items: center; gap: 8px; background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 0 10px; color: var(--dim); }
 .find:focus-within { border-color: var(--accent); }
 .find input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; padding: 8px 0; color: var(--text); }
-.find input::placeholder { color: var(--dim); }
+::placeholder { color: var(--dim); opacity: 1; }
 .build { margin-left: auto; font-size: 12px; color: var(--dim); white-space: nowrap; }
 .rail { position: fixed; inset: var(--head) auto 0 0; z-index: 5; width: var(--rail); padding: 10px 8px; background: var(--panel); border-right: 1px solid var(--line); overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
 .rail a, .rail span { display: flex; align-items: center; gap: 11px; padding: 8px 10px; border-radius: 7px; color: var(--dim); font-weight: 550; }
@@ -95,6 +95,7 @@ select { appearance: none; background: var(--raised) url("data:image/svg+xml,%3C
 .secs a:hover { background: var(--raised); }
 .secs a em { color: var(--ok); border-color: currentColor; }
 .secs div { color: var(--dim); }
+.secs .secg { display: block; padding: 12px 16px 4px; font-size: 11px; font-weight: 600; border-bottom: 0; }
 .facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 7px 16px; margin: 0; padding: 14px 16px; font-size: 13px; }
 .facts dt { color: var(--dim); }
 .facts dd { margin: 0; overflow-wrap: anywhere; }
@@ -121,7 +122,44 @@ select { appearance: none; background: var(--raised) url("data:image/svg+xml,%3C
 .cliplist { margin-top: 8px; font-size: 12px; }
 .cliplist th, .cliplist td { padding: 4px 12px 4px 0; }
 .cliplist td + td, .cliplist th + th { text-align: right; padding-right: 0; padding-left: 12px; white-space: nowrap; }
+.partlist a { font: 12px var(--mono); border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px; color: var(--text); }
+.partlist a:hover { border-color: var(--accent); }
 .partlist span { font: 12px var(--mono); border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px; color: var(--dim); }
+.cliplist :is(td, th) { overflow-wrap: break-word; }
+.cliplist th, .cliplist td.r, .cliplist td + td:last-child { white-space: nowrap; }
+.cliplist.l td:first-child { min-width: 9ch; }
+details.fold { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--line); }
+details.fold > summary { cursor: pointer; font-weight: 600; font-size: 14px; color: var(--text); list-style-position: inside; }
+details.fold > summary small { font-weight: 400; color: var(--dim); margin-left: 6px; }
+details.fold .cliplist { margin-top: 10px; }
+details.refold summary { cursor: pointer; padding: 13px 16px; font-weight: 600; font-size: 15px; display: flex; align-items: center; gap: 10px; }
+details.refold summary small { margin-left: auto; font-size: 12px; font-weight: 400; color: var(--dim); }
+details.refold[open] summary { border-bottom: 1px solid var(--line); }
+.rail .lbl { padding: 10px 10px 4px; font-size: 11px; font-weight: 600; color: var(--dim); letter-spacing: .02em; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.dot + .who, td .dot { margin-right: 7px; vertical-align: 0; }
+#cg { max-width: 280px; }
+.findall { display: block; padding: 10px 14px; font-size: 13px; color: var(--dim); border-top: 1px solid var(--line-soft); }
+.findall:hover { color: var(--text); background: var(--raised); }
+.findall b { color: var(--accent); font-weight: 600; }
+.cliplist.l :is(td, th) + :is(td, th) { text-align: left; padding-left: 0; padding-right: 12px; white-space: normal; }
+.cliplist :is(td, th).r { text-align: right; padding-right: 0; white-space: nowrap; }
+.cliplist a { color: var(--text); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+.cliplist a:hover { text-decoration-color: var(--accent); }
+.bar .gets { margin-left: 4px; }
+.found { display: grid; gap: 18px; }
+.found header small { margin-left: auto; font-size: 12px; color: var(--dim); }
+.found header a.btn { margin-left: 8px; }
+.chart { padding: 12px 16px 16px; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart text { fill: var(--dim); font: 11px var(--ui); }
+.chart .axis { stroke: var(--line); }
+.chart .total { stroke: var(--none); stroke-dasharray: 3 3; fill: none; stroke-width: 1.5; }
+.chart .named { stroke: var(--ok); fill: none; stroke-width: 2; }
+.chart .tent { stroke: var(--warn); fill: none; stroke-width: 2; }
+.check { display: grid; gap: 10px; padding: 16px; }
+.check textarea { min-height: 90px; }
+.hits { font: 13px var(--mono); }
 #ctitle { font-size: 18px; margin-right: 6px; }
 #cnote { color: var(--dim); font-size: 12px; margin: 0 0 10px; max-width: 90ch; }
 .cols { height: 30px; font-size: 12px; color: var(--dim); border-bottom: 1px solid var(--line); }
@@ -151,11 +189,13 @@ select { appearance: none; background: var(--raised) url("data:image/svg+xml,%3C
 .near { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; }
 .near h3 { font-size: 14px; }
 .near p { color: var(--dim); margin: 3px 0 8px; font-size: 12px; }
-.near a { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 10px; padding: 3px 6px; font: 12px var(--mono); border-radius: 5px; overflow-wrap: anywhere; }
-.near a:hover { background: var(--raised); }
-.near a span { color: var(--dim); }
-.near a.me { color: var(--accent); }
-#close, .close { display: none; position: absolute; top: 12px; right: 12px; color: var(--dim); padding: 4px; }
+.near > a { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 10px; padding: 3px 6px; font: 12px var(--mono); border-radius: 5px; overflow-wrap: anywhere; }
+.near > a:hover { background: var(--raised); }
+.near > a span { color: var(--dim); }
+.near > a.me { color: var(--accent); }
+.near > a span.nn { color: inherit; display: flex; align-items: baseline; gap: 7px; min-width: 0; }
+.near > a span.nn .dot, .cliplist td > .dot { display: inline-block; flex: none; }
+#close, .close { display: none; position: absolute; top: 4px; right: 4px; color: var(--dim); padding: 13px; }
 .hint { color: var(--dim); margin: 0; }
 
 /* hash, links */
@@ -173,11 +213,11 @@ table.inpanel th, table.inpanel td { padding: 9px 16px; font-family: var(--ui); 
 table.inpanel tr:last-child td { border-bottom: 0; }
 .page.wide { max-width: 1320px; }
 #rsrc { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: -8px 0 18px; font-size: 13px; color: var(--dim); }
-#rbody section { margin-bottom: 18px; }
+#rbody :is(section, details) { margin-bottom: 18px; }
 #rbody header small { margin-left: auto; font-size: 12px; color: var(--dim); }
 .refnote { margin: 0; padding: 10px 16px; font-size: 12px; color: var(--dim); border-bottom: 1px solid var(--line-soft); max-width: 110ch; }
 .scroll { overflow-x: auto; scrollbar-width: thin; }
-table.ref td { overflow-wrap: normal; vertical-align: top; }
+table.ref td { overflow-wrap: normal; vertical-align: top; max-width: 110ch; }
 table.ref :is(td.d, td.n, th.n) { white-space: nowrap; }
 table.ref td.d { font-family: var(--mono); }
 table.ref :is(td.n, th.n) { text-align: center; padding-inline: 10px; }
@@ -196,7 +236,7 @@ table.ref tr:hover td { background: var(--raised); }
   :root { --rail: 56px; }
   .brand { width: auto; padding-left: 16px; }
   .rail a, .rail span { justify-content: center; padding: 10px 0; }
-  .rail b, .rail small { display: none; }
+  .rail b, .rail small, .rail .lbl { display: none; }
   .browse { grid-template-columns: minmax(0, 1fr); }
   :is(#detail, #cdetail) { display: none; }
   .sel :is(#detail, #cdetail) { display: block; position: fixed; inset: var(--head) 0 0 var(--rail); max-height: none; z-index: 4; border: 0; border-radius: 0; }
@@ -207,6 +247,7 @@ table.ref tr:hover td { background: var(--raised); }
   .top { flex-wrap: wrap; align-content: center; row-gap: 8px; padding: 0 12px; }
   .brand { padding-left: 0; } .game { margin-left: auto; }
   .find { order: 3; flex-basis: 100%; max-width: none; }
+  .find kbd { display: none; }
   .rail { inset: auto 0 0 0; width: auto; flex-direction: row; justify-content: space-around; padding: 4px 6px calc(4px + env(safe-area-inset-bottom)); border-right: 0; border-top: 1px solid var(--line); overflow: visible; }
   .rail { justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
   .rail a { flex: none; width: 72px; flex-direction: column; gap: 2px; padding: 6px 0; font-size: 11px; }
@@ -245,30 +286,40 @@ table.ref tr:hover td { background: var(--raised); }
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-scripts" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4M10.5 11l-2 2.5 2 2.5M13.5 11l2 2.5-2 2.5"/></symbol>
+  <symbol id="i-parser" viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="5" rx="1"/><rect x="14" y="11" width="7" height="4" rx="1"/><rect x="14" y="17" width="7" height="4" rx="1"/><path d="M6.5 9v10H14M6.5 13H14"/></symbol>
+  <symbol id="i-unnamed" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.2v.1"/></symbol>
+  <symbol id="i-compare" viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M6.5 9h0M17.5 9h0M6.5 13h0M17.5 15h0"/></symbol>
 </svg>
 
 <header class="top">
   <a class="brand" href="#/">rage<i>.</i>tools</a>
   <span class="game" title="Other RAGE games come later">GTA VI</span>
   <label class="find"><svg class="i"><use href="#i-search"/></svg>
-    <input type="search" id="q" placeholder="Search by name or hash" aria-label="Search this section"><kbd>/</kbd></label>
+    <input type="search" id="q" placeholder="Search by name or hash" aria-label="Search"><kbd>/</kbd><kbd title="Search everything">Ctrl K</kbd></label>
   <span class="build" id="build"></span>
 </header>
 
 <nav class="rail" aria-label="Sections">
   <a href="#/" data-p="home"><svg class="i"><use href="#i-home"/></svg><b>Home</b></a>
+  <div class="lbl">GTA VI</div>
   <a href="#/gta6/natives" data-p="natives"><svg class="i"><use href="#i-natives"/></svg><b>Natives</b><small id="railCount"></small></a>
   <a href="#/gta6/vehicles" data-p="vehicles"><svg class="i"><use href="#i-vehicles"/></svg><b>Vehicles</b></a>
   <a href="#/gta6/weapons" data-p="weapons"><svg class="i"><use href="#i-weapons"/></svg><b>Weapons</b></a>
   <a href="#/gta6/peds" data-p="peds"><svg class="i"><use href="#i-peds"/></svg><b>Peds</b></a>
   <a href="#/gta6/objects" data-p="objects"><svg class="i"><use href="#i-objects"/></svg><b>Objects</b></a>
   <a href="#/gta6/animations" data-p="animations"><svg class="i"><use href="#i-animations"/></svg><b>Animations</b></a>
-  <hr>
+  <hr><div class="lbl">Research</div>
+  <a href="#/gta6/scripts" data-p="scripts"><svg class="i"><use href="#i-scripts"/></svg><b>Scripts</b></a>
+  <a href="#/gta6/parser" data-p="parser"><svg class="i"><use href="#i-parser"/></svg><b>Parser</b></a>
+  <a href="#/gta6/unnamed" data-p="unnamed"><svg class="i"><use href="#i-unnamed"/></svg><b>Unnamed files</b></a>
+  <a href="#/compare" data-p="compare"><svg class="i"><use href="#i-compare"/></svg><b>Xbox vs PS5</b></a>
+  <hr><div class="lbl">Engine</div>
   <a href="#/formats" data-p="formats"><svg class="i"><use href="#i-formats"/></svg><b>Formats</b></a>
   <a href="#/namespaces" data-p="namespaces"><svg class="i"><use href="#i-namespaces"/></svg><b>Namespaces</b></a>
   <a href="#/builds" data-p="builds"><svg class="i"><use href="#i-builds"/></svg><b>Builds</b></a>
-  <hr>
-  <a href="#/tools" data-p="tools"><svg class="i"><use href="#i-hash"/></svg><b>Hash</b></a>
+  <hr><div class="lbl">Tools</div>
+  <a href="#/tools" data-p="tools"><svg class="i"><use href="#i-hash"/></svg><b>Hash lookup</b></a>
   <a href="#/links" data-p="links"><svg class="i"><use href="#i-links"/></svg><b>Links</b></a>
   <a href="#/contribute" data-p="contribute"><svg class="i"><use href="#i-contribute"/></svg><b>Contribute</b></a>
 </nav>
@@ -287,24 +338,7 @@ table.ref tr:hover td { background: var(--raised); }
     </section>
     <div class="side">
       <section class="panel">
-        <header><h2>Sections</h2></header>
-        <div class="secs">
-          <a href="#/gta6/natives"><svg class="i"><use href="#i-natives"/></svg><b>Natives</b><em>open</em><p id="secNatives">Script natives with hashes, handlers and how each name was found.</p></a>
-          <a href="#/tools"><svg class="i"><use href="#i-hash"/></svg><b>Hash</b><em>open</em><p>Joaat hashes for model, weapon and animation names.</p></a>
-          <a href="#/links"><svg class="i"><use href="#i-links"/></svg><b>Links</b><em>open</em><p>Other native databases and parser structure browsers.</p></a>
-          <a href="#/contribute"><svg class="i"><use href="#i-contribute"/></svg><b>Contribute</b><em>open</em><p>Submit a native's name and be credited for it.</p></a>
-          <a href="#/gta6/vehicles"><svg class="i"><use href="#i-vehicles"/></svg><b>Vehicles</b><em>open</em><p>Vehicle models by class, with their hashes, parts and archive paths.</p></a>
-          <a href="#/gta6/weapons"><svg class="i"><use href="#i-weapons"/></svg><b>Weapons</b><em>open</em><p>Weapon models with their magazines, sights and other parts.</p></a>
-          <a href="#/gta6/peds"><svg class="i"><use href="#i-peds"/></svg><b>Peds</b><em>open</em><p>Character kits, the sets of parts peds are built from.</p></a>
-          <a href="#/gta6/objects"><svg class="i"><use href="#i-objects"/></svg><b>Objects</b><em>open</em><p>Prop models by set, with hashes, detail levels and archive paths.</p></a>
-          <a href="#/gta6/animations"><svg class="i"><use href="#i-animations"/></svg><b>Animations</b><em>open</em><p>Clip dictionaries by folder, with hashes and archive paths.</p></a>
-          <a href="#/formats"><svg class="i"><use href="#i-formats"/></svg><b>Formats</b><em>open</em><p>The engine's file formats and platform prefixes, and which game uses each.</p></a>
-          <a href="#/namespaces"><svg class="i"><use href="#i-namespaces"/></svg><b>Namespaces</b><em>open</em><p>What the prefixes of the engine's class names stand for.</p></a>
-          <a href="#/builds"><svg class="i"><use href="#i-builds"/></svg><b>Builds</b><em>open</em><p>PC builds of GTA V and Red Dead Redemption 2, with dates, updates and DLC packs.</p></a>
-        </div>
-      </section>
-      <section class="panel">
-        <header><h2>Data</h2></header>
+        <header><h2>Natives data</h2></header>
         <dl class="facts" id="dataFacts"></dl>
         <div class="gets">
           <a class="btn" href="data/gta6/natives.json" download="gta6-natives.json"><svg class="i"><use href="#i-download"/></svg>JSON</a>
@@ -312,12 +346,37 @@ table.ref tr:hover td { background: var(--raised); }
           <button class="btn" data-get="csv"><svg class="i"><use href="#i-download"/></svg>CSV</button>
         </div>
       </section>
+      <section class="panel">
+        <header><h2>Sections</h2></header>
+        <div class="secs">
+          <div class="secg">GTA VI</div>
+          <a href="#/gta6/natives"><svg class="i"><use href="#i-natives"/></svg><b>Natives</b><p id="secNatives">Script natives with hashes, handlers and how each name was found.</p></a>
+          <a href="#/gta6/vehicles"><svg class="i"><use href="#i-vehicles"/></svg><b>Vehicles</b><p>Every vehicle by class, with its handling and performance figures.</p></a>
+          <a href="#/gta6/weapons"><svg class="i"><use href="#i-weapons"/></svg><b>Weapons</b><p>Every weapon the game defines, with its slots, parts and statistics.</p></a>
+          <a href="#/gta6/peds"><svg class="i"><use href="#i-peds"/></svg><b>Peds</b><p>Character kits, the sets of parts peds are built from.</p></a>
+          <a href="#/gta6/objects"><svg class="i"><use href="#i-objects"/></svg><b>Objects</b><p>Prop models by set, with hashes, detail levels and archive paths.</p></a>
+          <a href="#/gta6/animations"><svg class="i"><use href="#i-animations"/></svg><b>Animations</b><p>Clip dictionaries by folder, with hashes and archive paths.</p></a>
+          <div class="secg">Research</div>
+          <a href="#/gta6/scripts"><svg class="i"><use href="#i-scripts"/></svg><b>Scripts</b><p>Every compiled script program, with the natives it calls.</p></a>
+          <a href="#/gta6/parser"><svg class="i"><use href="#i-parser"/></svg><b>Parser</b><p>The metadata structures and enums, with the names recovered so far.</p></a>
+          <a href="#/gta6/unnamed"><svg class="i"><use href="#i-unnamed"/></svg><b>Unnamed files</b><p>Archive entries known only by hash. Name one and it is checked automatically.</p></a>
+          <a href="#/compare"><svg class="i"><use href="#i-compare"/></svg><b>Xbox vs PS5</b><p>What differs between the two builds of the same version.</p></a>
+          <div class="secg">Engine</div>
+          <a href="#/formats"><svg class="i"><use href="#i-formats"/></svg><b>Formats</b><p>The engine's file formats and platform prefixes, and which game uses each.</p></a>
+          <a href="#/namespaces"><svg class="i"><use href="#i-namespaces"/></svg><b>Namespaces</b><p>What the prefixes of the engine's class names stand for.</p></a>
+          <a href="#/builds"><svg class="i"><use href="#i-builds"/></svg><b>Builds</b><p>PC builds of GTA V and Red Dead Redemption 2, with dates, updates and DLC packs.</p></a>
+          <div class="secg">Tools</div>
+          <a href="#/tools"><svg class="i"><use href="#i-hash"/></svg><b>Hash lookup</b><p>Hash a name, or look a hash up among every name the site knows.</p></a>
+          <a href="#/links"><svg class="i"><use href="#i-links"/></svg><b>Links</b><p>Other native databases and parser structure browsers.</p></a>
+          <a href="#/contribute"><svg class="i"><use href="#i-contribute"/></svg><b>Contribute</b><p>Name a native or a file and be credited for it.</p></a>
+        </div>
+      </section>
     </div>
   </div>
-  <div id="probe" hidden></div>
 </main>
 
 <main id="natives" hidden>
+  <h1 class="sr">Natives</h1>
   <div class="browse">
     <div>
       <div class="bar">
@@ -348,6 +407,7 @@ table.ref tr:hover td { background: var(--raised); }
           <h1 id="ctitle"></h1>
           <select id="cg" aria-label="Group"></select>
           <span id="ccount"></span>
+          <span class="gets"><a class="btn" id="cjson" download><svg class="i"><use href="#i-download"/></svg>JSON</a><button class="btn" id="ccsv"><svg class="i"><use href="#i-download"/></svg>CSV</button></span>
         </div>
       </div>
       <p id="cnote"></p>
@@ -368,12 +428,20 @@ table.ref tr:hover td { background: var(--raised); }
   </div>
 </main>
 
+<main id="search" hidden>
+  <div class="page wide">
+    <div class="pagehead"><h1>Search everything</h1><p id="slede">Type in the search box to look through natives, models, animations, scripts and the parser schema at once.</p></div>
+    <div id="found" class="found"></div>
+  </div>
+</main>
+
 <main id="tools" hidden>
   <div class="page">
-    <div class="pagehead"><h1>Joaat hash</h1>
-      <p>The game looks models, weapons and animation dictionaries up by this hash of their lower-case name. Enter one name per line.</p></div>
-    <textarea id="names" spellcheck="false" aria-label="Names to hash" placeholder="adder&#10;weapon_pistol"></textarea>
+    <div class="pagehead"><h1>Hash lookup</h1>
+      <p>One per line. A name gets its joaat hash, which models, weapons and animation dictionaries are looked up by, and its 64-bit name hash, which archive entries use; a name with capitals also gets the joaat of it as spelled, which parser names use. A hash (0x…, hash_…, or a number, signed or not) is looked up among every name the site knows.</p></div>
+    <textarea id="names" spellcheck="false" aria-label="Names or hashes" placeholder="adder&#10;weapon_pistol&#10;0xB779A091"></textarea>
     <table id="hashes"></table>
+    <table id="lookups"></table>
   </div>
 </main>
 
@@ -395,8 +463,8 @@ table.ref tr:hover td { background: var(--raised); }
 
 <main id="contribute" hidden>
   <div class="page">
-    <div class="pagehead"><h1>Contribute a native's name</h1>
-      <p>More than half of the natives have no name yet. If you worked one out, submit it: an accepted name appears on the site with your credit beside it.</p></div>
+    <div class="pagehead"><h1>Contribute names</h1>
+      <p>More than half of the natives and many files have no name yet. If you worked one out, submit it: an accepted name appears on the site with your credit beside it.</p></div>
     <section class="panel">
       <header><h2>How a name gets in</h2></header>
       <ol class="steps">
@@ -412,12 +480,26 @@ table.ref tr:hover td { background: var(--raised); }
       </div>
     </section>
     <section class="panel" style="margin-top: 18px">
+      <header><h2>Name a file</h2></header>
+      <p class="refnote">Many archive entries are stored only as the 64-bit hash of their name. Paste names you think the game uses, one per line: each one whose hash is an unnamed entry is listed, and those can be submitted. The hash proves the name, so they are accepted automatically.</p>
+      <div class="check">
+        <textarea id="tryNames" spellcheck="false" aria-label="Candidate file names" placeholder="prop_bench_01a.#dr&#10;v_ilev_door_01"></textarea>
+        <div id="tryOut" class="hits"></div>
+        <div class="gets"><a class="btn" href="#/gta6/unnamed">Browse unnamed files</a><a class="btn" id="tryGo" target="_blank" rel="noopener noreferrer" hidden><svg class="i"><use href="#i-contribute"/></svg>Submit these names</a></div>
+      </div>
+    </section>
+    <section class="panel" style="margin-top: 18px">
+      <header><h2>Naming progress</h2><div class="legend"><span><i class="dot named"></i>Named</span><span><i class="dot tentative"></i>Named or tentative</span><span><i class="dot unnamed"></i>Every native</span></div></header>
+      <div class="chart" id="progress"><p class="hint">Loading.</p></div>
+    </section>
+    <section class="panel" style="margin-top: 18px">
       <header><h2>Contributors</h2></header>
       <table id="people" class="inpanel"></table>
     </section>
   </div>
 </main>
 </div>
+<div id="probe" hidden></div>
 
 <script>
 const CHUNK = 300; // rows added per scroll step
@@ -460,9 +542,10 @@ let natives = [], byHash = new Map(), byRva = [], build = '', hits = [], words =
 // A name is tentative when its label says it was guessed, inferred, or rests on medium evidence.
 const tierOf = c => c === 'unnamed' ? 'unnamed' : /medium|guess|inferred|differs|layout|context/.test(c) ? 'tentative' : 'named';
 
-function joaat(text) {
+// Lower-cases first, as model and file names are hashed, unless `spelled`, as parser names are.
+function joaat(text, spelled = false) {
   let h = 0;
-  for (const c of new TextEncoder().encode(text.toLowerCase())) { h = (h + c) >>> 0; h = (h + (h << 10)) >>> 0; h = (h ^ (h >>> 6)) >>> 0; }
+  for (const c of new TextEncoder().encode(spelled ? text : text.toLowerCase())) { h = (h + c) >>> 0; h = (h + (h << 10)) >>> 0; h = (h ^ (h >>> 6)) >>> 0; }
   h = (h + (h << 3)) >>> 0; h = (h ^ (h >>> 11)) >>> 0;
   return (h + (h << 15)) >>> 0;
 }
@@ -484,8 +567,11 @@ function marked(text) {
 }
 
 // A declaration for the native: typed when its evidence note opens with "(types) -> type:", otherwise one Any per cell.
+// Only a note whose return and every parameter read as type words counts: some notes start with a debugger's text instead.
+const TYPE_WORD = /^(?!(?:FUN|DAT|LAB|PTR)_)[A-Za-z_]\w*\**(?: [A-Za-z_]\w*)?$/;
 function signature(n, typed = true) {
-  const m = typed && /^(?:confidence:\w+: )?\(([^()]*)\)\s*->\s*([^:]+):/.exec(n.raw.evidence || n.raw.estimate_evidence || '');
+  let m = typed && /^(?:confidence:\w+: )?\(([^()]*)\)\s*->\s*([^:]+):/.exec(n.raw.evidence || n.raw.estimate_evidence || '');
+  if (m && !(TYPE_WORD.test(m[2].trim()) && (!m[1].trim() || m[1].split(',').every(a => TYPE_WORD.test(a.trim()))))) m = null;
   const out = n.raw.return_cells;
   const ret = m ? m[2].trim() : out === 0 ? 'void' : out === 1 ? 'Any' : `Any[${out}]`;
   const args = m ? m[1].trim() : Array.from({ length: n.raw.arg_cells }, (_, i) => 'Any p' + i).join(', ');
@@ -523,8 +609,18 @@ function render() {
   const kind = parts[0] === 'gta6' && KINDS[parts[1]] ? parts[1] : '';
   const ref = REFS[parts[0]] ? parts[0] : '';
   if (ref) renderRef(ref, p);
-  const page = kind ? 'catalogue' : ref ? 'ref' : parts[0] === 'gta6' ? 'natives' : ['tools', 'links', 'contribute'].includes(parts[0]) ? parts[0] : 'home';
+  const page = kind ? 'catalogue' : ref ? 'ref' : parts[0] === 'gta6' ? 'natives' : ['tools', 'links', 'contribute', 'search'].includes(parts[0]) ? parts[0] : 'home';
   for (const m of document.querySelectorAll('main')) m.hidden = m.id !== page;
+  const where = kind || ref || page;
+  if (where !== lastWhere) { if (lastWhere !== null && !parts[2]) scrollTo(0, 0); lastWhere = where; } // a new page opens at its top; a deep link is revealed by its list
+  $('q').placeholder = kind ? `Search ${KINDS[kind].title.toLowerCase()} by name or hash` : page === 'natives' ? 'Search natives by name or hash' : ref ? 'Search this list' : 'Search everything';
+  $('q').ariaLabel = $('q').placeholder;
+  if (['home', 'tools', 'links', 'contribute'].includes(page)) $('q').value = '';
+  const item = decodeURIComponent(parts[2] || '').replace(/^\w+::/, '');
+  document.title = [item && (byHash.get(item) ? byHash.get(item).name : item), PAGE_TITLE[where] || KINDS[where]?.title || REFS[where]?.title, 'rage.tools'].filter(Boolean).join(' · ');
+  if (page === 'search') renderSearch(p);
+  if (page === 'tools' && p.get('q') && $('names').value !== p.get('q')) { $('names').value = p.get('q'); drawHashes(); }
+  if (page === 'contribute') drawContribute();
   for (const a of document.querySelectorAll('.rail a')) { const on = a.dataset.p === (kind || ref || page); a.classList.toggle('on', on); a.ariaCurrent = on ? 'page' : null; }
   document.body.classList.toggle('sel', (page === 'natives' || page === 'catalogue') && !!parts[2]);
   if (kind) renderCatalogue(kind, decodeURIComponent(parts[2] || ''), p);
@@ -532,8 +628,18 @@ function render() {
   if (page === 'home' && natives.length && !$('map').childElementCount) drawMap();
 }
 
+const PAGE_TITLE = { natives: 'Natives', tools: 'Hash lookup', links: 'Links', contribute: 'Contribute', search: 'Search', home: '' };
+let lastWhere = null, lastSel = null;
+// Draws the list down to the selected row and brings it into view when the selection came from elsewhere.
+function reveal(list, key, rowsOf, more, count, selected) {
+  const i = list.findIndex(key);
+  if (i < 0) return;
+  while (i >= count()) more();
+  const row = rowsOf.get(selected), box = row?.getBoundingClientRect();
+  if (box && (box.top < 140 || box.bottom > innerHeight)) row.scrollIntoView({ block: 'center' });
+}
 function renderNatives(selected, p) {
-  const key = p.toString(), first = lastKey === null;
+  const key = p.toString();
   if (key !== lastKey) {
     lastKey = key;
     const ns = p.get('ns') || '', tier = p.get('tier') || '', sort = p.get('sort') || '';
@@ -547,13 +653,10 @@ function renderNatives(selected, p) {
     $('count').textContent = hits.length === natives.length ? fmt(hits.length) + ' natives' : `${fmt(hits.length)} of ${fmt(natives.length)}`;
     $('list').replaceChildren();
     rows.clear(); drawn = 0;
-    if (hits.length) drawMore(); else $('list').append(el('p', { className: 'empty' }, 'No native matches. Try fewer words, another namespace, or All.'));
+    if (hits.length) drawMore(); else $('list').append(el('p', { className: 'empty' }, 'No native matches. Try fewer words, another namespace, or All.'), ...elsewhere(p.get('q') || ''));
   }
-  if (first) { // a shared link lands on its native, not on the top of the list
-    const i = hits.findIndex(n => n.hash === selected);
-    while (i >= drawn) drawMore();
-    rows.get(selected)?.scrollIntoView({ block: 'center' });
-  }
+  if (selected && selected !== lastSel) reveal(hits, n => n.hash === selected, rows, drawMore, () => drawn, selected);
+  lastSel = selected || null;
   for (const [hash, row] of rows) row.classList.toggle('on', hash === selected);
   drawDetail(byHash.get(selected), p);
 }
@@ -577,9 +680,18 @@ function drawMore() {
   $('list').append(sentinel);
 }
 
+// Where else a query can be looked for: every section, and the hash index when it reads as a hash.
+function elsewhere(q) {
+  if (!q.trim()) return [];
+  return [el('a', { className: 'findall', href: searchUrl(q) }, 'Search everything for ', el('b', {}, q), ' →'),
+    ...(q.trim().split(/\s+/).length === 1 && asHash(q.trim()) ? [el('a', { className: 'findall', href: '#/tools?q=' + encodeURIComponent(q.trim()) }, 'Look ', el('b', {}, q.trim()), ' up among every name the site knows →')] : [])];
+}
 function drawDetail(n, p) {
+  const asked = route().parts[2];
+  if (!n && asked) return $('detail').replaceChildren(el('a', { id: 'close', href: nativesUrl('', p), ariaLabel: 'Close' }, icon('close')),
+    el('h2', {}, decodeURIComponent(asked)), el('p', { className: 'hint' }, `This is not a native of ${build}.`), ...elsewhere(decodeURIComponent(asked)));
   if (!n) return $('detail').replaceChildren(el('p', { className: 'hint' }, 'Pick a native to read what is known about it. ',
-    el('kbd', {}, '/'), ' searches, ', el('kbd', {}, '↑'), ' ', el('kbd', {}, '↓'), ' move through the list, ', el('kbd', {}, 'Esc'), ' closes.'));
+    el('kbd', {}, '/'), ' searches natives, ', el('kbd', {}, 'Ctrl K'), ' searches everything, ', el('kbd', {}, '↑'), ' ', el('kbd', {}, '↓'), ' move through the list, ', el('kbd', {}, 'Esc'), ' closes.'));
   const copy = (label, text) => el('button', { className: 'btn', onclick: e => navigator.clipboard.writeText(text).then(() => { e.target.textContent = 'Copied'; setTimeout(() => e.target.textContent = label, 1200); }) }, label);
   const dl = el('dl', { className: 'facts' }, el('dt', {}, 'Hash'), el('dd', {}, n.hash),
     el('dt', {}, 'Status'), el('dd', { className: 'plain' }, el('i', { className: 'dot ' + n.tier }), TIER_LABEL[n.tier]));
@@ -592,7 +704,7 @@ function drawDetail(n, p) {
   const sig = signature(n), close = el('a', { id: 'close', href: nativesUrl('', p), ariaLabel: 'Close' }, icon('close'));
   const near = el('div', { className: 'near' }, el('h3', {}, 'Handlers next to it'),
     el('p', {}, 'In address order. Natives of one family tend to sit together, which is how many names were placed.'),
-    ...byRva.slice(Math.max(0, n.at - 3), n.at + 4).map(m => el('a', { href: nativesUrl(m.hash, p), className: m === n ? 'me' : '' }, el('span', {}, m.raw.rva), `${m.ns}::${m.name}`)));
+    ...byRva.slice(Math.max(0, n.at - 3), n.at + 4).map(m => el('a', { href: nativesUrl(m.hash, p), className: m === n ? 'me' : '' }, el('span', {}, m.raw.rva), el('span', { className: 'nn' }, el('i', { className: 'dot ' + m.tier, title: TIER_LABEL[m.tier] }), `${m.ns}::${m.name}`))));
   $('detail').replaceChildren(close,
     el('h2', {}, el('span', {}, n.ns + '::'), n.name),
     el('div', { className: 'decl' }, sig.text),
@@ -601,12 +713,24 @@ function drawDetail(n, p) {
     dl,
     el('div', { className: 'gets' }, copy('Copy hash', n.hash), copy('Copy name', n.name), copy('Copy declaration', sig.text + ';'), copy('Copy link', location.origin + location.pathname + '#/gta6/natives/' + n.hash),
       el('a', { className: 'btn', href: suggestUrl(n), target: '_blank', rel: 'noopener noreferrer' }, n.tier === 'unnamed' ? 'Suggest a name' : 'Suggest a better name')),
-    near);
+    near, callersBox(n));
   $('detail').scrollTop = 0;
 }
 
+// The scripts that call a native, filled in once the scripts list has loaded.
+function callersBox(n) {
+  const SHOWN = 40, box = el('div', { className: 'near' }, el('h3', {}, 'Scripts that call it'), el('p', {}, 'Loading the scripts.'));
+  callersOf(n.hash).then(list => {
+    if (!list.length) return box.remove();
+    box.replaceChildren(el('h3', {}, `Scripts that call it (${fmt(list.length)})`), el('p', {}, 'Most calls first.' + (list.length > SHOWN ? ` The first ${SHOWN} are listed.` : '')),
+      el('table', { className: 'cliplist' }, el('tr', {}, el('th', {}, 'Script'), el('th', {}, 'Calls')),
+        ...list.slice(0, SHOWN).map(([r, c]) => el('tr', {}, el('td', {}, el('a', { href: sectionUrl('scripts', r.name, new URLSearchParams()) }, r.name)), el('td', {}, fmt(c))))));
+  }).catch(() => box.remove());
+  return box;
+}
+
 // One block per namespace, one square per native, the named ones first.
-// Drawn once for the width at load; a resize keeps the old column counts until a reload.
+// Drawn for the width it has; a resize draws it again.
 function drawMap() {
   const size = 5, step = 6, dpr = devicePixelRatio || 1, maxCols = Math.floor((($('map').clientWidth || 352) - 32) / step);
   const colour = { named: css('--ok'), tentative: css('--warn'), unnamed: css('--none') };
@@ -645,10 +769,124 @@ function drawMap() {
   })(start);
 }
 
+// A line read as a hash: its upper-case hex, 8 digits for 32 bits and 16 for 64, or null. A plain number may be signed.
+function asHash(s) {
+  const m = /^(?:0x|hash_)([0-9a-f]{1,16})$/i.exec(s);
+  if (m) return m[1].toUpperCase().padStart(m[1].length > 8 ? 16 : 8, '0');
+  if (!/^-?\d{1,20}$/.test(s)) return null;
+  let n = BigInt(s);
+  if (n < 0n) { if (n < -(1n << 31n)) return null; n += 1n << 32n; }
+  return n < 1n << 64n ? n.toString(16).toUpperCase().padStart(n > 0xFFFFFFFFn ? 16 : 8, '0') : null;
+}
+const KIND_LABEL = { entry: 'Archive entry', model: 'Model', native: 'Native', script: 'Script', parser: 'Parser name', joaat: 'Entry name without extension' };
+const KIND_HREF = { native: (name, hex) => nativesUrl('0x' + hex, new URLSearchParams()), script: name => sectionUrl('scripts', name, new URLSearchParams()), parser: name => sectionUrl('parser', name, new URLSearchParams()),
+  model: name => searchUrl(name), entry: name => searchUrl(name.replace(/\.[^.]*$/, '')) };
+// Every name the site knows for a hash: the shard of the hash index, then the natives list.
+async function namesOf(hex) {
+  const found = await json(`data/gta6/hashes/${hex.slice(0, 2).toLowerCase()}.json`).then(d => d[hex] || []).catch(() => []);
+  const n = byHash.get('0x' + hex);
+  if (n && !found.some(f => f[1] === 'native')) found.push([`${n.ns}::${n.name}`, 'native']);
+  for (const a of await acceptedNames()) if (a.hash === '0x' + hex) found.push([a.name, 'entry']);
+  return found;
+}
+let lookupTurn = 0;
 function drawHashes() {
-  const names = $('names').value.split('\n').map(s => s.trim()).filter(Boolean);
-  $('hashes').replaceChildren(...(names.length ? [el('tr', {}, ...['Name', 'Hex', 'Unsigned', 'Signed'].map(t => el('th', {}, t)))] : []),
-    ...names.map(s => { const h = joaat(s); return el('tr', {}, ...[s, '0x' + h.toString(16).toUpperCase().padStart(8, '0'), h, h | 0].map(v => el('td', {}, String(v)))); }));
+  const lines = $('names').value.split('\n').map(s => s.trim()).filter(Boolean);
+  const names = lines.filter(s => !/^(0x|hash_|-\d+$)/i.test(s)), hashes = lines.map(asHash).filter(Boolean);
+  const cased = names.some(s => s !== s.toLowerCase()); // parser names are hashed as spelled
+  $('hashes').replaceChildren(...(names.length ? [el('tr', {}, ...['Name', 'Joaat', 'Unsigned', 'Signed', '64-bit name hash', ...(cased ? ['Joaat as spelled'] : [])].map(t => el('th', {}, t)))] : []),
+    ...names.map(s => { const h = joaat(s); return el('tr', {}, ...[s, '0x' + hex8(h), h, h | 0, hex16(murmur64(s)), ...(cased ? [s === s.toLowerCase() ? 'same' : '0x' + hex8(joaat(s, true))] : [])].map(v => el('td', {}, String(v)))); }));
+  const turn = ++lookupTurn;
+  if (!hashes.length) return $('lookups').replaceChildren();
+  Promise.all(hashes.map(namesOf)).then(all => {
+    if (turn !== lookupTurn) return;
+    $('lookups').replaceChildren(el('tr', {}, ...['Hash', 'Known as', 'What it is'].map(t => el('th', {}, t))),
+      ...hashes.flatMap((hex, i) => all[i].length ? all[i].map(([name, kind]) => el('tr', {}, el('td', {}, '0x' + hex),
+        el('td', {}, KIND_HREF[kind] ? el('a', { href: KIND_HREF[kind](name.replace(/^\w+::/, ''), hex), className: 'who' }, name) : name), el('td', { style: 'font-family: var(--ui)' }, KIND_LABEL[kind] || kind)))
+        : [el('tr', {}, el('td', {}, '0x' + hex), el('td', { style: 'font-family: var(--ui); color: var(--dim)' }, 'Not known'), el('td', {}))]));
+  });
+}
+
+// Search everything: every section filtered by the same words, a few rows each.
+const SEARCHED = ['vehicles', 'weapons', 'peds', 'objects', 'animations', 'scripts', 'parser'];
+function foundBlock(title, list, row, allUrl) {
+  if (!list.length) return null;
+  return el('section', { className: 'panel' }, el('header', {}, el('h2', {}, title), el('small', {}, fmt(list.length)), el('a', { className: 'btn', href: allUrl }, `Show ${list.length > 8 ? 'all' : 'in ' + title}`)),
+    ...list.slice(0, 8).map(x => { const [href, name, group, mark] = row(x); return el('a', { className: 'row c', href }, el('span', {}, el('span', { className: 'line nm' }, ...(mark ? [mark, ' '] : []), ...marked(name))), el('span', { className: 'grp', title: group }, group), el('span', { className: 'num' })); }));
+}
+// A query that reads as a hash also gets the names the hash index knows for it.
+function hashBlock(q) {
+  const hex = q.includes(' ') ? null : asHash(q);
+  if (!hex) return null;
+  const box = el('section', { className: 'panel' }, el('header', {}, el('h2', {}, 'Hash 0x' + hex), el('a', { className: 'btn', href: '#/tools?q=' + encodeURIComponent(q) }, 'Open in Hash lookup')), el('p', { className: 'empty' }, 'Looking the hash up.'));
+  namesOf(hex).then(found => box.lastChild.replaceWith(...(found.length ? found.map(([name, kind]) => el('a', { className: 'row c', href: KIND_HREF[kind] ? KIND_HREF[kind](name.replace(/^\w+::/, ''), hex) : searchUrl(name) },
+    el('span', {}, el('span', { className: 'line nm' }, name)), el('span', { className: 'grp' }, KIND_LABEL[kind] || kind), el('span', { className: 'num' })))
+    : [el('p', { className: 'empty' }, 'No name the site knows has this hash.')])));
+  return box;
+}
+function renderSearch(p) {
+  const q = p.get('q') || '', none = new URLSearchParams(), withQ = new URLSearchParams(q ? { q } : {});
+  if ($('q').value !== q) $('q').value = q;
+  words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) { $('slede').textContent = 'Type in the search box to look through natives, models, animations, scripts and the parser schema at once. Ctrl K jumps here from any page.'; return $('found').replaceChildren(); }
+  const waiting = [], blocks = [hashBlock(q.trim()), foundBlock('Natives', natives.length ? filter(natives, { q }) : [], n => [nativesUrl(n.hash, none), `${n.ns}::${n.name}`, n.how, el('i', { className: 'dot ' + n.tier, title: TIER_LABEL[n.tier] })], nativesUrl('', withQ))];
+  if (!natives.length) waiting.push('Natives');
+  for (const kind of SEARCHED) {
+    const K = KINDS[kind], d = cat.cache[kind];
+    if (!d) {
+      if (cat.failed[kind]) continue; // tried once this visit; a reload tries again
+      waiting.push(K.title);
+      loadKind(kind).catch(() => cat.failed[kind] = true).then(() => route().parts[0] === 'search' && render());
+      continue;
+    }
+    blocks.push(foundBlock(K.title, d.rows.filter(r => words.every(w => r.hay.includes(w))), r => [sectionUrl(kind, r.name, none), r.name, K.label(r.group)], sectionUrl(kind, '', withQ)));
+  }
+  const shown = blocks.filter(Boolean);
+  $('slede').textContent = (shown.length ? `Matches in ${shown.length} ${shown.length === 1 ? 'section' : 'sections'}.` : 'Nothing matches yet. Try fewer words.') + (waiting.length ? ` Still loading: ${waiting.join(', ')}.` : '');
+  $('found').replaceChildren(...shown);
+}
+
+// The contribute page: candidate file names tested against the unnamed entries, and the naming history.
+function drawTry() {
+  const names = [...new Set($('tryNames').value.split('\n').map(s => s.trim()).filter(Boolean))];
+  if (!names.length) { $('tryOut').replaceChildren(); $('tryGo').hidden = true; return; }
+  const d = cat.cache.unnamed;
+  if (!d) { $('tryOut').textContent = 'Loading the unnamed files.'; loadKind('unnamed').then(drawTry).catch(e => $('tryOut').textContent = `The list did not load (${e.message}).`); return; }
+  const hits = names.filter(s => d.set.has(hex16(murmur64(s))));
+  $('tryOut').replaceChildren(el('p', { className: 'note' }, `${fmt(hits.length)} of ${fmt(names.length)} ${names.length === 1 ? 'name matches' : 'names match'} an unnamed file.`), ...hits.map(s => el('div', {}, `${hex16(murmur64(s))}  ${s}`)));
+  $('tryGo').hidden = !hits.length;
+  if (hits.length) $('tryGo').href = entryIssueUrl(hits);
+}
+const svgEl = (tag, attrs, ...kids) => { const e = document.createElementNS(SVG, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); e.append(...kids); return e; };
+let progressDrawn = false;
+function drawContribute() {
+  if (progressDrawn) return;
+  progressDrawn = true;
+  json('data/gta6/progress.json').then(d => drawProgress(d.natives || [])).catch(() => { progressDrawn = false; $('progress').replaceChildren(el('p', { className: 'hint' }, 'The history did not load.')); });
+}
+// Natives named over time: one line each for named, named or tentative, and every native, on one axis. Hover reads a day.
+function drawProgress(rows) {
+  if (!rows.length) return $('progress').replaceChildren(el('p', { className: 'hint' }, 'No history yet.'));
+  const W = 720, H = 220, L = 48, R = 12, T = 10, B = 24, day = s => Date.parse(s + 'T00:00:00Z');
+  const t0 = day(rows[0][0]), span = Math.max(1, day(rows.at(-1)[0]) - t0), top = Math.max(...rows.map(r => r[2]));
+  const x = r => L + (W - L - R) * ((day(r[0]) - t0) / span), y = v => T + (H - T - B) * (1 - v / top);
+  const path = (cls, f) => svgEl('path', { class: cls, d: rows.map((r, i) => `${i ? 'L' : 'M'}${x(r).toFixed(1)},${y(f(r)).toFixed(1)}`).join('') });
+  const ticks = [0, Math.round(top / 2), top].flatMap(v => [svgEl('line', { class: 'axis', x1: L, x2: W - R, y1: y(v), y2: y(v) }), svgEl('text', { x: L - 6, y: y(v) + 4, 'text-anchor': 'end' }, fmt(v))]);
+  const dates = [rows[0], rows.at(-1)].map((r, i) => svgEl('text', { x: x(r), y: H - 6, 'text-anchor': i ? 'end' : 'start' }, r[0]));
+  const cross = svgEl('line', { class: 'axis', y1: T, y2: H - B, visibility: 'hidden' });
+  const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `Named natives over time, from ${fmt(rows[0][3])} to ${fmt(rows.at(-1)[3])} of ${fmt(rows.at(-1)[2])}` },
+    ...ticks, ...dates, path('total', r => r[2]), path('tent', r => r[3] + r[4]), path('named', r => r[3]), cross);
+  svg.onmousemove = e => {
+    const box = svg.getBoundingClientRect(), px = (e.clientX - box.left) * W / box.width;
+    const r = rows.reduce((best, r) => Math.abs(x(r) - px) < Math.abs(x(best) - px) ? r : best, rows[0]), tip = $('probe');
+    cross.setAttribute('x1', x(r)); cross.setAttribute('x2', x(r)); cross.setAttribute('visibility', 'visible');
+    tip.hidden = false;
+    tip.replaceChildren(el('b', {}, r[0]), el('span', {}, `${fmt(r[3])} named, ${fmt(r[4])} tentative, ${fmt(r[2] - r[3] - r[4])} unnamed of ${fmt(r[2])}`));
+    tip.style.left = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8) + 'px'; tip.style.top = (e.clientY + 18) + 'px';
+  };
+  svg.onmouseleave = () => { $('probe').hidden = true; cross.setAttribute('visibility', 'hidden'); };
+  const last = rows.at(-1);
+  $('progress').replaceChildren(svg, el('p', { className: 'note' }, `${last[0]}: ${fmt(last[3])} named and ${fmt(last[4])} tentative of ${fmt(last[2])} natives, over ${fmt(rows.length)} updates of the research.`));
 }
 
 // The engine references: each is a file of tables, drawn whole and narrowed by the search box.
@@ -656,7 +894,20 @@ const REFS = {
   formats: { title: 'File formats', lede: 'The file formats of RAGE games. A resource is built per platform, so name a format without its platform letter: a drawable is #dr, not ydr.' },
   namespaces: { title: 'Namespaces', lede: 'What the prefixes of the engine\'s class names stand for. RAGE began at Angel Studios, which is where the oldest of them come from.' },
   builds: { title: 'Game builds', lede: 'PC builds of Grand Theft Auto V and Red Dead Redemption 2: when each shipped, what it was, and the DLC pack it added.' },
+  compare: { title: 'Xbox Series and PlayStation 5', lede: 'What differs between the two GTA VI builds of the same version, measured on both: containers, compression, and the files only one of them ships.', file: 'data/gta6/builddiff.json', build: compareTables },
 };
+// builddiff.json as reference tables.
+function compareTables(d) {
+  const A = d.a.label, B = d.b.label, n = v => v == null ? '—' : fmt(v), diff = (a, b) => { const x = (b || 0) - (a || 0); return x > 0 ? '+' + fmt(x) : x < 0 ? '−' + fmt(-x) : '0'; };
+  const only = side => ({ id: 'only-' + side, fold: true, title: `Only in ${d[side].label}`, cols: ['Path'], mono: [0], note: d.onlyCount?.[side] > d.only[side].length ? `${fmt(d.onlyCount[side])} files; the first ${fmt(d.only[side].length)} are listed.` : '', rows: d.only[side].map(x => [x]) });
+  return { sources: [], tables: [
+    ...(d.facts?.length ? [{ id: 'facts', title: 'How they differ', cols: ['Measured on both builds'], rows: d.facts.map(f => [f.replaceAll('`', '')]) }] : []),
+    { id: 'summary', title: 'Side by side', cols: ['', A, B], rows: d.summary.map(r => r.map(String)) },
+    { id: 'kinds', title: 'Files by kind', cols: ['Kind', A, B, 'Difference'], narrow: [1, 2, 3], rows: d.kinds.map(([k, a, b]) => [k, n(a), n(b), diff(a, b)]) },
+    { id: 'archives', fold: true, title: 'Archives', note: 'Entries in each archive; a dash where the build has no such archive.', cols: ['Archive', A, B], mono: [0], narrow: [1, 2], rows: d.archives.map(([p, a, b]) => [p, n(a), n(b)]) },
+    only('a'), only('b'),
+  ].filter(t => t.rows.length) };
+}
 const refs = { cache: {}, loading: {} };
 const cellText = c => Array.isArray(c) ? c[0] : c;
 const refRows = (t, need) => t.rows.filter(r => { const hay = r.map(cellText).join(' ').toLowerCase(); return need.every(w => hay.includes(w)); });
@@ -666,36 +917,164 @@ function renderRef(name, p) {
   $('rtitle').textContent = R.title; $('rlede').textContent = R.lede;
   if (!d) {
     $('rsrc').replaceChildren(); $('rbody').replaceChildren(el('p', { className: 'empty' }, 'Loading the list.'));
-    refs.loading[name] ||= fetch(`data/rage/${name}.json`).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(d => { refs.cache[name] = d; render(); })
+    refs.loading[name] ||= json(R.file || `data/rage/${name}.json`).then(d => { refs.cache[name] = R.build ? R.build(d) : d; render(); })
       .catch(e => { refs.loading[name] = null; $('rbody').replaceChildren(el('p', { className: 'empty' }, `The list did not load (${e.message}). Reload the page to try again.`)); });
     return;
   }
   words = q.toLowerCase().split(/\s+/).filter(Boolean);
   const out = { target: '_blank', rel: 'noopener noreferrer', className: 'who' };
-  $('rsrc').replaceChildren(el('span', {}, 'Source: ', ...d.sources.flatMap((s, i) => [i ? ', ' : '', el('a', { href: s.url, ...out }, s.label)]), '.'),
-    el('a', { className: 'btn', href: `data/rage/${name}.json`, download: `rage-${name}.json` }, icon('download'), 'JSON'));
+  $('rsrc').replaceChildren(...(d.sources.length ? [el('span', {}, 'Source: ', ...d.sources.flatMap((s, i) => [i ? ', ' : '', el('a', { href: s.url, ...out }, s.label)]), '.')] : []),
+    el('a', { className: 'btn', href: R.file || `data/rage/${name}.json`, download: `rage-${name}.json` }, icon('download'), 'JSON'));
   const panels = d.tables.map(t => {
     const rows = refRows(t, words), cls = i => t.mono?.includes(i) ? 'd' : t.narrow?.includes(i) ? 'n' : '';
     if (!rows.length) return null;
-    return el('section', { className: 'panel', id: 'ref-' + t.id },
-      el('header', {}, el('h2', {}, t.title), el('small', {}, rows.length === t.rows.length ? fmt(rows.length) : `${fmt(rows.length)} of ${fmt(t.rows.length)}`)),
-      ...(t.note ? [el('p', { className: 'refnote' }, t.note)] : []),
+    const count = rows.length === t.rows.length ? fmt(rows.length) : `${fmt(rows.length)} of ${fmt(t.rows.length)}`;
+    const body = [...(t.note ? [el('p', { className: 'refnote' }, t.note)] : []),
       el('div', { className: 'scroll' }, el('table', { className: 'inpanel ref' },
         el('tr', {}, ...t.cols.map((c, i) => el('th', { className: cls(i) }, c))),
-        ...rows.map(r => el('tr', {}, ...r.map((c, i) => el('td', { className: cls(i) }, ...(Array.isArray(c) ? [el('a', { href: c[1], ...out }, ...marked(c[0]))] : marked(c)))))))));
+        ...rows.map(r => el('tr', {}, ...r.map((c, i) => el('td', { className: cls(i) }, ...(Array.isArray(c) ? [el('a', { href: c[1], ...out }, ...marked(c[0]))] : marked(c))))))))];
+    // a long list folds away until it is opened or searched
+    return t.fold ? el('details', { className: 'panel refold', id: 'ref-' + t.id, open: words.length > 0 }, el('summary', {}, t.title, el('small', {}, count)), ...body)
+      : el('section', { className: 'panel', id: 'ref-' + t.id }, el('header', {}, el('h2', {}, t.title), el('small', {}, count)), ...body);
   }).filter(Boolean);
   $('rbody').replaceChildren(...(panels.length ? panels : [el('p', { className: 'empty' }, 'Nothing matches. Try fewer words.')]));
 }
 
-// The catalogue: one list and one detail panel serve every kind of model.
+// The catalogue: one list and one detail panel serve every kind of model, the scripts, the parser schema and the unnamed files.
+// A kind with `load` reads its own file shape; `facts` and `extra` replace the model facts in the detail panel; `more` names a file of extra data per row.
+const plain = g => g;
 const KINDS = {
-  vehicles: { pics: true, title: 'Vehicles', path: '', noPath: true, group: 'Class', parts: 'Parts', label: g => g },
-  weapons: { pics: true, title: 'Weapons', path: 'models/weapons/', flat: true, group: 'Type', parts: 'Parts', label: g => g },
-  peds: { title: 'Peds', path: 'packs/base/data/character_kits_streamed/', flat: true, group: 'Prefix', parts: '', label: g => g },
-  objects: { pics: true, title: 'Objects', path: 'levels/americas/props/', group: 'Set', parts: 'Detail levels', label: g => g },
+  vehicles: { pics: true, title: 'Vehicles', path: '', noPath: true, group: 'Class', parts: 'Parts', label: plain, more: 'vehicle-info' },
+  weapons: { pics: true, title: 'Weapons', path: 'models/weapons/', flat: true, group: 'Type', parts: 'Parts', label: plain, more: 'weapon-parts', also: 'data/gta6/weapon-parts.json' },
+  peds: { title: 'Peds', path: 'packs/base/data/character_kits_streamed/', flat: true, group: 'Prefix', parts: '', label: plain, more: 'ped-variations' },
+  objects: { pics: true, title: 'Objects', path: 'levels/americas/props/', group: 'Set', parts: 'Detail levels', label: plain },
   animations: { title: 'Animations', path: '', group: 'Folder', parts: 'Clips', label: g => g.replace(/^anim\//, '') },
+  scripts: { title: 'Scripts', group: 'Archive', parts: 'Natives', label: g => g.split('/').slice(-2).join('/'), load: loadScripts, facts: scriptFacts, extra: scriptNatives,
+    csv: rows => ['hash,name,path,bytes,functions,natives,native_calls', ...rows.map(r => [r.hashText, r.name === r.hashText ? '' : r.name, r.path, r.size, r.fns, r.count, r.calls].join(','))] },
+  parser: { title: 'Parser schema', unit: 'structures and enums', group: 'Kind', parts: 'Fields', label: plain, load: loadParser, facts: parserFacts, extra: parserFields,
+    csv: rows => ['kind,hash,name,size,fields', ...rows.map(r => [r.group, r.hashText, r.name === r.hashText ? '' : r.name, r.size || '', r.count].join(','))] },
+  unnamed: { title: 'Unnamed files', also: 'data/gta6/names.json', group: 'Folder', parts: '', label: plain, load: loadUnnamed, facts: r => ({ '64-bit name hash': r.hashText, Folder: r.group, ...(r.kind ? { Kind: r.kind } : {}) }), extra: r => nameIt(r),
+    csv: rows => ['hash,folder,kind', ...rows.map(r => [r.hashText, r.group, r.kind].join(','))] },
 };
-const cat = { kind: '', key: null, hits: [], drawn: 0, els: new Map(), cache: {}, loading: {}, clips: {} };
+const cat = { kind: '', key: null, hits: [], drawn: 0, els: new Map(), cache: {}, loading: {}, clips: {}, failed: {} };
+const memo = {};
+const json = url => memo[url] ||= fetch(url).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).catch(e => { delete memo[url]; throw e; });
+const fileOf = kind => `data/gta6/${kind}.json`;
+const csvCell = v => /[",\n]/.test(String(v)) ? `"${String(v).replaceAll('"', '""')}"` : String(v);
+
+// The model kinds' shared file shape: { note, groups, archives, rows: [[name, group, archive, kind, parts, archetype, info]] }.
+function catalogueRows(d, also) {
+  const options = name => (also?.weapons?.[name]?.slots || []).flatMap(s => s[1].map(o => o[0])).join(' '); // so a search for a part finds the weapons that take it
+  return { note: d.note, groups: d.groups, rows: d.rows.map(r => { const hash = joaat(r[0]); return { name: r[0], group: d.groups[r[1]], archive: d.archives[r[2]], kind: r[3] || '', parts: Array.isArray(r[4]) ? r[4] : [], count: Array.isArray(r[4]) ? r[4].length : r[4] || 0, arch: r[5] || null, info: r[6] || null, gi: r[1], hash, hay: `${r[0]} ${r[6]?.game || ''} 0x${hex8(hash)} ${hash} ${Array.isArray(r[4]) ? r[4].join(' ') : ''} ${options(r[0])}`.toLowerCase() }; }) };
+}
+// A row known only by its hash goes after the named rows.
+const hashOnly = name => /^(hash_|0x)[0-9a-f]+$/i.test(name);
+function loadKind(kind) {
+  const K = KINDS[kind];
+  return cat.loading[kind] ||= Promise.all([json(fileOf(kind)), K.also ? json(K.also).catch(() => []) : null])
+    .then(([d, also]) => { const c = (K.load || catalogueRows)(d, also); c.rows.sort((a, b) => hashOnly(a.name) - hashOnly(b.name)); return cat.cache[kind] = c; })
+    .catch(e => { cat.loading[kind] = null; throw e; });
+}
+// Entry names accepted since the lists were built: [{ hash, name, by, date }]. The page works without them.
+const acceptedNames = () => json('data/gta6/names.json').then(l => Array.isArray(l) ? l : []).catch(() => []);
+
+// scripts.json: { build, note, programs: [[hash, name, archive, bytes, functions, [[native hash, calls]]]] }
+function loadScripts(d) {
+  const folder = path => path.slice(0, path.lastIndexOf('/')); // the nested archive that holds the program
+  const groups = [...new Set(d.programs.map(p => folder(p[2])))].sort(), gi = new Map(groups.map((g, i) => [g, i]));
+  return { note: d.note, groups, rows: d.programs.map(([hash, name, archive, size, fns, nat]) => ({ name: name || hash, hashText: hash, group: folder(archive), path: archive, gi: gi.get(folder(archive)), parts: [], count: nat.length, size, fns,
+    natives: nat.slice().sort((a, b) => b[1] - a[1]), calls: nat.reduce((s, n) => s + n[1], 0), hay: `${name} ${hash} ${parseInt(hash, 16)}`.toLowerCase() })) };
+}
+function scriptFacts(r) { return { 'Program hash': r.hashText, Name: r.name === r.hashText ? 'Not known yet' : r.name, Path: r.path, Size: fmt(r.size) + ' bytes', Functions: fmt(r.fns), 'Natives used': fmt(r.count), 'Native calls': fmt(r.calls) }; }
+const nativeLabel = h => { const n = byHash.get(h); return n ? `${n.ns}::${n.name}` : h; };
+const nativeMark = h => { const n = byHash.get(h); return n ? [el('i', { className: 'dot ' + n.tier, title: TIER_LABEL[n.tier] })] : []; };
+function scriptNatives(r) {
+  if (!r.natives.length) return [];
+  return [el('div', { className: 'near' }, el('h3', {}, `Natives it calls (${fmt(r.count)})`), el('p', {}, 'Most called first.'),
+    el('table', { className: 'cliplist' }, el('tr', {}, el('th', {}, 'Native'), el('th', {}, 'Calls')),
+      ...r.natives.map(([h, c]) => el('tr', {}, el('td', {}, ...nativeMark(h), el('a', { href: nativesUrl(h, new URLSearchParams()) }, nativeLabel(h))), el('td', {}, fmt(c))))))];
+}
+// native hash -> [[script row, calls]], most calls first
+let callers = null;
+const callersOf = hash => loadKind('scripts').then(d => {
+  if (!callers) {
+    callers = new Map();
+    for (const r of d.rows) for (const [h, c] of r.natives) { if (!callers.has(h)) callers.set(h, []); callers.get(h).push([r, c]); }
+    for (const l of callers.values()) l.sort((a, b) => b[1] - a[1]);
+  }
+  return callers.get(hash) || [];
+});
+
+// parser.json: { sources, note, structs: [[hash, name, size, [[hash, name, type, offset]]]], enums: [[hash, name, [[hash, name, value]]]] }
+let parserIndex = new Map();
+function loadParser(d) {
+  const rows = [];
+  const add = (group, gi, hash, name, size, fields, parent) => { const r = { name: name || hash, hashText: hash, group, gi, size, fields, parent, count: fields.length, parts: [], hay: `${name} ${hash} ${fields.map(f => f[1] || f[0]).join(' ')}`.toLowerCase() }; rows.push(r); parserIndex.set(hash.toLowerCase(), r); if (name) parserIndex.set(name.toLowerCase(), r); };
+  for (const [h, n, size, fields, parent] of d.structs) add('Structures', 0, h, n, size, fields || [], parent || '');
+  for (const [h, n, values] of d.enums) add('Enums', 1, h, n, 0, values || []);
+  return { note: d.note, sources: d.sources, groups: ['Structures', 'Enums'], rows };
+}
+function parserFacts(r) { return { Hash: r.hashText, Name: r.name === r.hashText ? 'Not known yet' : r.name, Kind: r.group === 'Enums' ? 'Enum' : 'Structure', ...(r.size ? { Size: fmt(r.size) + ' bytes' } : {}), [r.group === 'Enums' ? 'Values' : 'Members']: fmt(r.count) }; }
+// A type as text, with every structure or enum it names linked.
+const typeNodes = t => String(t).split(/(0x[0-9A-Fa-f]{8}|[A-Za-z_][\w:]*)/).map(s => { const r = parserIndex.get(s.toLowerCase()); return r ? el('a', { href: sectionUrl('parser', r.name, new URLSearchParams()) }, r.name) : s; });
+function parserFields(r) {
+  if (!r.fields.length) return [];
+  const enumRows = r.group === 'Enums';
+  const base = r.parent ? [el('p', { className: 'note' }, 'Inherits from ', ...typeNodes(r.parent), '; its members come first and are listed there.')] : [];
+  return [...base, el('div', { className: 'near' }, el('h3', {}, `${enumRows ? 'Values' : 'Members'} (${fmt(r.count)})`),
+    el('table', { className: 'cliplist l' }, el('tr', {}, ...(enumRows ? [el('th', {}, 'Name'), el('th', { className: 'r' }, 'Value')] : [el('th', {}, 'Name'), el('th', {}, 'Type'), el('th', { className: 'r' }, 'Offset')])),
+      ...r.fields.map(f => el('tr', {}, el('td', {}, f[1] || f[0]), ...(enumRows ? [el('td', { className: 'r' }, String(f[2]))]
+        : [el('td', {}, ...typeNodes(f[2])), el('td', { className: 'r' }, typeof f[3] === 'number' ? '0x' + f[3].toString(16).toUpperCase() : String(f[3] ?? ''))])))))];
+}
+
+// unnamed.json: { note, total, named, groups, rows: [[hash, group, kind]] }, less the names accepted since it was built.
+function loadUnnamed(d, accepted) {
+  const done = new Set((accepted || []).map(a => a.hash)), rows = d.rows.filter(r => !done.has(r[0]));
+  return { note: d.note, total: d.total, named: d.named, groups: d.groups, set: new Set(rows.map(r => r[0])),
+    rows: rows.map(([hash, gi, kind]) => ({ name: hash, hashText: hash, group: d.groups[gi], gi, kind: kind || '', parts: [], count: 0, hay: `${hash} ${d.groups[gi]} ${kind || ''}`.toLowerCase() })) };
+}
+const hex16 = n => '0x' + n.toString(16).toUpperCase().padStart(16, '0');
+const entryIssueUrl = names => `${REPO}/issues/new?` + new URLSearchParams({ template: 'entry-name.yml', title: names.length === 1 ? 'Name for ' + names[0] : `${names.length} file names`, names: names.join('\n') });
+function nameIt(r) {
+  const out = el('p', { className: 'note' }, 'Type a name to test it against this hash.'), go = el('a', { className: 'btn', target: '_blank', rel: 'noopener noreferrer', hidden: true }, icon('contribute'), 'Submit this name');
+  const input = el('input', { type: 'text', spellcheck: false, placeholder: 'file name, with its extension', ariaLabel: 'Name to test', className: 'decl', style: 'width: 100%; display: block' });
+  input.oninput = () => {
+    const v = input.value.trim(), hit = v && hex16(murmur64(v)) === r.hashText;
+    out.textContent = !v ? 'Type a name to test it against this hash.' : hit ? 'It matches: this is the name.' : `No match: that name hashes to ${hex16(murmur64(v))}.`;
+    go.hidden = !hit; if (hit) go.href = entryIssueUrl([v]);
+  };
+  return [el('div', { className: 'near' }, el('h3', {}, 'Name it'), el('p', {}, 'The game stores this file by the 64-bit hash of its lower-case name. A name whose hash matches is the right one, and is accepted automatically.'), input, out, el('div', { className: 'gets', style: 'margin-top: 8px' }, go))];
+}
+
+// The per-row extras of a model kind, from data/gta6/<more>.json: statistics, slots with their options, liveries.
+const partLink = name => el('a', { href: searchUrl(name), title: 'Every weapon that takes this part' }, name);
+const STAT_TITLES = { 'vehicle-info': 'Vehicle data', 'weapon-parts': 'Statistics', 'ped-variations': 'Facts' };
+function moreBox(kind, r) {
+  const file = KINDS[kind].more, box = el('div', {});
+  json(`data/gta6/${file}.json`).then(d => {
+    const e = (d.weapons || d.vehicles || d.kits || {})[r.name];
+    if (!e) return;
+    const stats = Array.isArray(e) ? e : e.stats || e.facts || [];
+    const cell = v => v instanceof Node ? v : Array.isArray(v) ? v.join(', ') : String(v);
+    const table = (head, rows) => el('table', { className: 'cliplist l' }, el('tr', {}, ...head.map((h, i) => el('th', { className: i && i === head.length - 1 && head.length === 2 ? 'r' : '' }, h))),
+      ...rows.map(c => el('tr', {}, ...c.map((v, i) => el('td', { className: i && i === c.length - 1 && c.length === 2 ? 'r' : '' }, cell(v))))));
+    // a weapon slot's options are parts, each a link to the weapons that fit it
+    const slotRows = (e.slots || []).map(s => Array.isArray(s[1]) ? [s[0], el('div', { className: 'partlist', style: 'margin: 0' }, ...[...new Set(s[1].map(o => Array.isArray(o) ? o[0] : o))].map(partLink))] : s);
+    const chips = (title, list) => list?.length ? [el('div', { className: 'near' }, el('h3', {}, `${title} (${fmt(list.length)})`), el('div', { className: 'partlist' }, ...list.map(x => el('span', {}, String(x)))))] : [];
+    // named fields in sections (a vehicle's performance first), the fields known only by hash folded away
+    const named = stats.filter(s => !/0x[0-9A-F]{8}/i.test(s[0])), hashed = stats.filter(s => /0x[0-9A-F]{8}/i.test(s[0]));
+    const sections = file === 'vehicle-info' ? ['performance', 'handling', 'model'].map(sec => [sec[0].toUpperCase() + sec.slice(1), named.filter(s => s[0].startsWith(sec + '.')).map(([k, v]) => [k.slice(sec.length + 1), v])])
+      : [[STAT_TITLES[file] || 'Data', named]];
+    const fold = (title, rows, open) => el('details', { className: 'fold', open }, el('summary', {}, title, el('small', {}, fmt(rows.length))), table(['Field', 'Value'], rows));
+    box.replaceChildren(
+      ...(slotRows.length ? [el('div', { className: 'near' }, el('h3', {}, `Slots (${fmt(slotRows.length)})`), table(slotRows[0].length === 2 ? ['Slot', 'Options'] : ['Slot', 'Parts', 'Textures', 'Names'].slice(0, slotRows[0].length), slotRows))] : []),
+      ...chips('Liveries', e.liveries), ...chips('Engravings', e.engravings),
+      ...sections.filter(s => s[1].length).map(([title, rows], i) => fold(title, rows, i === 0)),
+      ...(hashed.length ? [fold('Fields without a name yet', hashed, false)] : []),
+      ...(stats.length ? [el('p', { className: 'note' }, 'As the game states them.')] : []));
+  }).catch(() => {});
+  return box;
+}
 const ASSET_TYPES = ['not set', 'fragment', 'drawable', 'drawable dictionary'];
 const hex8 = h => h.toString(16).toUpperCase().padStart(8, '0');
 // A model's picture; one that was not made is taken out of the page.
@@ -727,20 +1106,20 @@ function renderCatalogue(kind, selected, p) {
     $('ctitle').textContent = K.title; $('ccount').textContent = $('cnote').textContent = ''; $('cg').replaceChildren(); $('cdetail').replaceChildren();
     $('clist').replaceChildren(el('p', { className: 'empty' }, 'Loading the list.'));
     cat.kind = ''; cat.key = null; cat.hits = [];
-    cat.loading[kind] ||= fetch(`data/gta6/${kind}.json`).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(d => {
-      cat.cache[kind] = { note: d.note, groups: d.groups, rows: d.rows.map(r => { const hash = joaat(r[0]); return { name: r[0], group: d.groups[r[1]], archive: d.archives[r[2]], kind: r[3] || '', parts: Array.isArray(r[4]) ? r[4] : [], count: Array.isArray(r[4]) ? r[4].length : r[4] || 0, arch: r[5] || null, info: r[6] || null, gi: r[1], hash, hay: `${r[0]} ${r[6]?.game || ''} 0x${hex8(hash)} ${hash}`.toLowerCase() }; }) };
-      render();
-    }).catch(e => { cat.loading[kind] = null; $('clist').replaceChildren(el('p', { className: 'empty' }, `The list did not load (${e.message}). Reload the page to try again.`)); });
+    loadKind(kind).then(() => route().parts[1] === kind && render())
+      .catch(e => { if (route().parts[1] === kind) $('clist').replaceChildren(el('p', { className: 'empty' }, `The list did not load (${e.message}). Reload the page to try again.`)); });
     return;
   }
   const key = kind + '?' + p, first = cat.kind !== kind;
   if (first) {
     cat.kind = kind;
-    $('ctitle').textContent = K.title; $('cnote').textContent = data.note || ''; $('cgh').textContent = K.group; $('cph').textContent = K.parts;
+    $('ctitle').textContent = K.title; $('cgh').textContent = K.group; $('cph').textContent = K.parts;
+    $('cnote').replaceChildren(data.note || '', ...(data.sources || []).flatMap((s, i) => [i ? ', ' : ' Source: ', el('a', { href: s.url, target: '_blank', rel: 'noopener noreferrer', className: 'who' }, s.label)]));
+    $('cjson').href = fileOf(kind); $('cjson').download = `gta6-${kind}.json`;
     $('catalogue').classList.toggle('pics', !!K.pics);
     document.querySelector('.thumbhead').hidden = !K.pics;
     const size = Object.groupBy(data.rows, r => r.group);
-    $('cg').replaceChildren(el('option', { value: '' }, `Every ${K.group.toLowerCase()} (${fmt(data.rows.length)})`), ...data.groups.map(g => el('option', { value: g }, `${K.label(g)} (${fmt(size[g].length)})`)));
+    $('cg').replaceChildren(el('option', { value: '' }, `Every ${K.group.toLowerCase()} (${fmt(data.rows.length)})`), ...data.groups.map(g => el('option', { value: g }, `${K.label(g)} (${fmt(size[g]?.length || 0)})`)));
   }
   if (key !== cat.key) {
     cat.key = key;
@@ -749,16 +1128,13 @@ function renderCatalogue(kind, selected, p) {
     $('cg').value = g;
     words = q.toLowerCase().split(/\s+/).filter(Boolean);
     cat.hits = data.rows.filter(r => (!g || r.group === g) && words.every(w => r.hay.includes(w)));
-    $('ccount').textContent = cat.hits.length === data.rows.length ? fmt(cat.hits.length) + ' ' + K.title.toLowerCase() : `${fmt(cat.hits.length)} of ${fmt(data.rows.length)}`;
+    $('ccount').textContent = cat.hits.length === data.rows.length ? fmt(cat.hits.length) + ' ' + (K.unit || K.title.toLowerCase()) : `${fmt(cat.hits.length)} of ${fmt(data.rows.length)}`;
     $('clist').replaceChildren();
     cat.els.clear(); cat.drawn = 0;
-    if (cat.hits.length) drawMoreCat(); else $('clist').append(el('p', { className: 'empty' }, 'Nothing matches. Try fewer words, or another ' + K.group.toLowerCase() + '.'));
-    if (first && selected) { // a shared link lands on its row
-      const i = cat.hits.findIndex(r => r.name === selected);
-      while (i >= cat.drawn) drawMoreCat();
-      cat.els.get(selected)?.scrollIntoView({ block: 'center' });
-    }
+    if (cat.hits.length) drawMoreCat(); else $('clist').append(el('p', { className: 'empty' }, 'Nothing matches. Try fewer words, or another ' + K.group.toLowerCase() + '.'), ...elsewhere(q));
   }
+  if (selected && (first || selected !== cat.sel)) reveal(cat.hits, r => r.name === selected, cat.els, drawMoreCat, () => cat.drawn, selected);
+  cat.sel = selected;
   for (const [name, row] of cat.els) row.classList.toggle('on', name === selected);
   drawModel(kind, data.rows.find(r => r.name === selected), p);
 }
@@ -785,36 +1161,62 @@ function drawModel(kind, r, p) {
   if (!r) return $('cdetail').replaceChildren(el('p', { className: 'hint' }, 'Pick a row to read its hashes and where it lives in the game files. ',
     el('kbd', {}, '/'), ' searches by name or hash, ', el('kbd', {}, '↑'), ' ', el('kbd', {}, '↓'), ' move through the list.'));
   const copy = (label, text) => el('button', { className: 'btn', onclick: e => navigator.clipboard.writeText(text).then(() => { e.target.textContent = 'Copied'; setTimeout(() => e.target.textContent = label, 1200); }) }, label);
+  const link = location.origin + location.pathname + sectionUrl(kind, r.name, new URLSearchParams());
+  if (K.facts) {
+    $('cdetail').replaceChildren(el('a', { id: 'cclose', className: 'close', href: sectionUrl(kind, '', p), ariaLabel: 'Close' }, icon('close')), el('h2', {}, r.name),
+      el('dl', { className: 'facts' }, ...Object.entries(K.facts(r)).flatMap(([k, v]) => [el('dt', {}, k), el('dd', {}, String(v))])),
+      el('div', { className: 'gets' }, ...(r.name !== r.hashText ? [copy('Copy name', r.name)] : []), copy('Copy hash', r.hashText), copy('Copy link', link)),
+      ...K.extra(r, p));
+    $('cdetail').scrollTop = 0;
+    return;
+  }
   const hash64 = '0x' + murmur64(r.name).toString(16).toUpperCase().padStart(16, '0'), path = K.path + (K.flat ? '' : r.group + '/') + r.name;
   const a = r.arch, xyz = at => `${a[at]}, ${a[at + 1]}, ${a[at + 2]}`, size = a && [5, 6, 7].map(i => +(a[i] - a[i - 3]).toFixed(3)).join(' × ');
   const bare = !!r.info?.weapon && !r.kind;
-  const facts = { ...(r.info?.weapon ? { 'Weapon hash': r.info.weapon } : {}), ...(bare ? {} : { 'Joaat hash': '0x' + hex8(r.hash), Unsigned: r.hash, Signed: r.hash | 0, '64-bit name hash': hash64 }), ...(r.info?.clip ? { 'Clip size': r.info.clip } : {}), ...(r.info?.loadouts ? { Loadouts: r.info.loadouts } : {}), ...(r.info?.game ? { 'Game name': r.info.game } : {}), ...(r.info?.type ? { Type: r.info.type } : {}), ...(r.info?.handling ? { Handling: r.info.handling } : {}), [K.group]: K.label(r.group), ...(K.noPath || bare ? {} : { Path: path }), ...(r.archive && !bare ? { Archive: r.archive } : {}), ...(r.kind ? { 'File kind': r.kind } : {}),
+  const groupLink = el('a', { className: 'who', href: sectionUrl(kind, '', new URLSearchParams({ g: r.group })), title: `Every row of this ${K.group.toLowerCase()}` }, K.label(r.group));
+  const facts = { ...(r.info?.weapon ? { 'Weapon hash': r.info.weapon } : {}), ...(bare ? {} : { 'Joaat hash': '0x' + hex8(r.hash), Unsigned: r.hash, Signed: r.hash | 0, '64-bit name hash': hash64 }), ...(r.info?.clip ? { 'Clip size': r.info.clip } : {}), ...(r.info?.loadouts ? { Loadouts: r.info.loadouts } : {}), ...(r.info?.game ? { 'Game name': r.info.game } : {}), ...(r.info?.type ? { Type: r.info.type } : {}), ...(r.info?.handling ? { Handling: r.info.handling } : {}), [K.group]: groupLink, ...(K.noPath || bare ? {} : { Path: path }), ...(r.archive && !bare ? { Archive: r.archive } : {}), ...(r.kind ? { 'File kind': r.kind } : {}),
     ...(a ? { 'LOD distance': a[0], 'HD texture distance': a[1], 'Box min': xyz(2), 'Box max': xyz(5), 'Size (x × y × z)': size, 'Sphere radius': a[8], Flags: '0x' + hex8(a[9]), 'Asset type': ASSET_TYPES[a[10]] } : {}) };
   const clipBox = kind === 'animations' && r.count ? el('div', { className: 'near' }, el('h3', {}, `Clips (${fmt(r.count)})`), el('p', {}, 'Loading the clips.')) : null;
   if (clipBox) {
     cat.clips[r.gi] ||= fetch(`data/gta6/clips/${r.gi}.json`).then(res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); });
     cat.clips[r.gi].then(all => clipBox.lastChild.replaceWith(el('table', { className: 'cliplist' }, el('tr', {}, el('th', {}, 'Clip'), el('th', {}, 'Seconds'), el('th', {}, 'Frames')),
-      ...(all[r.name] || []).map(c => el('tr', {}, el('td', {}, c[0]), el('td', {}, c[1] ? String(c[1]) : ''), el('td', {}, c[2] ? String(c[2]) : ''))))))
+      ...(all[r.name] || []).slice().sort((x, y) => x[0].localeCompare(y[0])).map(c => el('tr', {}, el('td', {}, c[0]), el('td', {}, c[1] ? String(c[1]) : ''), el('td', {}, c[2] ? String(c[2]) : ''))))))
       .catch(e => { cat.clips[r.gi] = null; clipBox.lastChild.textContent = `The clips did not load (${e.message}). Pick the row again to retry.`; });
   }
   $('cdetail').replaceChildren(el('a', { id: 'cclose', className: 'close', href: sectionUrl(kind, '', p), ariaLabel: 'Close' }, icon('close')),
     el('h2', {}, r.name),
     ...(K.pics ? [picture(kind, r.name, 'shot')] : []),
-    el('dl', { className: 'facts' }, ...Object.entries(facts).flatMap(([k, v]) => [el('dt', {}, k), el('dd', {}, String(v))])),
+    el('dl', { className: 'facts' }, ...Object.entries(facts).flatMap(([k, v]) => [el('dt', {}, k), el('dd', {}, v instanceof Node ? v : String(v))])),
     el('div', { className: 'gets' }, copy('Copy name', r.name), copy('Copy hash', '0x' + hex8(r.hash)), copy('Copy 64-bit hash', hash64), copy('Copy path', path), copy('Copy link', location.origin + location.pathname + sectionUrl(kind, r.name, new URLSearchParams()))),
-    ...(r.parts.length ? [el('div', { className: 'near' }, el('h3', {}, `${K.parts} (${fmt(r.parts.length)})`), el('div', { className: 'partlist' }, ...r.parts.map(part => el('span', {}, part))))] : []),
+    ...(K.more ? [moreBox(kind, r)] : []),
+    ...(r.parts.length ? [el('div', { className: 'near' }, el('h3', {}, `${K.parts} (${fmt(r.parts.length)})`), el('div', { className: 'partlist' }, ...r.parts.map(part => kind === 'weapons' ? partLink(part) : el('span', {}, part))))] : []),
     ...(clipBox ? [clipBox] : []));
   $('cdetail').scrollTop = 0;
 }
 
 addEventListener('hashchange', render);
-$('q').addEventListener('input', e => route().parts[0] === 'gta6' ? setParam('q', e.target.value)
-  : REFS[route().parts[0]] ? (history.replaceState(null, '', '#/' + route().parts[0] + (e.target.value ? '?' + new URLSearchParams({ q: e.target.value }) : '')), render())
-  : location.hash = nativesUrl('', new URLSearchParams(e.target.value ? { q: e.target.value } : {})));
+let resizing;
+addEventListener('resize', () => { clearTimeout(resizing); resizing = setTimeout(() => { if ($('map').childElementCount) { $('map').replaceChildren(); if (!$('home').hidden) drawMap(); } }, 200); });
+// The search box narrows the section on screen; anywhere else it searches everything.
+const searchUrl = v => '#/search' + (v ? '?' + new URLSearchParams({ q: v }) : '');
+$('q').addEventListener('input', e => {
+  const v = e.target.value, top = route().parts[0];
+  if (top === 'gta6') setParam('q', v);
+  else if (REFS[top]) { history.replaceState(null, '', '#/' + top + (v ? '?' + new URLSearchParams({ q: v }) : '')); render(); }
+  else if (top === 'search') { history.replaceState(null, '', searchUrl(v)); render(); }
+  else location.hash = searchUrl(v);
+});
 document.addEventListener('click', e => {
   const get = e.target.closest('[data-get]');
   if (get) get.dataset.get === 'h' ? save('gta6-natives.h', 'text/plain', headerText()) : save('gta6-natives.csv', 'text/csv', csvText());
 });
+$('ccsv').addEventListener('click', () => {
+  const K = KINDS[cat.kind], rows = cat.cache[cat.kind]?.rows;
+  if (!rows) return;
+  const lines = K.csv ? K.csv(rows) : ['name,group,joaat,name_hash_64,archive,file_kind,count', ...rows.map(r => [r.name, r.group, '0x' + hex8(r.hash), hex16(murmur64(r.name)), r.archive || '', r.kind, r.count].map(csvCell).join(','))];
+  save(`gta6-${cat.kind}.csv`, 'text/csv', lines.join('\n') + '\n');
+});
+$('tryNames').addEventListener('input', drawTry);
 $('tiers').addEventListener('click', e => e.target.dataset.t != null && setParam('tier', e.target.dataset.t));
 $('ns').addEventListener('change', e => { setParam('ns', e.target.value); scrollTo(0, 0); });
 $('sort').addEventListener('change', e => setParam('sort', e.target.value));
@@ -824,6 +1226,7 @@ $('cg').addEventListener('change', e => { setParam('g', e.target.value); scrollT
 addEventListener('keydown', e => {
   const tag = document.activeElement.tagName, { parts, p } = route();
   if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(tag)) { e.preventDefault(); $('q').focus(); $('q').select(); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if (parts[0] !== 'search') location.hash = searchUrl($('q').value); $('q').focus(); $('q').select(); return; }
   if (e.key === 'Escape' && parts[2]) location.hash = sectionUrl(parts[1], '', p);
   if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && KINDS[parts[1]] && !/TEXTAREA|SELECT/.test(tag) && cat.hits.length) {
     e.preventDefault();
@@ -893,6 +1296,7 @@ function selftest() {
   console.assert(joaat('adder') === 0xB779A091 && joaat('ADDER') === 0xB779A091, 'joaat of a known model name');
   const sig = (evidence, a, r) => signature({ name: 'N', raw: { evidence, arg_cells: a, return_cells: r } });
   console.assert(sig('(entity, bool) -> bool: reads a flag', 2, 1).text === 'bool N(entity, bool)' && sig('', 2, 0).text === 'void N(Any p0, Any p1)', 'signature');
+  console.assert(sig('confidence:low: (hash) -> 144520740(DAT_14ab73228) = music manager +0x130: x', 1, 0).text === 'void N(Any p0)' && sig('(vehicle) -> FUN_1444ee4f0: y', 1, 1).text === 'Any N(Any p0)', 'a note that is not a type list is not read as one');
   words = ['get']; console.assert(marked('GET_X').some(x => x.tagName === 'MARK' && x.textContent === 'GET'), 'search words are marked'); words = [];
   console.assert(csvText().split('\n').length === natives.length + 2 && headerText().includes('namespace ENTITY {'), 'downloads');
   const blank = () => ({ ns: 'UNKNOWN', name: '_0x01', tier: 'unnamed', how: 'unnamed', guess: 'X' }), a = blank(), b = blank(), c = { ...blank(), tier: 'named', name: 'KEPT' };
@@ -904,6 +1308,11 @@ function selftest() {
   console.assert(tierOf('unnamed') === 'unnamed' && tierOf('listing') === 'named' && tierOf('exe-behaviour-medium') === 'tentative', 'tiers');
   const tab = { rows: [['.#dr', 'Drawable'], ['1604.0', ['1.46', 'https://example.org/notes']]] };
   console.assert(refRows(tab, ['draw']).length === 1 && refRows(tab, ['1.46']).length === 1 && !refRows(tab, ['notes']).length && refRows(tab, []).length === 2, 'a reference row is searched by its text, not its link');
+  const a32 = joaat('adder');
+  console.assert(asHash('0xb779a091') === 'B779A091' && asHash(String(a32)) === 'B779A091' && asHash(String(a32 | 0)) === 'B779A091' && asHash('hash_C5DFEB180225A12A') === 'C5DFEB180225A12A' && asHash('adder') === null && asHash(String(1n << 64n)) === null, 'a hash is read in each written form');
+  console.assert(hex16(murmur64('tempesta')) === '0xC5DFEB180225A12A', 'hex16');
+  const diff = compareTables({ a: { label: 'A' }, b: { label: 'B' }, summary: [['x', 1, 2]], kinds: [['k', 1, null]], archives: [], only: { a: ['p'], b: [] }, onlyCount: { a: 3, b: 0 } });
+  console.assert(diff.tables.map(t => t.id).join() === 'summary,kinds,only-a' && diff.tables[1].rows[0].join() === 'k,1,—,−1' && diff.tables[2].note.startsWith('3 files'), 'build comparison tables');
   console.log('selftest done');
 }
 </script>
