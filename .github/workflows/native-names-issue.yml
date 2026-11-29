@@ -31,7 +31,9 @@ jobs:
         run: |
           set -u
           printf '%s' "$BODY" > "$RUNNER_TEMP/body.md"
-          if node .github/scripts/contributions.mjs issue "$RUNNER_TEMP/body.md" "$AUTHOR" > "$RUNNER_TEMP/comment.md"; then
+          rc=0; node .github/scripts/contributions.mjs issue "$RUNNER_TEMP/body.md" "$AUTHOR" > "$RUNNER_TEMP/comment.md" || rc=$?
+          [ "$rc" -le 1 ] || { echo "The checker itself failed."; exit 1; }
+          if [ "$rc" -eq 0 ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git commit --quiet --all --message "Native name from $AUTHOR (#$ISSUE)"

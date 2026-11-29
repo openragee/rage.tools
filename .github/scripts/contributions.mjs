@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 const LIST = 'data/gta6/contributions.json', NATIVES = 'data/gta6/natives.json';
 const HASH = /^0x[0-9A-F]{16}$/, NAME = /^_?[A-Z][A-Z0-9_]{2,79}$/, SPACE = /^[A-Z]{2,24}$/, DATE = /^\d{4}-\d{2}-\d{2}$/;
 const KEYS = ['hash', 'name', 'namespace', 'by', 'evidence', 'date'];
-const MAX_NEW = 50, MAX_BYTES = 2_000_000;
+const MAX_NEW = 50, MAX_BYTES = 1_000_000;
 
 // hash -> whether the research already names it
 export function researchNames(json) {
@@ -71,7 +71,8 @@ export function entryFromIssue(body, author, today) {
 
 const bullets = list => list.map(p => `- ${p}`).join('\n');
 const table = list => ['| Hash | Name | Credit |', '|---|---|---|', ...list.map(e => `| \`${e.hash}\` | \`${e.namespace ? e.namespace + '::' : ''}${e.name}\` | ${(e.by || 'anon').replace(/[|`]/g, '')} |`)].join('\n');
-const read = path => { const text = readFileSync(path, 'utf8'); if (text.length > MAX_BYTES) throw new Error(path + ' is too large'); return text; };
+// A submitted file is capped; the repository's own files are read whole.
+const read = (path, submitted = false) => { const text = readFileSync(path, 'utf8'); if (submitted && text.length > MAX_BYTES) throw new Error(path + ' is too large'); return text; };
 
 function main([mode, file, author, changed]) {
   if (mode === 'selftest') return selftest();
@@ -80,13 +81,13 @@ function main([mode, file, author, changed]) {
     const others = read(changed).split('\n').map(s => s.trim()).filter(s => s && s !== LIST);
     const { problems, added } = others.length
       ? { problems: [`a names pull request may change only \`${LIST}\`; this one also changes ${others.slice(0, 5).map(s => `\`${s}\``).join(', ')}. A maintainer will look at it`], added: [] }
-      : reviewList(base, read(file), named, author);
+      : reviewList(base, read(file, true), named, author);
     if (problems.length) { console.log(`This pull request was checked automatically and cannot be merged yet:\n\n${bullets(problems)}\n\nPush a fix and it is checked again. [CONTRIBUTING.md](../blob/main/CONTRIBUTING.md) has the rules.`); return 1; }
     console.log(`Checked automatically and accepted, thank you. ${added.length === 1 ? 'This name is' : `These ${added.length} names are`} merged and will show on the site as tentative, community names:\n\n${table(added)}`);
     return 0;
   }
   if (mode === 'issue') {
-    const entry = entryFromIssue(read(file), author, new Date().toISOString().slice(0, 10));
+    const entry = entryFromIssue(read(file, true), author, new Date().toISOString().slice(0, 10));
     const problem = problemWith(entry, named, new Set(base.map(e => e.hash)), author);
     if (problem) { console.log(`This submission was checked automatically and cannot be accepted yet:\n\n- ${problem}\n\nEdit the issue to fix it and it is checked again.`); return 1; }
     writeFileSync(LIST, JSON.stringify([...base, entry], null, 2) + '\n');

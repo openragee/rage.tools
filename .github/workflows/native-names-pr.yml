@@ -50,7 +50,9 @@ jobs:
 
           git diff --name-only "$base" FETCH_HEAD > "$RUNNER_TEMP/changed.txt"
           git show "FETCH_HEAD:data/gta6/contributions.json" > "$RUNNER_TEMP/merged.json"
-          if node .github/scripts/contributions.mjs pr "$RUNNER_TEMP/merged.json" "$AUTHOR" "$RUNNER_TEMP/changed.txt" > "$RUNNER_TEMP/comment.md"; then
+          rc=0; node .github/scripts/contributions.mjs pr "$RUNNER_TEMP/merged.json" "$AUTHOR" "$RUNNER_TEMP/changed.txt" > "$RUNNER_TEMP/comment.md" || rc=$?
+          [ "$rc" -le 1 ] || { echo "The checker itself failed."; exit 1; }
+          if [ "$rc" -eq 0 ]; then
             say --approve "$RUNNER_TEMP/comment.md"
             gh pr merge "$PR" --repo "$REPO" --squash --match-head-commit "$HEAD_SHA" --subject "Native names from $AUTHOR (#$PR)" --body ""
             gh api -X POST "repos/$REPO/pages/builds" > /dev/null || true
