@@ -171,6 +171,17 @@ th, td { padding: 7px 18px 7px 0; border-bottom: 1px solid var(--line-soft); ove
 table.inpanel { margin: 0; }
 table.inpanel th, table.inpanel td { padding: 9px 16px; font-family: var(--ui); }
 table.inpanel tr:last-child td { border-bottom: 0; }
+.page.wide { max-width: 1320px; }
+#rsrc { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: -8px 0 18px; font-size: 13px; color: var(--dim); }
+#rbody section { margin-bottom: 18px; }
+#rbody header small { margin-left: auto; font-size: 12px; color: var(--dim); }
+.refnote { margin: 0; padding: 10px 16px; font-size: 12px; color: var(--dim); border-bottom: 1px solid var(--line-soft); max-width: 110ch; }
+.scroll { overflow-x: auto; scrollbar-width: thin; }
+table.ref td { overflow-wrap: normal; vertical-align: top; }
+table.ref :is(td.d, td.n, th.n) { white-space: nowrap; }
+table.ref td.d { font-family: var(--mono); }
+table.ref :is(td.n, th.n) { text-align: center; padding-inline: 10px; }
+table.ref tr:hover td { background: var(--raised); }
 .linklist section { margin-bottom: 18px; }
 .linklist a { display: grid; grid-template-columns: minmax(0, 250px) minmax(0, 1fr); gap: 4px 20px; padding: 12px 16px; border-bottom: 1px solid var(--line-soft); }
 .linklist a:last-child { border-bottom: 0; }
@@ -225,7 +236,10 @@ table.inpanel tr:last-child td { border-bottom: 0; }
   <symbol id="i-peds" viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="3.5"/><path d="M5 21c0-4 3-7 7-7s7 3 7 7"/></symbol>
   <symbol id="i-objects" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5"/></symbol>
   <symbol id="i-animations" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l6 3.5-6 3.5z"/></symbol>
-  <symbol id="i-hash" viewBox="0 0 24 24"><path d="M9.5 4l-2 16M16.5 4l-2 16M4.5 9h16M3.5 15h16"/></symbol>
+  <symbol id="i-formats" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6"/></symbol>
+  <symbol id="i-namespaces" viewBox="0 0 24 24"><path d="M9 4c-2 0-2.500 1-2.500 3v2.500c0 1.500-.5 2.500-2 2.500 1.500 0 2 1 2 2.500V17c0 2 .5 3 2.500 3M15 4c2 0 2.500 1 2.500 3v2.500c0 1.500.5 2.500 2 2.500-1.500 0-2 1-2 2.500V17c0 2-.5 3-2.500 3"/></symbol>
+  <symbol id="i-builds" viewBox="0 0 24 24"><path d="M12 4l9 4.500-9 4.500-9-4.500zM3 12.500l9 4.500 9-4.500M3 16.500l9 4.500 9-4.500"/></symbol>
+  <symbol id="i-hash"viewBox="0 0 24 24"><path d="M9.5 4l-2 16M16.5 4l-2 16M4.5 9h16M3.5 15h16"/></symbol>
   <symbol id="i-links" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.300l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.700 5.700l1-1"/></symbol>
   <symbol id="i-contribute" viewBox="0 0 24 24"><path d="M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19zM13.500 7l3.500 3.500"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></symbol>
@@ -249,6 +263,10 @@ table.inpanel tr:last-child td { border-bottom: 0; }
   <a href="#/gta6/peds" data-p="peds"><svg class="i"><use href="#i-peds"/></svg><b>Peds</b></a>
   <a href="#/gta6/objects" data-p="objects"><svg class="i"><use href="#i-objects"/></svg><b>Objects</b></a>
   <a href="#/gta6/animations" data-p="animations"><svg class="i"><use href="#i-animations"/></svg><b>Animations</b></a>
+  <hr>
+  <a href="#/formats" data-p="formats"><svg class="i"><use href="#i-formats"/></svg><b>Formats</b></a>
+  <a href="#/namespaces" data-p="namespaces"><svg class="i"><use href="#i-namespaces"/></svg><b>Namespaces</b></a>
+  <a href="#/builds" data-p="builds"><svg class="i"><use href="#i-builds"/></svg><b>Builds</b></a>
   <hr>
   <a href="#/tools" data-p="tools"><svg class="i"><use href="#i-hash"/></svg><b>Hash</b></a>
   <a href="#/links" data-p="links"><svg class="i"><use href="#i-links"/></svg><b>Links</b></a>
@@ -280,6 +298,9 @@ table.inpanel tr:last-child td { border-bottom: 0; }
           <a href="#/gta6/peds"><svg class="i"><use href="#i-peds"/></svg><b>Peds</b><em>open</em><p>Character kits, the sets of parts peds are built from.</p></a>
           <a href="#/gta6/objects"><svg class="i"><use href="#i-objects"/></svg><b>Objects</b><em>open</em><p>Prop models by set, with hashes, detail levels and archive paths.</p></a>
           <a href="#/gta6/animations"><svg class="i"><use href="#i-animations"/></svg><b>Animations</b><em>open</em><p>Clip dictionaries by folder, with hashes and archive paths.</p></a>
+          <a href="#/formats"><svg class="i"><use href="#i-formats"/></svg><b>Formats</b><em>open</em><p>The engine's file formats and platform prefixes, and which game uses each.</p></a>
+          <a href="#/namespaces"><svg class="i"><use href="#i-namespaces"/></svg><b>Namespaces</b><em>open</em><p>What the prefixes of the engine's class names stand for.</p></a>
+          <a href="#/builds"><svg class="i"><use href="#i-builds"/></svg><b>Builds</b><em>open</em><p>PC builds of GTA V and Red Dead Redemption 2, with dates, updates and DLC packs.</p></a>
         </div>
       </section>
       <section class="panel">
@@ -336,6 +357,14 @@ table.inpanel tr:last-child td { border-bottom: 0; }
       </div>
     </div>
     <aside id="cdetail" class="panel"></aside>
+  </div>
+</main>
+
+<main id="ref" hidden>
+  <div class="page wide">
+    <div class="pagehead"><h1 id="rtitle"></h1><p id="rlede"></p></div>
+    <div id="rsrc"></div>
+    <div id="rbody"></div>
   </div>
 </main>
 
@@ -492,9 +521,11 @@ function setParam(key, value) {
 function render() {
   const { parts, p } = route();
   const kind = parts[0] === 'gta6' && KINDS[parts[1]] ? parts[1] : '';
-  const page = kind ? 'catalogue' : parts[0] === 'gta6' ? 'natives' : ['tools', 'links', 'contribute'].includes(parts[0]) ? parts[0] : 'home';
+  const ref = REFS[parts[0]] ? parts[0] : '';
+  if (ref) renderRef(ref, p);
+  const page = kind ? 'catalogue' : ref ? 'ref' : parts[0] === 'gta6' ? 'natives' : ['tools', 'links', 'contribute'].includes(parts[0]) ? parts[0] : 'home';
   for (const m of document.querySelectorAll('main')) m.hidden = m.id !== page;
-  for (const a of document.querySelectorAll('.rail a')) { const on = a.dataset.p === (kind || page); a.classList.toggle('on', on); a.ariaCurrent = on ? 'page' : null; }
+  for (const a of document.querySelectorAll('.rail a')) { const on = a.dataset.p === (kind || ref || page); a.classList.toggle('on', on); a.ariaCurrent = on ? 'page' : null; }
   document.body.classList.toggle('sel', (page === 'natives' || page === 'catalogue') && !!parts[2]);
   if (kind) renderCatalogue(kind, decodeURIComponent(parts[2] || ''), p);
   if (page === 'natives' && natives.length) renderNatives(parts[2], p);
@@ -620,6 +651,42 @@ function drawHashes() {
     ...names.map(s => { const h = joaat(s); return el('tr', {}, ...[s, '0x' + h.toString(16).toUpperCase().padStart(8, '0'), h, h | 0].map(v => el('td', {}, String(v)))); }));
 }
 
+// The engine references: each is a file of tables, drawn whole and narrowed by the search box.
+const REFS = {
+  formats: { title: 'File formats', lede: 'The file formats of RAGE games. A resource is built per platform, so name a format without its platform letter: a drawable is #dr, not ydr.' },
+  namespaces: { title: 'Namespaces', lede: 'What the prefixes of the engine\'s class names stand for. RAGE began at Angel Studios, which is where the oldest of them come from.' },
+  builds: { title: 'Game builds', lede: 'PC builds of Grand Theft Auto V and Red Dead Redemption 2: when each shipped, what it was, and the DLC pack it added.' },
+};
+const refs = { cache: {}, loading: {} };
+const cellText = c => Array.isArray(c) ? c[0] : c;
+const refRows = (t, need) => t.rows.filter(r => { const hay = r.map(cellText).join(' ').toLowerCase(); return need.every(w => hay.includes(w)); });
+function renderRef(name, p) {
+  const R = REFS[name], q = p.get('q') || '', d = refs.cache[name];
+  if ($('q').value !== q) $('q').value = q;
+  $('rtitle').textContent = R.title; $('rlede').textContent = R.lede;
+  if (!d) {
+    $('rsrc').replaceChildren(); $('rbody').replaceChildren(el('p', { className: 'empty' }, 'Loading the list.'));
+    refs.loading[name] ||= fetch(`data/rage/${name}.json`).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(d => { refs.cache[name] = d; render(); })
+      .catch(e => { refs.loading[name] = null; $('rbody').replaceChildren(el('p', { className: 'empty' }, `The list did not load (${e.message}). Reload the page to try again.`)); });
+    return;
+  }
+  words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const out = { target: '_blank', rel: 'noopener noreferrer', className: 'who' };
+  $('rsrc').replaceChildren(el('span', {}, 'Source: ', ...d.sources.flatMap((s, i) => [i ? ', ' : '', el('a', { href: s.url, ...out }, s.label)]), '.'),
+    el('a', { className: 'btn', href: `data/rage/${name}.json`, download: `rage-${name}.json` }, icon('download'), 'JSON'));
+  const panels = d.tables.map(t => {
+    const rows = refRows(t, words), cls = i => t.mono?.includes(i) ? 'd' : t.narrow?.includes(i) ? 'n' : '';
+    if (!rows.length) return null;
+    return el('section', { className: 'panel', id: 'ref-' + t.id },
+      el('header', {}, el('h2', {}, t.title), el('small', {}, rows.length === t.rows.length ? fmt(rows.length) : `${fmt(rows.length)} of ${fmt(t.rows.length)}`)),
+      ...(t.note ? [el('p', { className: 'refnote' }, t.note)] : []),
+      el('div', { className: 'scroll' }, el('table', { className: 'inpanel ref' },
+        el('tr', {}, ...t.cols.map((c, i) => el('th', { className: cls(i) }, c))),
+        ...rows.map(r => el('tr', {}, ...r.map((c, i) => el('td', { className: cls(i) }, ...(Array.isArray(c) ? [el('a', { href: c[1], ...out }, ...marked(c[0]))] : marked(c)))))))));
+  }).filter(Boolean);
+  $('rbody').replaceChildren(...(panels.length ? panels : [el('p', { className: 'empty' }, 'Nothing matches. Try fewer words.')]));
+}
+
 // The catalogue: one list and one detail panel serve every kind of model.
 const KINDS = {
   vehicles: { pics: true, title: 'Vehicles', path: '', noPath: true, group: 'Class', parts: 'Parts', label: g => g },
@@ -742,6 +809,7 @@ function drawModel(kind, r, p) {
 
 addEventListener('hashchange', render);
 $('q').addEventListener('input', e => route().parts[0] === 'gta6' ? setParam('q', e.target.value)
+  : REFS[route().parts[0]] ? (history.replaceState(null, '', '#/' + route().parts[0] + (e.target.value ? '?' + new URLSearchParams({ q: e.target.value }) : '')), render())
   : location.hash = nativesUrl('', new URLSearchParams(e.target.value ? { q: e.target.value } : {})));
 document.addEventListener('click', e => {
   const get = e.target.closest('[data-get]');
@@ -834,6 +902,8 @@ function selftest() {
   console.assert(byline('@some-one').href === 'https://github.com/some-one' && byline('anon') === 'anon' && byline('@bad/../x') === '@bad/../x', 'only a plain username links');
   console.assert(murmur64('tempesta') === 0xC5DFEB180225A12An && murmur64('prop_am_con_bag_player_duffle_01a') === 0xCC8B2EC5037E818Dn, 'the 64-bit name hash of known names');
   console.assert(tierOf('unnamed') === 'unnamed' && tierOf('listing') === 'named' && tierOf('exe-behaviour-medium') === 'tentative', 'tiers');
+  const tab = { rows: [['.#dr', 'Drawable'], ['1604.0', ['1.46', 'https://example.org/notes']]] };
+  console.assert(refRows(tab, ['draw']).length === 1 && refRows(tab, ['1.46']).length === 1 && !refRows(tab, ['notes']).length && refRows(tab, []).length === 2, 'a reference row is searched by its text, not its link');
   console.log('selftest done');
 }
 </script>

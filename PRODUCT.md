@@ -52,6 +52,8 @@ Built:
 
 - A catalogue of vehicles, weapons, ped character kits, objects and animation clip dictionaries, listed from the game's file tables: name, joaat and 64-bit name hashes, group, path, archive, and the parts or detail levels of a model. Objects carry their box, sphere, LOD distance and flags, and a clip dictionary lists its clips with their length. It has no thumbnails, and no handling data, weapon statistics or ped variations: those need readers that OpenRage does not have yet.
 
+- Engine references (2026-11-29): the file formats with their platform prefixes and the games that use each, the class-name namespaces, and the PC builds of GTA V and Red Dead Redemption 2 with dates, updates and DLC packs. They are other people's work, taken from the archived rage.re forum and a community spreadsheet, shown with a link to each source. The two GTA V build lists are merged into one, and a note says how each disagreement between them was settled and where a source calls itself a draft.
+
 Fixed rules (owner, 2026-11-29):
 
 - **No person is named.** The site and its public repository, `openragee/rage.tools`, are published under the OpenRage account (owner, 2026-11-29); nothing on the site or in its files names an individual who runs it.

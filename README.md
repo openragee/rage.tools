@@ -25,3 +25,7 @@ MIT, see [LICENSE](LICENSE). By submitting a name you agree it is published unde
 ## The catalogue
 
 Vehicles, weapons, peds, objects and animations are listed from the game's own file tables: each row is a model or a clip dictionary with its hashes, its group, its path and its archive. An object also has its box, sphere, LOD distance and flags, and a clip dictionary lists its clips with their length in seconds and frames. `scripts/catalogue.mjs` builds the five files under `data/gta6/` from the output of three `openrage-cli` commands: `rpf9 tree-install <build>`, `rpf9 catalogue archetypes <build>` and `rpf9 catalogue clips <build>`. It ships names and paths only, never a game file.
+
+## The engine references
+
+Formats, Namespaces and Builds are tables that hold for the engine, not for one game. Each is a file under `data/rage/` with its sources and its tables (`cols`, `rows`, and a cell that is `[text, url]` when it links out); the page draws whatever tables the file holds, so adding a row or a table is editing the JSON. They were collected from the rage.re documentation forum, which is offline and linked through its archived copy, and from a community spreadsheet of GTA V builds. The two GTA V build lists are merged into one, and that table's note says how each disagreement between them was settled; a source that calls itself a draft is marked as one.

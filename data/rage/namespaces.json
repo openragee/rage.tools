@@ -1,0 +1,39 @@
+{
+ "sources": [
+  {
+   "label": "RAGE Namespace Glossary, rage.re, 2021",
+   "url": "https://web.archive.org/web/20260212124938/https://rage.re/t/rage-namespace-glossary/13"
+  } ],
+ "tables": [
+  {
+   "id": "namespaces",
+   "title": "Namespaces",
+   "note": "The prefixes of the engine's C++ classes. A question mark is the source's own doubt.",
+   "cols": [ "Prefix", "Meaning" ],
+   "mono": [ 0 ],
+   "rows": [
+    [ "rage::at*", "Angel Template Library" ],
+    [ "rage::ai*", "Artificial Intelligence" ],
+    [ "rage::aud*", "Audio" ],
+    [ "rage::cr*", "Creature" ],
+    [ "rage::crmt*", "Creature / Motion Tree" ],
+    [ "rage::crpm*", "Creature / Pose Matching" ],
+    [ "rage::fi*", "File system" ],
+    [ "rage::fw*", "Framework" ],
+    [ "rage::rm*", "Retained mode" ],
+    [ "rage::rmc*", "Retained mode, core?" ],
+    [ "rage::grc*", "grcore/, graphics core" ],
+    [ "rage::grm*", "grmodel/" ],
+    [ "rage::ph*", "Physics" ],
+    [ "rage::rl*", "rline/, R* Online" ],
+    [ "rage::sf*", "Scaleform" ],
+    [ "rage::pg*", "Paging" ],
+    [ "rage::par*", "Parser" ],
+    [ "rage::mv*", "MoVE" ],
+    [ "rage::net*", "Network" ],
+    [ "rage::sga::*", "Scalable Graphics Architecture?" ],
+    [ "rage::c*", "Commerce" ],
+    [ "na*", "North Audio" ],
+    [ "cam*", "Camera" ] ]
+  } ]
+}
