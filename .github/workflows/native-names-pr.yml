@@ -1,0 +1,59 @@
+name: Native names from a pull request
+
+# Reviews and merges a pull request that only adds names to data/gta6/contributions.json.
+# It runs the base branch's checker over the pull request's file as data. Nothing from the pull request is run.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+    paths: [data/gta6/contributions.json]
+
+permissions:
+  contents: write
+  pull-requests: write
+  pages: write
+
+concurrency:
+  group: native-names
+  cancel-in-progress: false
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check, review and merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -u
+          say() { gh pr review "$PR" --repo "$REPO" "$1" --body-file "$2" || gh pr comment "$PR" --repo "$REPO" --body-file "$2"; }
+          base=$(git rev-parse HEAD)
+
+          # GitHub's own test merge of this head into main, fetched as data. It can lag a push, so wait for the right one.
+          ready=no
+          for try in 1 2 3 4 5 6 7 8; do
+            if git fetch --quiet --depth=1 origin "pull/$PR/merge" 2>/dev/null; then
+              parents=$(git cat-file -p FETCH_HEAD | awk '/^parent /{print $2}' | tr '\n' ' ')
+              [ "$parents" = "$base $HEAD_SHA " ] && ready=yes && break
+            fi
+            sleep 8
+          done
+          if [ "$ready" != yes ]; then
+            echo "This pull request does not merge cleanly into \`main\` as it stands. Update your branch from \`main\`, keep your entries at the end of the list, and push: it is checked again." > "$RUNNER_TEMP/comment.md"
+            say --request-changes "$RUNNER_TEMP/comment.md"
+            exit 0
+          fi
+
+          git diff --name-only "$base" FETCH_HEAD > "$RUNNER_TEMP/changed.txt"
+          git show "FETCH_HEAD:data/gta6/contributions.json" > "$RUNNER_TEMP/merged.json"
+          if node .github/scripts/contributions.mjs pr "$RUNNER_TEMP/merged.json" "$AUTHOR" "$RUNNER_TEMP/changed.txt" > "$RUNNER_TEMP/comment.md"; then
+            say --approve "$RUNNER_TEMP/comment.md"
+            gh pr merge "$PR" --repo "$REPO" --squash --match-head-commit "$HEAD_SHA" --subject "Native names from $AUTHOR (#$PR)" --body ""
+            gh api -X POST "repos/$REPO/pages/builds" > /dev/null || true
+          else
+            say --request-changes "$RUNNER_TEMP/comment.md"
+          fi

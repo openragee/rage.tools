@@ -22,7 +22,7 @@ Choose one in the form:
 
 ## What happens next
 
-A maintainer checks the name against the handler and the scripts. An accepted name is added to `data/gta6/contributions.json`. The site then shows it as a tentative name labelled "community", with your credit, and counts it on the Contribute page. If the research later confirms or replaces the name, the research's name is shown and your credit stays.
+A workflow checks the submission within a minute: the hash must be a native the research has not named, the name must be written like a native name, the evidence must be there, and a `@username` credit must be your own account. A valid submission is accepted without waiting for a person: an issue is added to `data/gta6/contributions.json` and closed, and a pull request that only appends entries to that file is approved and merged. A refused one gets a comment saying what to fix, and is checked again when you edit it. Maintainers can still remove a wrong name afterwards. The site then shows it as a tentative name labelled "community", with your credit, and counts it on the Contribute page. If the research later confirms or replaces the name, the research's name is shown and your credit stays.
 
 ## Entry format
 
