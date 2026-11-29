@@ -116,10 +116,6 @@ select { appearance: none; background: var(--raised) url("data:image/svg+xml,%3C
 .cols.c, .row.c { grid-template-columns: minmax(0, 1fr) minmax(0, 240px) 64px; }
 .grp { color: var(--dim); font: 12px var(--ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .partlist { display: flex; flex-wrap: wrap; gap: 4px; max-height: 240px; overflow: auto; scrollbar-width: thin; margin-top: 8px; }
-.pics .cols.c, .pics .row.c { grid-template-columns: 44px minmax(0, 1fr) minmax(0, 240px) 64px; }
-.thumb { width: 44px; height: 44px; object-fit: contain; display: block; background: var(--raised); border-radius: 5px; }
-.row.c .thumb { margin: -3px 0; }
-.shot { display: block; width: 100%; max-width: 256px; aspect-ratio: 1; object-fit: contain; margin: 0 auto 12px; background: var(--raised); border-radius: 8px; }
 .cliplist { margin-top: 8px; font-size: 12px; }
 .cliplist th, .cliplist td { padding: 4px 12px 4px 0; }
 .cliplist td + td, .cliplist th + th { text-align: right; padding-right: 0; padding-left: 12px; white-space: nowrap; }
@@ -234,13 +230,104 @@ table.ref tr:hover td { background: var(--raised); }
 .linklist small { display: block; font: 12px var(--mono); color: var(--dim); overflow-wrap: anywhere; }
 .linklist span { color: var(--dim); }
 
-@media (max-width: 1280px) { .homegrid { grid-template-columns: minmax(0, 1fr); } .browse { grid-template-columns: minmax(0, 1fr) 380px; } .build { display: none; } }
+/* picture grid: vehicles, weapons, peds, objects */
+.pics .browse { grid-template-columns: minmax(0, 1fr); }
+body.sel .pics .browse { grid-template-columns: minmax(0, 1fr) 440px; }
+.pics #cdetail { display: none; }
+body.sel .pics #cdetail { display: block; }
+.pics .listbox { background: none; border: 0; }
+.pics .listbox > .cols { display: none; }
+#clist.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--card, 168px), 1fr)); gap: 12px; }
+#clist.grid > .empty, #clist.grid > .findall { grid-column: 1 / -1; }
+.card { display: flex; flex-direction: column; min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; transition: border-color .15s, background-color .15s; }
+.card:hover { border-color: #3a414d; background: var(--raised); }
+.card.on { border-color: var(--accent); background: var(--sel); }
+.card:focus-visible { outline-offset: 1px; border-radius: 10px; }
+.ph { position: relative; aspect-ratio: 1; display: grid; place-items: center; overflow: hidden; background: radial-gradient(110% 85% at 50% 30%, #242a34 0%, #1a1e25 55%, var(--panel) 100%); }
+/* a long weapon fills a wide frame, a standing ped a tall one: the square picture is cropped to it */
+[data-kind=weapons] .ph { aspect-ratio: 4 / 3; } [data-kind=peds] .ph { aspect-ratio: 3 / 4; }
+:is([data-kind=weapons], [data-kind=peds]) .ph img { inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ph > .i { width: 30px; height: 30px; color: #343a45; stroke-width: 1.4; }
+.ph img { position: absolute; inset: 6%; width: 88%; height: 88%; object-fit: contain; opacity: 0; transition: opacity .3s, transform .3s cubic-bezier(.2, .7, .3, 1); }
+.ph img.in { opacity: 1; }
+.card:hover .ph img { transform: scale(1.05); }
+.cap { display: grid; gap: 1px; padding: 9px 11px 10px; border-top: 1px solid var(--line-soft); }
+.cap .nm { font: 600 13px/1.35 var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card.on .cap .nm { color: var(--accent); }
+.cap small { display: flex; gap: 8px; font-size: 12px; color: var(--dim); min-width: 0; }
+.cap small span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cap small span + span { margin-left: auto; flex: none; }
+#cchips, .chips { display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-top: 8px; mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent); }
+.chips button { flex: none; border: 1px solid var(--line); border-radius: 99px; padding: 4px 12px; font-size: 12px; color: var(--dim); background: var(--panel); white-space: nowrap; }
+.chips button:hover { color: var(--text); border-color: #3a414d; }
+.chips button.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.chips button small { margin-left: 6px; font-size: 11px; opacity: .75; }
+.pics #cdetail { padding: 0; }
+.hero { position: relative; aspect-ratio: 4 / 3; display: grid; place-items: center; background: radial-gradient(100% 80% at 50% 35%, #262c37 0%, #1b1f26 60%, var(--panel) 100%); border-bottom: 1px solid var(--line); }
+.hero img { width: 82%; height: 92%; object-fit: contain; opacity: 0; transition: opacity .3s; }
+.hero img.in { opacity: 1; }
+.hero > .i { width: 44px; height: 44px; color: #343a45; stroke-width: 1.3; }
+.pics #cdetail .body { padding: 16px; }
+.pics #cdetail .close { display: block; z-index: 1; }
+.sub { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; color: var(--dim); }
+.tag { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 99px; padding: 1px 9px; font-size: 12px; color: var(--dim); white-space: nowrap; }
+a.tag:hover { color: var(--text); border-color: #3a414d; }
+dd.cp { cursor: copy; border-radius: 4px; }
+dd.cp:hover { color: var(--accent); }
+dd.cp.done::after { content: "  copied"; font: 12px var(--ui); color: var(--ok); }
+
+/* parser: a narrow list beside a wide reading pane */
+.parser .browse { grid-template-columns: minmax(300px, 420px) minmax(0, 1fr); }
+.parser #cdetail { padding: 0; max-height: calc(100vh - var(--head) - 32px); }
+.parser .row.c { grid-template-columns: 9px minmax(0, 1fr) auto 40px; }
+.parser .cols.c { grid-template-columns: 9px minmax(0, 1fr) auto 40px; }
+.parser .row .grp { font-size: 11px; }
+.pz { padding: 20px 22px; border-bottom: 1px solid var(--line); }
+.pz h2 { font: 650 20px/1.25 var(--mono) !important; letter-spacing: -.01em !important; padding-right: 40px; overflow-wrap: anywhere; }
+.pz .sub { margin-top: 10px; }
+.pz .chain { margin-top: 12px; font-size: 12px; color: var(--dim); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.pz .chain a { font-family: var(--mono); color: var(--text); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+.pz .chain a:hover { text-decoration-color: var(--accent); }
+.pz .gets { margin-top: 14px; padding: 0; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; padding: 18px 22px; }
+.stat { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; background: var(--bg); }
+.stat b { display: block; font-size: 22px; font-weight: 650; letter-spacing: -.01em; }
+.stat span { font-size: 12px; color: var(--dim); }
+.meter { height: 4px; border-radius: 2px; background: var(--line); margin-top: 8px; overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--ok); }
+.mtools { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 10px; padding: 12px 22px; background: var(--panel); border-bottom: 1px solid var(--line); }
+.mtools h3 { font-size: 14px; margin-right: auto; }
+.mtools h3 small { color: var(--dim); font-weight: 400; margin-left: 4px; }
+.mtools input { width: 220px; max-width: 50%; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; font-size: 13px; outline: 0; }
+.mtools input:focus { border-color: var(--accent); }
+table.members { margin: 0; font: 13px var(--mono); }
+table.members th { white-space: nowrap; position: sticky; top: 53px; background: var(--panel); z-index: 1; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+table.members td { padding: 6px 12px; overflow-wrap: anywhere; vertical-align: top; }
+table.members :is(th, td):first-child { padding-left: 22px; }
+table.members :is(th, td):last-child { padding-right: 22px; }
+table.members td.o { color: var(--dim); white-space: nowrap; width: 1%; text-align: right; }
+table.members td.t { color: var(--dim); }
+table.members td.t a { color: var(--text); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+table.members td.t a:hover { text-decoration-color: var(--accent); }
+table.members td.h { color: var(--dim); }
+table.members .mn { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+table.members .mn .dot { flex: none; }
+table.members .mn span { overflow-wrap: anywhere; min-width: 0; }
+table.members tr:hover td { background: var(--raised); }
+.pz-sec { padding: 16px 22px 20px; border-top: 1px solid var(--line); }
+.pz-sec h3 { font-size: 14px; margin-bottom: 10px; }
+.pz-sec .partlist { max-height: none; }
+
+@media (max-width: 1280px) { .homegrid { grid-template-columns: minmax(0, 1fr); } .browse { grid-template-columns: minmax(0, 1fr) 380px; } .build { display: none; }
+  body.sel .pics .browse { grid-template-columns: minmax(0, 1fr); }
+  .parser .browse { grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); }
+  .pics #cdetail { position: fixed !important; top: var(--head) !important; right: 0; bottom: 0; width: min(440px, 100vw); max-height: none !important; z-index: 4; border-radius: 0; border-width: 0 0 0 1px; box-shadow: -24px 0 48px -12px #000a; left: auto !important; } }
 @media (max-width: 1040px) {
   :root { --rail: 56px; }
   .brand { width: auto; padding-left: 16px; }
   .rail a, .rail span { justify-content: center; padding: 10px 0; }
   .rail b, .rail small, .rail .lbl { display: none; }
-  .browse { grid-template-columns: minmax(0, 1fr); }
+  .browse, .parser .browse { grid-template-columns: minmax(0, 1fr); }
   :is(#detail, #cdetail) { display: none; }
   .sel :is(#detail, #cdetail) { display: block; position: fixed; inset: var(--head) 0 0 var(--rail); max-height: none; z-index: 4; border: 0; border-radius: 0; }
   #close, .close { display: block; }
@@ -255,8 +342,12 @@ table.ref tr:hover td { background: var(--raised); }
   .rail { justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
   .rail a { flex: none; width: 72px; flex-direction: column; gap: 2px; padding: 6px 0; font-size: 11px; }
   .cols.c, .row.c { grid-template-columns: minmax(0, 1fr) 56px; }
-  .pics .cols.c, .pics .row.c { grid-template-columns: 44px minmax(0, 1fr) 56px; }
   .cols.c .grp, .row.c .grp { display: none; }
+  #clist.grid { --card: 140px; gap: 10px; }
+  .cap { padding: 8px 9px 9px; }
+  .parser .row.c, .parser .cols.c { grid-template-columns: 9px minmax(0, 1fr) 40px; }
+  .pz, .stats, .mtools, .pz-sec { padding-inline: 14px; }
+  table.members :is(th, td):first-child { padding-left: 14px; } table.members :is(th, td):last-child { padding-right: 14px; }
   .cols.c .num, .row.c .num { display: block; }
   .rail b { display: block; font-weight: 550; }
   .rail span, .rail hr { display: none; }
@@ -423,9 +514,10 @@ table.ref tr:hover td { background: var(--raised); }
           <span id="ccount"></span>
           <span class="gets"><a class="btn" id="cjson" download><svg class="i"><use href="#i-download"/></svg>JSON</a><button class="btn" id="ccsv"><svg class="i"><use href="#i-download"/></svg>CSV</button></span>
         </div>
+        <div class="chips" id="cchips" role="group" aria-label="Groups"></div>
       </div>
       <p id="cnote"></p>
-      <div class="panel">
+      <div class="panel listbox">
         <div class="cols c"><span class="thumbhead"></span><span>Name</span><span class="grp" id="cgh"></span><span class="num" id="cph"></span></div>
         <div id="clist"></div>
       </div>
@@ -1010,14 +1102,14 @@ function renderRef(name, p) {
 // A kind with `load` reads its own file shape; `facts` and `extra` replace the model facts in the detail panel; `more` names a file of extra data per row.
 const plain = g => g;
 const KINDS = {
-  vehicles: { pics: true, title: 'Vehicles', path: '', noPath: true, group: 'Class', parts: 'Parts', label: plain, more: 'vehicle-info' },
-  weapons: { pics: true, title: 'Weapons', path: 'models/weapons/', flat: true, group: 'Type', parts: 'Parts', label: plain, more: 'weapon-parts', also: 'data/gta6/weapon-parts.json' },
-  peds: { title: 'Peds', path: 'packs/base/data/character_kits_streamed/', flat: true, group: 'Prefix', parts: '', label: plain, more: 'ped-variations' },
+  vehicles: { pics: true, counted: true, title: 'Vehicles', path: '', noPath: true, group: 'Class', parts: 'Parts', label: plain, more: 'vehicle-info' },
+  weapons: { pics: true, counted: true, title: 'Weapons', path: 'models/weapons/', flat: true, group: 'Type', parts: 'Parts', label: plain, more: 'weapon-parts', also: 'data/gta6/weapon-parts.json' },
+  peds: { pics: true, title: 'Peds', path: 'packs/base/data/character_kits_streamed/', flat: true, group: 'Prefix', parts: '', label: plain, more: 'ped-variations' },
   objects: { pics: true, title: 'Objects', path: 'levels/americas/props/', group: 'Set', parts: 'Detail levels', label: plain },
   animations: { title: 'Animations', path: '', group: 'Folder', parts: 'Clips', label: g => g.replace(/^anim\//, '') },
   scripts: { title: 'Scripts', group: 'Archive', parts: 'Natives', label: g => g.split('/').slice(-2).join('/'), load: loadScripts, facts: scriptFacts, extra: scriptNatives,
     csv: rows => ['hash,name,path,bytes,functions,natives,native_calls', ...rows.map(r => [r.hashText, r.name === r.hashText ? '' : r.name, r.path, r.size, r.fns, r.count, r.calls].join(','))] },
-  parser: { title: 'Parser schema', unit: 'structures and enums', src: VI_NATIVES + 'structs/latest.json', also: VI_NATIVES + 'enums/latest.json', group: 'Kind', parts: 'Fields', label: plain, load: loadParser, facts: parserFacts, extra: parserFields,
+  parser: { title: 'Parser schema', unit: 'types', src: VI_NATIVES + 'structs/latest.json', also: VI_NATIVES + 'enums/latest.json', group: 'Kind', parts: 'Fields', label: plain, load: loadParser, view: parserView, overview: parserOverview, dot: r => r.name === r.hashText ? 'unnamed' : 'named',
     csv: rows => ['kind,hash,name,size,fields', ...rows.map(r => [r.group, r.hashText, r.name === r.hashText ? '' : r.name, r.size || '', r.count].join(','))] },
   unnamed: { title: 'Unnamed files', also: 'data/gta6/names.json', group: 'Folder', parts: '', label: plain, load: loadUnnamed, facts: r => ({ '64-bit name hash': r.hashText, Folder: r.group, ...(r.kind ? { Kind: r.kind } : {}) }), extra: r => nameIt(r),
     csv: rows => ['hash,folder,kind', ...rows.map(r => [r.hashText, r.group, r.kind].join(','))] },
@@ -1039,8 +1131,12 @@ function catalogueRows(d, also) {
 const hashOnly = name => /^(hash_|0x)[0-9a-f]+$/i.test(name);
 function loadKind(kind) {
   const K = KINDS[kind];
-  return cat.loading[kind] ||= Promise.all([json(fileOf(kind)), K.also ? json(K.also).catch(() => []) : null])
-    .then(([d, also]) => { const c = (K.load || catalogueRows)(d, also); c.rows.sort((a, b) => hashOnly(a.name) - hashOnly(b.name)); return cat.cache[kind] = c; })
+  return cat.loading[kind] ||= Promise.all([json(fileOf(kind)), K.also ? json(K.also).catch(() => []) : null, K.pics ? json(`data/gta6/pictures/${kind}.json`).catch(() => []) : []])
+    .then(([d, also, pics]) => {
+      const c = (K.load || catalogueRows)(d, also), shot = new Set(pics);
+      for (const r of c.rows) r.pic = shot.has(r.name.toLowerCase());
+      c.rows.sort((a, b) => hashOnly(a.name) - hashOnly(b.name) || b.pic - a.pic); // named before hashes, pictured first
+      return cat.cache[kind] = c; })
     .catch(e => { cat.loading[kind] = null; throw e; });
 }
 // Entry names accepted since the lists were built: [{ hash, name, by, date }]. The page works without them.
@@ -1079,24 +1175,68 @@ const callersOf = hash => loadKind('scripts').then(d => {
 let parserIndex = new Map();
 function loadParser(d, e) {
   const rows = [];
-  const add = (group, gi, hash, name, size, fields, parent) => { const shown = name ? name.replaceAll('__', '::') : '', r = { name: name || hash, shown, hashText: hash, group, gi, size, fields, parent, count: fields.length, parts: [], hay: `${name || ''} ${shown} ${hash} ${fields.map(f => f[1] || f[0]).join(' ')}`.toLowerCase() }; rows.push(r); parserIndex.set(hash.toLowerCase(), r); if (name) { parserIndex.set(name.toLowerCase(), r); parserIndex.set(shown.toLowerCase(), r); } };
-  for (const [h, s] of Object.entries(d.structs)) add('Structures', 0, h, s.name, s.size, s.fields.map(f => [f.hash, f.name, f.type, f.offset]), s.base || '');
-  for (const [h, n] of Object.entries(e?.enums || {})) add('Enums', 1, h, n.name, 0, n.values.map(v => [v.hash, v.name, v.value]));
+  const add = (group, gi, hash, name, size, align, fields, parent) => { const shown = name ? name.replaceAll('__', '::') : '', r = { name: name || hash, shown, hashText: hash, group, gi, size, align, fields, parent, usedBy: [], count: fields.length, named: fields.filter(f => f[1]).length, parts: [], hay: `${name || ''} ${shown} ${hash} ${fields.map(f => f[1] || f[0]).join(' ')}`.toLowerCase() }; rows.push(r); parserIndex.set(hash.toLowerCase(), r); if (name) { parserIndex.set(name.toLowerCase(), r); parserIndex.set(shown.toLowerCase(), r); } };
+  for (const [h, s] of Object.entries(d.structs)) add('Structures', 0, h, s.name, s.size, s.align, s.fields.map(f => [f.hash, f.name, f.type, f.offset, f.size]), s.base || '');
+  for (const [h, n] of Object.entries(e?.enums || {})) add('Enums', 1, h, n.name, 0, 0, n.values.map(v => [v.hash, v.name, v.value]));
+  // what refers to each structure or enum: a member's type, or a base
+  for (const r of rows) {
+    const named = new Set([r.parent, ...(r.group === 'Enums' ? [] : r.fields.map(f => f[2]))].flatMap(t => typeRefs(t)));
+    for (const t of named) if (t !== r) t.usedBy.push(r);
+  }
   return { note: 'The game\'s parser reflection data as the rage::par dump of the executable states it, with the names the executable carries in clear; every other name was recovered by hashing candidate names until one matched the stored hash, and the rest stay hashes.',
     sources: [{ label: 'vi-natives structs', url: VI_NATIVES_REPO + '/tree/main/structs' }, { label: 'vi-natives enums', url: VI_NATIVES_REPO + '/tree/main/enums' },{ label: `rage::par dump (cfx.su)`, url: 'https://cfx.su/ragepar.html?game=gta6&build=1.0.2.1' }],
-    groups: ['Structures', 'Enums'], rows };
+    groups: ['Structures', 'Enums'], rows: rows.sort((a, b) => (a.shown || a.name).localeCompare(b.shown || b.name)) };
 }
-function parserFacts(r) { return { Hash: r.hashText, Name: r.name === r.hashText ? 'Not known yet' : r.shown, ...(r.shown && r.shown !== r.name ? { 'Written in the schema as': r.name } : {}), Kind: r.group === 'Enums' ? 'Enum' : 'Structure', ...(r.size ? { Size: fmt(r.size) + ' bytes' } : {}), [r.group === 'Enums' ? 'Values' : 'Members']: fmt(r.count) }; }
+const TYPE_TOKEN = /(0x[0-9A-Fa-f]{8}|[A-Za-z_][\w:]*)/;
+const typeRefs = t => t ? String(t).split(TYPE_TOKEN).map(s => parserIndex.get(s.toLowerCase())).filter(Boolean) : [];
+const parserUrl = r => sectionUrl('parser', r.name, new URLSearchParams());
 // A type as text, with every structure or enum it names linked.
-const typeNodes = t => String(t).split(/(0x[0-9A-Fa-f]{8}|[A-Za-z_][\w:]*)/).map(s => { const r = parserIndex.get(s.toLowerCase()); return r ? el('a', { href: sectionUrl('parser', r.name, new URLSearchParams()) }, r.shown || r.name) : s; });
-function parserFields(r) {
-  if (!r.fields.length) return [];
-  const enumRows = r.group === 'Enums';
-  const base = r.parent ? [el('p', { className: 'note' }, 'Inherits from ', ...typeNodes(r.parent), '; its members come first and are listed there.')] : [];
-  return [...base, el('div', { className: 'near' }, el('h3', {}, `${enumRows ? 'Values' : 'Members'} (${fmt(r.count)})`),
-    el('table', { className: 'cliplist l' }, el('tr', {}, ...(enumRows ? [el('th', {}, 'Name'), el('th', { className: 'r' }, 'Value')] : [el('th', {}, 'Name'), el('th', {}, 'Type'), el('th', { className: 'r' }, 'Offset')])),
-      ...r.fields.map(f => el('tr', {}, el('td', {}, f[1] || f[0]), ...(enumRows ? [el('td', { className: 'r' }, String(f[2]))]
-        : [el('td', {}, ...typeNodes(f[2])), el('td', { className: 'r' }, typeof f[3] === 'number' ? '0x' + f[3].toString(16).toUpperCase() : String(f[3] ?? ''))])))))];
+const typeNodes = t => String(t).split(TYPE_TOKEN).map(s => { const r = parserIndex.get(s.toLowerCase()); return r ? el('a', { href: parserUrl(r) }, r.shown || r.name) : s; });
+const pct = (a, b) => b ? Math.round(100 * a / b) + '%' : '—';
+const meter = (a, b) => el('div', { className: 'meter' }, el('i', { style: `width: ${b ? 100 * a / b : 0}%` }));
+const copyBtn = (label, text) => el('button', { className: 'btn', onclick: e => navigator.clipboard.writeText(text).then(() => { e.target.textContent = 'Copied'; setTimeout(() => e.target.textContent = label, 1200); }) }, label);
+// A structure as a C-like declaration, offsets in comments; an unnamed member keeps its hash.
+function parserDecl(r) {
+  const id = s => s.replace(/[^\w]/g, '_');
+  if (r.group === 'Enums') return `enum ${id(r.shown || r.name)} {\n${r.fields.map(f => `  ${f[1] || 'hash_' + f[0].slice(2)} = ${f[2]},`).join('\n')}\n};`;
+  return `struct ${id(r.shown || r.name)}${r.parent ? ' : ' + id(parserIndex.get(r.parent.toLowerCase())?.shown || r.parent) : ''} { // ${r.size} bytes\n${r.fields.map(f => `  ${f[2]} ${f[1] || 'hash_' + f[0].slice(2)}; // 0x${(f[3] ?? 0).toString(16).toUpperCase()}`).join('\n')}\n};`;
+}
+function parserView(r, p) {
+  const isEnum = r.group === 'Enums', link = location.origin + location.pathname + parserUrl(r);
+  const chain = [];
+  for (let b = r.parent, seen = new Set(); b && !seen.has(b); ) { seen.add(b); const br = parserIndex.get(b.toLowerCase()); chain.push(br ? el('a', { href: parserUrl(br) }, br.shown || br.name) : el('span', {}, b)); b = br?.parent; }
+  const head = el('div', { className: 'pz' }, el('a', { className: 'close', href: sectionUrl('parser', '', p), ariaLabel: 'Close' }, icon('close')),
+    el('h2', {}, r.shown || r.name),
+    el('div', { className: 'sub' }, el('span', { className: 'tag' }, isEnum ? 'Enum' : 'Structure'), el('span', { className: 'tag', title: 'Hash of the name' }, r.hashText),
+      ...(r.size ? [el('span', { className: 'tag' }, fmt(r.size) + ' bytes')] : []), ...(r.align ? [el('span', { className: 'tag' }, 'align ' + r.align)] : []),
+      el('span', { className: 'tag', title: 'Named members' }, `${fmt(r.named)} of ${fmt(r.count)} named`),
+      ...(r.shown && r.shown !== r.name ? [el('span', { className: 'tag', title: 'As the schema writes it' }, r.name)] : [])),
+    ...(chain.length ? [el('div', { className: 'chain' }, 'Inherits', ...chain.flatMap((c, i) => i ? [' → ', c] : [c]))] : []),
+    el('div', { className: 'gets' }, ...(r.name !== r.hashText ? [copyBtn('Copy name', r.shown || r.name)] : []), copyBtn('Copy hash', r.hashText), copyBtn('Copy declaration', parserDecl(r)), copyBtn('Copy link', link)));
+  const body = el('tbody', {}, ...r.fields.map(f => {
+    const tr = el('tr', {}, el('td', { className: 'o' }, isEnum ? String(f[2]) : typeof f[3] === 'number' ? '0x' + f[3].toString(16).toUpperCase() : ''),
+      el('td', { className: f[1] ? '' : 'h' }, el('span', { className: 'mn' }, el('i', { className: 'dot ' + (f[1] ? 'named' : 'unnamed'), title: f[1] ? 'Named' : 'Unnamed: the hash of its name' }), el('span', {}, f[1] || f[0]))),
+      ...(isEnum ? [] : [el('td', { className: 't' }, ...typeNodes(f[2]))]));
+    tr.dataset.k = `${f[1] || ''} ${f[0]} ${f[2]}`.toLowerCase();
+    return tr;
+  }));
+  const filter = el('input', { type: 'search', placeholder: `Filter ${isEnum ? 'values' : 'members'}`, ariaLabel: 'Filter', oninput: e => { const w = e.target.value.toLowerCase().trim(); for (const tr of body.children) tr.hidden = !!w && !tr.dataset.k.includes(w); } });
+  const members = r.fields.length ? [el('div', { className: 'mtools' }, el('h3', {}, `${isEnum ? 'Values' : 'Members'} `, el('small', { className: 'dim' }, fmt(r.count))), filter),
+    el('table', { className: 'members' }, el('thead', {}, el('tr', {}, el('th', { style: 'text-align: right' }, isEnum ? 'Value' : 'Offset'), el('th', {}, 'Name'), ...(isEnum ? [] : [el('th', {}, 'Type')]))), body)]
+    : [el('p', { className: 'empty' }, isEnum ? 'This enum states no values.' : 'This structure adds no members of its own.')];
+  const used = r.usedBy.slice().sort((a, b) => hashOnly(a.name) - hashOnly(b.name) || (a.shown || a.name).localeCompare(b.shown || b.name));
+  return [head, ...members, ...(used.length ? [el('div', { className: 'pz-sec' }, el('h3', {}, `Used by ${fmt(used.length)}`), el('div', { className: 'partlist' }, ...used.slice(0, 300).map(u => el('a', { href: parserUrl(u) }, u.shown || u.name)), ...(used.length > 300 ? [el('span', {}, `and ${fmt(used.length - 300)} more`)] : [])))] : [])];
+}
+function parserOverview(d) {
+  const s = d.rows.filter(r => r.group === 'Structures'), en = d.rows.filter(r => r.group === 'Enums'), nm = l => l.filter(r => r.name !== r.hashText).length;
+  const sum = (l, k) => l.reduce((t, r) => t + r[k], 0);
+  const stat = (label, a, b) => el('div', { className: 'stat' }, el('b', {}, pct(a, b)), el('span', {}, `${label}: ${fmt(a)} of ${fmt(b)} named`), meter(a, b));
+  const big = s.filter(r => r.name !== r.hashText).sort((a, b) => b.usedBy.length - a.usedBy.length).slice(0, 24);
+  return [el('div', { className: 'pz' }, el('h2', {}, 'Parser schema'), el('p', { className: 'note', style: 'font-size: 13px; max-width: 80ch; margin-top: 8px' }, d.note),
+      el('div', { className: 'sub' }, ...(d.sources || []).map(x => el('a', { className: 'tag', href: x.url, target: '_blank', rel: 'noopener noreferrer' }, x.label)))),
+    el('div', { className: 'stats' }, stat('Structures', nm(s), s.length), stat('Members', sum(s, 'named'), sum(s, 'count')), stat('Enums', nm(en), en.length), stat('Values', sum(en, 'named'), sum(en, 'count'))),
+    el('div', { className: 'pz-sec' }, el('h3', {}, 'Most used structures'), el('div', { className: 'partlist' }, ...big.map(r => el('a', { href: parserUrl(r), title: `Used by ${fmt(r.usedBy.length)}` }, r.shown || r.name)))),
+    el('p', { className: 'hint', style: 'padding: 0 22px 20px; font-size: 13px' }, 'Pick a structure or enum to read its members. ', el('kbd', {}, '/'), ' searches names, hashes and member names; ', el('kbd', {}, '↑'), ' ', el('kbd', {}, '↓'), ' move through the list.')];
 }
 
 // unnamed.json: { note, total, named, groups, rows: [[hash, group, kind]] }, less the names accepted since it was built.
@@ -1150,7 +1290,13 @@ function moreBox(kind, r) {
 const ASSET_TYPES = ['not set', 'fragment', 'drawable', 'drawable dictionary'];
 const hex8 = h => h.toString(16).toUpperCase().padStart(8, '0');
 // A model's picture; one that was not made is taken out of the page.
-const picture = (kind, name, className) => el('img', { className, alt: '', loading: 'lazy', decoding: 'async', src: `img/gta6/${kind}/${encodeURIComponent(name.toLowerCase())}.webp`, onerror: e => e.target.remove() });
+// A picture fades in once loaded and takes the place of the kind's icon behind it.
+const picture = (kind, name, className) => el('img', { className, alt: '', loading: 'lazy', decoding: 'async', src: `img/gta6/${kind}/${encodeURIComponent(name.toLowerCase())}.webp`,
+  onload: e => { e.target.classList.add('in'); e.target.parentNode?.querySelector(':scope > .i')?.remove(); }, onerror: e => e.target.remove() });
+const framed = (kind, r, className) => el(className === 'hero' ? 'div' : 'span', { className }, icon(kind), ...(r.pic ? [picture(kind, r.name, '')] : []));
+// a set's last folder, as a card names it: "roadside/am_benches" is "benches"
+const plural = (n, word) => fmt(n) + ' ' + (n === 1 ? word.replace(/s$/, '') : word);
+const shortGroup = g => g.split('/').pop().replace(/^am_/, '').replaceAll('_', ' ');
 
 // The game's 64-bit name hash: the low half of MurmurHash3 x64-128, seed 0, of the lower-case name.
 function murmur64(text) {
@@ -1189,11 +1335,19 @@ function renderCatalogue(kind, selected, p) {
     $('cnote').replaceChildren(data.note || '', ...(data.sources || []).flatMap((s, i) => [i ? ', ' : ' Source: ', el('a', { href: s.url, target: '_blank', rel: 'noopener noreferrer', className: 'who' }, s.label)]));
     $('cjson').href = linkOf[fileOf(kind)] || fileOf(kind); $('cjson').download = `gta6-${kind}.json`;
     $('catalogue').classList.toggle('pics', !!K.pics);
-    document.querySelector('.thumbhead').hidden = !K.pics;
+    $('catalogue').classList.toggle('parser', !!K.view);
+    $('catalogue').dataset.kind = kind;
+    $('clist').classList.toggle('grid', !!K.pics);
+    $('cnote').hidden = !!K.view;
+    document.querySelector('.thumbhead').hidden = !K.pics && !K.dot;
     const size = Object.groupBy(data.rows, r => r.group);
     $('cg').replaceChildren(el('option', { value: '' }, `Every ${K.group.toLowerCase()} (${fmt(data.rows.length)})`), ...data.groups.map(g => el('option', { value: g }, `${K.label(g)} (${fmt(size[g]?.length || 0)})`)));
     const many = data.groups.length > 60; // a long list of folders is typed into, with suggestions, rather than scrolled
-    $('cg').hidden = many; $('cgi').hidden = !many; $('cgi').placeholder = `Every ${K.group.toLowerCase()} (${fmt(data.groups.length)}): type to filter`;
+    const chips = (K.pics || K.view) && !many; // a short list of groups is a row of chips, largest first
+    $('cchips').replaceChildren(...(chips ? [['', data.rows.length], ...data.groups.map(g => [g, size[g]?.length || 0]).filter(c => c[1]).sort((a, b) => b[1] - a[1])]
+      .map(([g, n]) => { const b = el('button', {}, g ? K.label(g) : 'All', el('small', {}, fmt(n))); b.dataset.g = g; return b; }) : []));
+    $('cchips').hidden = !chips;
+    $('cg').hidden = many || chips; $('cgi').hidden = !many; $('cgi').placeholder = `Every ${K.group.toLowerCase()} (${fmt(data.groups.length)}): type to filter`;
     $('cgl').replaceChildren(...(many ? data.groups.map(g => el('option', { value: g }, `${fmt(size[g]?.length || 0)} ${K.title.toLowerCase()}`)) : []));
   }
   if (key !== cat.key) {
@@ -1201,6 +1355,7 @@ function renderCatalogue(kind, selected, p) {
     const q = p.get('q') || '', g = p.get('g') || '';
     if ($('q').value !== q) $('q').value = q;
     $('cg').value = g; $('cgi').value = g;
+    for (const b of $('cchips').children) { b.classList.toggle('on', b.dataset.g === g); b.ariaPressed = b.dataset.g === g; }
     words = q.toLowerCase().split(/\s+/).filter(Boolean);
     cat.hits = data.rows.filter(r => (!g || r.group === g) && words.every(w => r.hay.includes(w)));
     $('ccount').textContent = cat.hits.length === data.rows.length ? fmt(cat.hits.length) + ' ' + (K.unit || K.title.toLowerCase()) : `${fmt(cat.hits.length)} of ${fmt(data.rows.length)}`;
@@ -1219,10 +1374,14 @@ new IntersectionObserver(e => { if (e[0].isIntersecting && cat.drawn < cat.hits.
 function drawMoreCat() {
   const { parts, p } = route(), K = KINDS[cat.kind], selected = decodeURIComponent(parts[2] || '');
   for (const r of cat.hits.slice(cat.drawn, cat.drawn + CHUNK)) {
-    const row = el('a', { className: 'row c' + (r.name === selected ? ' on' : ''), href: sectionUrl(cat.kind, r.name, p) },
-      ...(K.pics ? [el('span', {}, picture(cat.kind, r.name, 'thumb'))] : []),
+    const on = r.name === selected ? ' on' : '', href = sectionUrl(cat.kind, r.name, p);
+    const row = K.pics ? el('a', { className: 'card' + on, href, title: r.name }, framed(cat.kind, r, 'ph'),
+        el('span', { className: 'cap' }, el('span', { className: 'nm' }, ...marked(r.shown || r.name)),
+          el('small', {}, el('span', {}, shortGroup(K.label(r.group))), ...(K.counted && r.count ? [el('span', {}, plural(r.count, K.parts.toLowerCase()))] : []))))
+      : el('a', { className: 'row c' + on, href },
+      ...(K.dot ? [el('i', { className: 'dot ' + K.dot(r), title: K.dot(r) === 'named' ? 'Named' : 'Known only by hash' })] : []),
       el('span', {}, el('span', { className: 'line nm' }, ...marked(r.shown || r.name))),
-      el('span', { className: 'grp', title: r.group }, K.label(r.group)),
+      el('span', { className: 'grp', title: r.group }, K.view ? (r.group === 'Enums' ? 'enum' : '') : K.label(r.group)),
       el('span', { className: 'num' }, K.parts && r.count ? fmt(r.count) : ''));
     cat.els.set(r.name, row);
     $('clist').append(row);
@@ -1233,9 +1392,10 @@ function drawMoreCat() {
 
 function drawModel(kind, r, p) {
   const K = KINDS[kind];
+  if (K.view) { $('cdetail').replaceChildren(...(r ? K.view(r, p) : K.overview(cat.cache[kind]))); $('cdetail').scrollTop = 0; return; }
   if (!r) return $('cdetail').replaceChildren(el('p', { className: 'hint' }, 'Pick a row to read its hashes and where it lives in the game files. ',
     el('kbd', {}, '/'), ' searches by name or hash, ', el('kbd', {}, '↑'), ' ', el('kbd', {}, '↓'), ' move through the list.'));
-  const copy = (label, text) => el('button', { className: 'btn', onclick: e => navigator.clipboard.writeText(text).then(() => { e.target.textContent = 'Copied'; setTimeout(() => e.target.textContent = label, 1200); }) }, label);
+  const copy = copyBtn;
   const link = location.origin + location.pathname + sectionUrl(kind, r.name, new URLSearchParams());
   if (K.facts) {
     $('cdetail').replaceChildren(el('a', { id: 'cclose', className: 'close', href: sectionUrl(kind, '', p), ariaLabel: 'Close' }, icon('close')), el('h2', {}, r.shown || r.name),
@@ -1258,16 +1418,24 @@ function drawModel(kind, r, p) {
       ...(all[r.name] || []).slice().sort((x, y) => x[0].localeCompare(y[0])).map(c => el('tr', {}, el('td', {}, c[0]), el('td', {}, c[1] ? String(c[1]) : ''), el('td', {}, c[2] ? String(c[2]) : ''))))))
       .catch(e => { cat.clips[r.gi] = null; clipBox.lastChild.textContent = `The clips did not load (${e.message}). Pick the row again to retry.`; });
   }
-  $('cdetail').replaceChildren(el('a', { id: 'cclose', className: 'close', href: sectionUrl(kind, '', p), ariaLabel: 'Close' }, icon('close')),
-    el('h2', {}, r.name),
-    ...(K.pics ? [picture(kind, r.name, 'shot')] : []),
-    el('dl', { className: 'facts' }, ...Object.entries(facts).flatMap(([k, v]) => [el('dt', {}, k), el('dd', {}, v instanceof Node ? v : String(v))])),
-    el('div', { className: 'gets' }, copy('Copy name', r.name), copy('Copy hash', '0x' + hex8(r.hash)), copy('Copy 64-bit hash', hash64), copy('Copy path', path), copy('Copy link', location.origin + location.pathname + sectionUrl(kind, r.name, new URLSearchParams()))),
+  if (K.pics) { delete facts[K.group]; delete facts['File kind']; if (facts['Game name'] === r.name) delete facts['Game name']; } // the group and kind are tags under the name
+  const COPIED = new Set(['Weapon hash', 'Joaat hash', 'Unsigned', 'Signed', '64-bit name hash', 'Path', 'Archive']);
+  const body = [el('h2', {}, r.name),
+    ...(K.pics ? [el('div', { className: 'sub' }, el('a', { className: 'tag', href: sectionUrl(kind, '', new URLSearchParams({ g: r.group })), title: `Every row of this ${K.group.toLowerCase()}` }, K.label(r.group)),
+      ...(r.kind ? [el('span', { className: 'tag' }, r.kind)] : []), ...(K.counted && r.count ? [el('span', { className: 'tag' }, plural(r.count, K.parts.toLowerCase()))] : []))] : []),
+    el('dl', { className: 'facts' }, ...Object.entries(facts).flatMap(([k, v]) => [el('dt', {}, k), el('dd', COPIED.has(k) ? { className: 'cp', title: 'Click to copy' } : {}, v instanceof Node ? v : String(v))])),
+    el('div', { className: 'gets' }, copy('Copy name', r.name), ...(K.pics ? [] : [copy('Copy hash', '0x' + hex8(r.hash)), copy('Copy 64-bit hash', hash64)]), ...(K.noPath || bare ? [] : [copy('Copy path', path)]), copy('Copy link', link)),
     ...(K.more ? [moreBox(kind, r)] : []),
     ...(r.parts.length ? [el('div', { className: 'near' }, el('h3', {}, `${K.parts} (${fmt(r.parts.length)})`), el('div', { className: 'partlist' }, ...r.parts.map(part => kind === 'weapons' ? partLink(part) : el('span', {}, part))))] : []),
-    ...(clipBox ? [clipBox] : []));
+    ...(clipBox ? [clipBox] : [])];
+  $('cdetail').replaceChildren(el('a', { id: 'cclose', className: 'close', href: sectionUrl(kind, '', p), ariaLabel: 'Close' }, icon('close')),
+    ...(K.pics ? [framed(kind, r, 'hero'), el('div', { className: 'body' }, ...body)] : body));
   $('cdetail').scrollTop = 0;
 }
+$('cdetail').addEventListener('click', e => {
+  const dd = e.target.closest('dd.cp');
+  if (dd) navigator.clipboard.writeText(dd.textContent).then(() => { dd.classList.add('done'); setTimeout(() => dd.classList.remove('done'), 1200); });
+});
 
 addEventListener('hashchange', () => { setMenu(false); render(); });
 const setMenu = open => { document.body.classList.toggle('menu', open); $('more').ariaExpanded = open; $('more').lastChild.textContent = open ? 'Close' : 'More'; };
@@ -1300,15 +1468,19 @@ $('sort').addEventListener('change', e => setParam('sort', e.target.value));
 $('quick').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { setParam('ns', b.classList.contains('on') ? '' : b.dataset.ns); scrollTo(0, 0); } });
 $('names').addEventListener('input', drawHashes);
 $('cg').addEventListener('change', e => { setParam('g', e.target.value); scrollTo(0, 0); });
+$('cchips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { setParam('g', b.dataset.g); scrollTo(0, 0); } });
 $('cgi').addEventListener('change', e => { const v = e.target.value.trim(), d = cat.cache[cat.kind]; if (!v || d?.groups.includes(v)) { setParam('g', v); scrollTo(0, 0); } });
 addEventListener('keydown', e => {
   const tag = document.activeElement.tagName, { parts, p } = route();
   if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(tag)) { e.preventDefault(); $('q').focus(); $('q').select(); }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if (parts[0] !== 'search') location.hash = searchUrl($('q').value); $('q').focus(); $('q').select(); return; }
   if (e.key === 'Escape' && parts[2]) location.hash = sectionUrl(parts[1], '', p);
-  if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && KINDS[parts[1]] && !/TEXTAREA|SELECT/.test(tag) && cat.hits.length) {
+  const grid = $('clist').classList.contains('grid'), sideways = grid && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && tag !== 'INPUT';
+  if ((e.key === 'ArrowDown' || e.key === 'ArrowUp' || sideways) && KINDS[parts[1]] && !/TEXTAREA|SELECT/.test(tag) && cat.hits.length) {
     e.preventDefault();
-    const i = Math.max(0, Math.min(cat.hits.length - 1, cat.hits.findIndex(r => r.name === decodeURIComponent(parts[2] || '')) + (e.key === 'ArrowDown' ? 1 : -1)));
+    const across = grid ? getComputedStyle($('clist')).gridTemplateColumns.split(' ').length : 1; // a grid row down is a row of cards
+    const step = { ArrowDown: across, ArrowUp: -across, ArrowRight: 1, ArrowLeft: -1 }[e.key], at = cat.hits.findIndex(r => r.name === decodeURIComponent(parts[2] || ''));
+    const i = Math.max(0, Math.min(cat.hits.length - 1, at < 0 ? 0 : at + step));
     while (i >= cat.drawn) drawMoreCat();
     location.replace(sectionUrl(parts[1], cat.hits[i].name, p));
     cat.els.get(cat.hits[i].name).scrollIntoView({ block: 'nearest' });
@@ -1400,6 +1572,7 @@ function selftest() {
   console.assert(hex16(murmur64('tempesta')) === '0xC5DFEB180225A12A', 'hex16');
   const diff = compareTables({ a: { label: 'A' }, b: { label: 'B' }, summary: [['x', 1, 2]], kinds: [['k', 1, null]], archives: [], only: { a: ['p'], b: [] }, onlyCount: { a: 3, b: 0 } });
   console.assert(diff.tables.map(t => t.id).join() === 'summary,kinds,only-a' && diff.tables[1].rows[0].join() === 'k,1,—,−1' && diff.tables[2].note.startsWith('3 files'), 'build comparison tables');
+  console.assert(plural(1, 'parts') === '1 part' && plural(2, 'parts') === '2 parts' && shortGroup('roadside/am_benches') === 'benches' && shortGroup('commercial/am_shop_grocery') === 'shop grocery', 'card captions');
   console.log('selftest done');
 }
 </script>

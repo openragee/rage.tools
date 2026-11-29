@@ -153,12 +153,14 @@ The interface uses the platform's own sans, since no outside font request is all
 - A 52px header and a 208px rail are fixed; the content scrolls beside them.
 - Natives: a sticky toolbar (namespace, status, sort, count, then chips of the largest namespaces), the list in a panel, and a 430px detail panel that stays in view.
 - Home: the map panel beside a column of the Sections and Data panels.
+- Vehicles, weapons, peds and objects: a grid of picture cards, `repeat(auto-fill, minmax(168px, 1fr))` with 12px gaps (140px and 10px under 700px, two columns on a phone). Nothing selected, the grid takes the whole width; a selected card opens a 440px detail column beside it, and under 1280px a drawer over the right edge. Pictured models come first. A section with up to 60 groups filters by a row of chips, largest first; more groups are typed into.
+- Parser: a narrow list (300 to 420px, 260 to 340px under 1280px) beside a wide reading pane, because a structure's members are what is read. With nothing selected the pane shows how much of the schema is named and the most used structures.
 - Under 1280px the home column drops below the map. Under 1040px the rail shrinks to icons and the detail panel opens over the list. Under 700px the search moves to a second header row, the rail becomes a bottom bar of the open sections, and list rows wrap.
 - Rows are 31px with 13px data type; a screen of the natives list holds about thirty rows.
 
 ## Elevation & Depth
 
-The site is flat: depth is a one-step change of surface (ground, panel, raised) and a 1px line. The only shadow is under the map's tooltip, because it floats over content.
+The site is flat: depth is a one-step change of surface (ground, panel, raised) and a 1px line. The only shadows are under the map's tooltip and the detail drawer, because they float over content.
 
 ## Shapes
 
@@ -189,6 +191,10 @@ The rail lists every section with a drawn icon, one stroke weight. The current s
 ### Status mark
 
 A 9px rounded square in a status colour. It leads each list row, sits beside the status in the detail panel, labels the legend, and is the unit of the home map.
+
+### Picture card
+
+A panel with a picture frame over a caption. The frame is a soft radial gradient from raised to panel, square for vehicles and objects, 4:3 for weapons and 3:4 for peds, where the square render is cropped to the long subject. Until a picture loads, or where none was made, the frame shows the section's icon in a dim stroke; a picture fades in over 0.3s and grows 5% under the pointer. The caption is the model name in the data face and a meta line: the group and, for vehicles and weapons, the part count. The selected card takes the selected tint and a red border and name. Arrow keys move through the grid by card and by row.
 
 ### Native map
 
