@@ -50,7 +50,7 @@ Built:
 
 - Contributions (owner, 2026-11-29): anyone can submit a native's name through a GitHub issue form, reached from each native, or a pull request. An accepted name is laid over the research list from `data/gta6/contributions.json`, shown as a tentative community name, and credited to a GitHub username, another name, or "anon". A submission never renames a native the research has named.
 
-Planned, with no data exported yet: vehicles, weapons, peds, objects, animations.
+- A catalogue of vehicles, weapons, ped character kits, objects and animation clip dictionaries, listed from the game's file tables: name, joaat and 64-bit name hashes, group, path, archive, and the parts or detail levels of a model. It has no thumbnails, and no handling data, weapon statistics, ped variations, bounds or clip durations: those need readers that OpenRage does not have yet.
 
 Fixed rules (owner, 2026-11-29):
 
