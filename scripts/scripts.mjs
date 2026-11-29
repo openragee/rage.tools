@@ -2,7 +2,8 @@
 //   node scripts/scripts.mjs <openrage-cli> <programs-folder> <natives.json> <names-programs.tsv> <out.json>
 // <programs-folder> holds the build's script archives deciphered with `openrage-cli rpf9 extract <archive> <folder>/<archive>/<inner> <inner> --decrypt`,
 // one run per archive nested in script.rpf and pack/story000/story000_script.rpf, so a file's path under it is its path in the build.
-// <names-programs.tsv> is openrage's assets/gta6_script_names/names-programs.tsv. A native is keyed by the handler address natives.json gives it.
+// <natives.json> is ragetools/vi-natives' natives/natives.json; <names-programs.tsv> is openrage's assets/gta6_script_names/names-programs.tsv.
+// A native is keyed by the handler address its research gives it.
 import { execFileSync } from 'node:child_process';
 import { openSync, readSync, closeSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -22,7 +23,7 @@ const natives = JSON.parse(readFileSync(nativesFile, 'utf8'));
 const byRva = new Map();
 for (const [ns, rows] of Object.entries(natives)) {
   if (typeof rows !== 'object') continue;
-  for (const [hash, n] of Object.entries(rows)) byRva.set(parseInt(n.rva, 16), hash);
+  for (const [hash, n] of Object.entries(rows)) if (n.research?.rva) byRva.set(parseInt(n.research.rva, 16), hash);
 }
 
 // A name counts only when its joaat is the program's hash.

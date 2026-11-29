@@ -6,16 +6,16 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-const LIST = 'data/gta6/contributions.json', NATIVES = 'data/gta6/natives.json';
+const LIST = 'data/gta6/contributions.json', NATIVES = 'https://raw.githubusercontent.com/ragetools/vi-natives/main/natives/natives.json';
 const HASH = /^0x[0-9A-F]{16}$/, NAME = /^_?[A-Z][A-Z0-9_]{2,79}$/, SPACE = /^[A-Z]{2,24}$/, DATE = /^\d{4}-\d{2}-\d{2}$/;
 const KEYS = ['hash', 'name', 'namespace', 'by', 'evidence', 'date'];
 const MAX_NEW = 50, MAX_BYTES = 1_000_000;
 
-// hash -> whether the research already names it
+// hash -> whether the research already names it (vi-natives' natives.json; an estimate is not a name)
 export function researchNames(json) {
   const out = new Map();
   for (const group of Object.values(json)) if (group && typeof group === 'object')
-    for (const [hash, n] of Object.entries(group)) out.set(hash, n.confidence !== 'unnamed');
+    for (const [hash, n] of Object.entries(group)) out.set(hash, n.confidence !== 'unnamed' && !n.confidence.startsWith('rage.tools estimate'));
   return out;
 }
 
@@ -74,9 +74,11 @@ const table = list => ['| Hash | Name | Credit |', '|---|---|---|', ...list.map(
 // A submitted file is capped; the repository's own files are read whole.
 const read = (path, submitted = false) => { const text = readFileSync(path, 'utf8'); if (submitted && text.length > MAX_BYTES) throw new Error(path + ' is too large'); return text; };
 
-function main([mode, file, author, changed]) {
+async function main([mode, file, author, changed]) {
   if (mode === 'selftest') return selftest();
-  const named = researchNames(JSON.parse(read(NATIVES))), base = JSON.parse(read(LIST));
+  const response = await fetch(NATIVES);
+  if (!response.ok) throw new Error(`${NATIVES}: HTTP ${response.status}`);
+  const named = researchNames(await response.json()), base = JSON.parse(read(LIST));
   if (mode === 'pr') {
     const others = read(changed).split('\n').map(s => s.trim()).filter(s => s && s !== LIST);
     const { problems, added } = others.length
@@ -124,4 +126,4 @@ function selftest() {
   return process.exitCode || 0;
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) process.exitCode = main(process.argv.slice(2));
+if (process.argv[1] === fileURLToPath(import.meta.url)) process.exitCode = await main(process.argv.slice(2));

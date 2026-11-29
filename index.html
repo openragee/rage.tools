@@ -354,7 +354,7 @@ table.ref tr:hover td { background: var(--raised); }
         <header><h2>Natives data</h2></header>
         <dl class="facts" id="dataFacts"></dl>
         <div class="gets">
-          <a class="btn" href="data/gta6/natives.json" download="gta6-natives.json"><svg class="i"><use href="#i-download"/></svg>JSON</a>
+          <a class="btn" href="https://github.com/ragetools/vi-natives/blob/main/natives/natives.json" target="_blank" rel="noopener noreferrer"><svg class="i"><use href="#i-download"/></svg>JSON</a>
           <button class="btn" data-get="h"><svg class="i"><use href="#i-download"/></svg>C header</button>
           <button class="btn" data-get="csv"><svg class="i"><use href="#i-download"/></svg>CSV</button>
         </div>
@@ -490,14 +490,14 @@ table.ref tr:hover td { background: var(--raised); }
     <section class="panel">
       <header><h2>How a name gets in</h2></header>
       <ol class="steps">
-        <li><b>Open a native and press "Suggest a name".</b> The form opens on GitHub with the hash filled in. You can also <a href="https://github.com/openragee/rage.tools/issues/new?template=native-name.yml" target="_blank" rel="noopener noreferrer">open a blank form</a>.</li>
+        <li><b>Open a native and press "Suggest a name".</b> The form opens on GitHub with the hash filled in. You can also <a href="https://github.com/ragetools/rage.tools/issues/new?template=native-name.yml" target="_blank" rel="noopener noreferrer">open a blank form</a>.</li>
         <li><b>Give the name and how you found it.</b> A script that calls it, what its handler does, or the same native in another RAGE game. Never paste leaked source code.</li>
         <li><b>Choose your credit.</b> Your GitHub username, another name, or anonymous. The form needs a GitHub account either way; anonymous means the site shows "anon".</li>
         <li><b>It is checked automatically.</b> A valid submission is accepted within a minute and shows as a tentative, community name until the research confirms it. A refused one gets a comment saying what to fix.</li>
       </ol>
       <div class="gets">
-        <a class="btn" href="https://github.com/openragee/rage.tools/issues/new?template=native-name.yml" target="_blank" rel="noopener noreferrer"><svg class="i"><use href="#i-contribute"/></svg>Submit a name</a>
-        <a class="btn" href="https://github.com/openragee/rage.tools/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">Read the rules</a>
+        <a class="btn" href="https://github.com/ragetools/rage.tools/issues/new?template=native-name.yml" target="_blank" rel="noopener noreferrer"><svg class="i"><use href="#i-contribute"/></svg>Submit a name</a>
+        <a class="btn" href="https://github.com/ragetools/rage.tools/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">Read the rules</a>
         <a class="btn" href="#/gta6/natives?tier=unnamed&sort=calls">Most called unnamed natives</a>
       </div>
     </section>
@@ -554,13 +554,25 @@ const HOW = {
   'scripthook-vi-inferred-high': ['ScriptHook VI', 'ScriptHook VI\'s name, a strong pick with no conflict here.'],
   'scripthook-vi-verified-medium': ['ScriptHook VI, medium', 'ScriptHook VI\'s name, medium confidence.'],
   'community': ['community', 'Submitted on this site by a contributor.'],
+  'corroborated': ['confirmed by layout', 'A third-party name the code layout confirms.'],
+  'verified-high': ['checked by hand', 'Its behaviour was checked by hand.'],
+  'verified-medium': ['checked by hand, medium', 'Its behaviour was checked by hand, with medium confidence.'],
+  'verified-descriptive': ['checked, descriptive', 'Its behaviour was checked by hand; the name describes it rather than being the game\'s own.'],
+  'verified-deny': ['checked by hand', 'Its behaviour was checked by hand.'],
+  'inferred-high': ['inferred', 'Named from the code layout and signature.'],
+  'inferred-medium': ['inferred, medium', 'Named from the code layout and signature, with medium confidence.'],
+  'guide': ['third-party', 'A third-party name, not checked against the game.'],
+  'guide-order-conflict': ['third-party, order conflict', 'A third-party name that contradicts the code layout.'],
 };
 const howShort = how => HOW[how]?.[0] || how, howSentence = how => HOW[how]?.[1] || how;
 const FIELD = { rva: 'Handler RVA', calls: 'Call sites in scripts', confidence: 'How it was named', evidence: 'Evidence', margin: 'Margin',
   estimate_evidence: 'Guess evidence', scripthook_vi_guess: 'ScriptHook VI guess', scripthook_vi_confidence: 'ScriptHook VI confidence',
-  layout_guess: 'Layout guess', listing_name: 'Listing name', ctx_cos: 'Context similarity' };
-const SHOWN_ELSEWHERE = new Set(['name', 'confidence', 'arg_cells', 'return_cells', 'estimate', 'estimate_confidence']);
-const REPO = 'https://github.com/openragee/rage.tools';
+  layout_guess: 'Layout guess', listing_name: 'Listing name', ctx_cos: 'Context similarity', aliases: 'Also known as', description: 'Description', return_description: 'Returns' };
+const SHOWN_ELSEWHERE = new Set(['name', 'confidence', 'arg_cells', 'return_cells', 'estimate', 'estimate_confidence', 'return_type', 'params']);
+const REPO = 'https://github.com/ragetools/rage.tools';
+// The natives and the parser schema are read from the vi-natives repository as it stands on main.
+const VI_NATIVES = 'https://raw.githubusercontent.com/ragetools/vi-natives/main/', VI_NATIVES_REPO = 'https://github.com/ragetools/vi-natives';
+const BUILD = 'xboxsx-930';
 
 // An accepted submission credits its author, and names the native for as long as the research has no name for it.
 function credit(n, c) {
@@ -585,8 +597,8 @@ function drawContributors() {
 
 let natives = [], byHash = new Map(), byRva = [], build = '', hits = [], words = [], drawn = 0, lastKey = null, rows = new Map();
 
-// A name is tentative when its label says it was guessed, inferred, or rests on medium evidence.
-const tierOf = c => c === 'unnamed' ? 'unnamed' : /medium|guess|inferred|differs|layout|context/.test(c) ? 'tentative' : 'named';
+// A name is tentative when its label says it was guessed, inferred, third-party, or rests on medium evidence; checked by hand it is named.
+const tierOf = c => c === 'unnamed' ? 'unnamed' : /^(verified|corroborated)/.test(c) ? 'named' : /medium|guess|inferred|differs|layout|context|guide/.test(c) ? 'tentative' : 'named';
 
 // Lower-cases first, as model and file names are hashed, unless `spelled`, as parser names are.
 function joaat(text, spelled = false) {
@@ -612,10 +624,15 @@ function marked(text) {
   return [...out, text.slice(at)];
 }
 
-// A declaration for the native: typed when its evidence note opens with "(types) -> type:", otherwise one Any per cell.
-// Only a note whose return and every parameter read as type words counts: some notes start with a debugger's text instead.
+// A declaration for the native: vi-natives' own when it gives one, else typed when its evidence note opens with
+// "(types) -> type:", otherwise one Any per cell. Only a note whose return and every parameter read as type words
+// counts: some notes start with a debugger's text instead.
 const TYPE_WORD = /^(?!(?:FUN|DAT|LAB|PTR)_)[A-Za-z_]\w*\**(?: [A-Za-z_]\w*)?$/;
 function signature(n, typed = true) {
+  if (typed && n.raw.params) {
+    const args = n.raw.params.map(p => `${p.type} ${p.name}`).join(', ');
+    return { ret: n.raw.return_type, args, read: 'repo', text: `${n.raw.return_type} ${n.name}(${args})` };
+  }
   let m = typed && /^(?:confidence:\w+: )?\(([^()]*)\)\s*->\s*([^:]+):/.exec(n.raw.evidence || n.raw.estimate_evidence || '');
   if (m && !(TYPE_WORD.test(m[2].trim()) && (!m[1].trim() || m[1].split(',').every(a => TYPE_WORD.test(a.trim()))))) m = null;
   const out = n.raw.return_cells;
@@ -625,9 +642,9 @@ function signature(n, typed = true) {
 }
 
 function headerText() {
-  const out = [`// ${build}. Every native as a declaration: one Any per script cell, since the types are not known.`];
+  const out = [`// ${build}. Every native as a declaration, with the types vi-natives declares (${VI_NATIVES_REPO}).`];
   for (const [ns, list] of Object.entries(Object.groupBy(natives, n => n.ns)))
-    out.push('', `namespace ${ns} {`, ...list.map(n => `\t${signature(n, false).text}; // ${n.hash} ${n.how}`), '}');
+    out.push('', `namespace ${ns} {`, ...list.map(n => `\t${signature(n).text}; // ${n.hash} ${n.how}`), '}');
   return out.join('\n') + '\n';
 }
 function csvText() {
@@ -744,7 +761,7 @@ function drawDetail(n, p) {
   dl.append(el('dt', {}, 'How it was named'), el('dd', { className: 'plain', title: 'The research\'s label: ' + n.how }, howSentence(n.how)));
   if (n.by) dl.append(el('dt', {}, 'Submitted by'), el('dd', { className: 'plain' }, byline(n.by)));
   if (n.proof) dl.append(el('dt', {}, 'Submitted evidence'), el('dd', { className: 'plain' }, n.proof));
-  for (const [k, v] of Object.entries(n.raw)) if (!SHOWN_ELSEWHERE.has(k)) dl.append(el('dt', {}, FIELD[k] || k.replaceAll('_', ' ')), el('dd', {}, String(v)));
+  for (const [k, v] of Object.entries(n.raw)) if (!SHOWN_ELSEWHERE.has(k) && v !== '') dl.append(el('dt', {}, FIELD[k] || k.replaceAll('_', ' ')), el('dd', {}, String(v)));
   if (n.files != null) dl.append(el('dt', {}, 'Scripts that call it'), el('dd', {}, fmt(n.files)));
   dl.append(el('dt', {}, 'Cells'), el('dd', {}, `${n.raw.arg_cells} in, ${n.raw.return_cells} out`), el('dt', {}, 'Build'), el('dd', {}, build));
   const sig = signature(n), close = el('a', { id: 'close', href: nativesUrl('', p), ariaLabel: 'Close' }, icon('close'));
@@ -754,7 +771,8 @@ function drawDetail(n, p) {
   $('detail').replaceChildren(close,
     el('h2', {}, el('span', {}, n.ns + '::'), n.name),
     el('div', { className: 'decl' }, sig.text),
-    el('p', { className: 'note' }, sig.read ? 'Types as read from the handler.' : 'The types are not known yet: each parameter stands for one script cell.'),
+    el('p', { className: 'note' }, sig.read === 'repo' ? el('span', {}, 'Types as ', el('a', { href: VI_NATIVES_REPO, target: '_blank', rel: 'noopener noreferrer', className: 'who' }, 'vi-natives'), ' declares them.')
+      : sig.read ? 'Types as read from the handler.' : 'The types are not known yet: each parameter stands for one script cell.'),
     ...(n.guess ? [el('div', { className: 'guessbox' }, el('small', {}, `Best guess, ${n.raw.estimate_confidence || 'unrated'} confidence`), el('b', {}, n.guess))] : []),
     dl,
     el('div', { className: 'gets' }, copy('Copy hash', n.hash), copy('Copy name', n.name), copy('Copy declaration', sig.text + ';'), copy('Copy link', location.origin + location.pathname + '#/gta6/natives/' + n.hash),
@@ -997,7 +1015,7 @@ const KINDS = {
   animations: { title: 'Animations', path: '', group: 'Folder', parts: 'Clips', label: g => g.replace(/^anim\//, '') },
   scripts: { title: 'Scripts', group: 'Archive', parts: 'Natives', label: g => g.split('/').slice(-2).join('/'), load: loadScripts, facts: scriptFacts, extra: scriptNatives,
     csv: rows => ['hash,name,path,bytes,functions,natives,native_calls', ...rows.map(r => [r.hashText, r.name === r.hashText ? '' : r.name, r.path, r.size, r.fns, r.count, r.calls].join(','))] },
-  parser: { title: 'Parser schema', unit: 'structures and enums', group: 'Kind', parts: 'Fields', label: plain, load: loadParser, facts: parserFacts, extra: parserFields,
+  parser: { title: 'Parser schema', unit: 'structures and enums', src: VI_NATIVES + 'structs/structs.json', group: 'Kind', parts: 'Fields', label: plain, load: loadParser, facts: parserFacts, extra: parserFields,
     csv: rows => ['kind,hash,name,size,fields', ...rows.map(r => [r.group, r.hashText, r.name === r.hashText ? '' : r.name, r.size || '', r.count].join(','))] },
   unnamed: { title: 'Unnamed files', also: 'data/gta6/names.json', group: 'Folder', parts: '', label: plain, load: loadUnnamed, facts: r => ({ '64-bit name hash': r.hashText, Folder: r.group, ...(r.kind ? { Kind: r.kind } : {}) }), extra: r => nameIt(r),
     csv: rows => ['hash,folder,kind', ...rows.map(r => [r.hashText, r.group, r.kind].join(','))] },
@@ -1005,7 +1023,7 @@ const KINDS = {
 const cat = { kind: '', key: null, hits: [], drawn: 0, els: new Map(), cache: {}, loading: {}, clips: {}, failed: {} };
 const memo = {};
 const json = url => memo[url] ||= fetch(url).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).catch(e => { delete memo[url]; throw e; });
-const fileOf = kind => `data/gta6/${kind}.json`;
+const fileOf = kind => KINDS[kind].src || `data/gta6/${kind}.json`;
 const csvCell = v => /[",\n]/.test(String(v)) ? `"${String(v).replaceAll('"', '""')}"` : String(v);
 
 // The model kinds' shared file shape: { note, groups, archives, rows: [[name, group, archive, kind, parts, archetype, info]] }.
@@ -1051,14 +1069,17 @@ const callersOf = hash => loadKind('scripts').then(d => {
   return callers.get(hash) || [];
 });
 
-// parser.json: { sources, note, structs: [[hash, name, size, [[hash, name, type, offset]]]], enums: [[hash, name, [[hash, name, value]]]] }
+// vi-natives' structs/structs.json: { build, structs: { hash: { name, size, align, base, fields: [{ name, hash, offset, type, … }] } },
+// enums: { hash: { name, values: [{ name, hash, value }] } } }, where an unknown name is null.
 let parserIndex = new Map();
 function loadParser(d) {
   const rows = [];
-  const add = (group, gi, hash, name, size, fields, parent) => { const shown = name ? name.replaceAll('__', '::') : '', r = { name: name || hash, shown, hashText: hash, group, gi, size, fields, parent, count: fields.length, parts: [], hay: `${name} ${shown} ${hash} ${fields.map(f => f[1] || f[0]).join(' ')}`.toLowerCase() }; rows.push(r); parserIndex.set(hash.toLowerCase(), r); if (name) { parserIndex.set(name.toLowerCase(), r); parserIndex.set(shown.toLowerCase(), r); } };
-  for (const [h, n, size, fields, parent] of d.structs) add('Structures', 0, h, n, size, fields || [], parent || '');
-  for (const [h, n, values] of d.enums) add('Enums', 1, h, n, 0, values || []);
-  return { note: d.note, sources: d.sources, groups: ['Structures', 'Enums'], rows };
+  const add = (group, gi, hash, name, size, fields, parent) => { const shown = name ? name.replaceAll('__', '::') : '', r = { name: name || hash, shown, hashText: hash, group, gi, size, fields, parent, count: fields.length, parts: [], hay: `${name || ''} ${shown} ${hash} ${fields.map(f => f[1] || f[0]).join(' ')}`.toLowerCase() }; rows.push(r); parserIndex.set(hash.toLowerCase(), r); if (name) { parserIndex.set(name.toLowerCase(), r); parserIndex.set(shown.toLowerCase(), r); } };
+  for (const [h, s] of Object.entries(d.structs)) add('Structures', 0, h, s.name, s.size, s.fields.map(f => [f.hash, f.name, f.type, f.offset]), s.base || '');
+  for (const [h, e] of Object.entries(d.enums)) add('Enums', 1, h, e.name, 0, e.values.map(v => [v.hash, v.name, v.value]));
+  return { note: 'The game\'s parser reflection data as the rage::par dump of the executable states it, with the names the executable carries in clear; every other name was recovered by hashing candidate names until one matched the stored hash, and the rest stay hashes.',
+    sources: [{ label: 'vi-natives structs/structs.json', url: VI_NATIVES_REPO + '/blob/main/structs/structs.json' }, { label: `rage::par dump (cfx.su)`, url: 'https://cfx.su/ragepar.html?game=gta6&build=1.0.2.1' }],
+    groups: ['Structures', 'Enums'], rows };
 }
 function parserFacts(r) { return { Hash: r.hashText, Name: r.name === r.hashText ? 'Not known yet' : r.shown, ...(r.shown && r.shown !== r.name ? { 'Written in the schema as': r.name } : {}), Kind: r.group === 'Enums' ? 'Enum' : 'Structure', ...(r.size ? { Size: fmt(r.size) + ' bytes' } : {}), [r.group === 'Enums' ? 'Values' : 'Members']: fmt(r.count) }; }
 // A type as text, with every structure or enum it names linked.
@@ -1300,15 +1321,23 @@ render();
 
 // The accepted submissions are an overlay on the research list; the page works without them.
 const submissions = fetch('data/gta6/contributions.json').then(r => r.ok ? r.json() : []).then(list => Array.isArray(list) ? list : []).catch(() => []);
-fetch('data/gta6/natives.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(async data => {
+// vi-natives' natives/natives.json: { NAMESPACE: { hash: { name, aliases, confidence, return_type, params, description,
+// return_description, examples, research } } }. `research` is rage.tools' record, missing on the few natives the research
+// never saw. A "rage.tools estimate" name is shown as an unnamed native's best guess, as the research ranks it.
+const cellsOf = type => ['Entity', 'Ped', 'Vehicle', 'Object', 'Vector3'].includes(type) ? 2 : 1;
+fetch(VI_NATIVES + 'natives/natives.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(async data => {
   const accepted = new Map((await submissions).filter(c => c && typeof c.hash === 'string').map(c => [c.hash.toUpperCase().replace('0X', '0x'), c]));
-  const [game, merged = ''] = (data.build || '').split(',').map(s => s.trim());
-  build = game;
+  build = BUILD;
   for (const [ns, group] of Object.entries(data)) {
     if (typeof group !== 'object') continue;
-    for (const [hash, raw] of Object.entries(group)) {
-      const tier = tierOf(raw.confidence), guess = tier === 'unnamed' ? raw.estimate || '' : '';
-      const n = { ns, hash, name: raw.name, tier, guess, raw, how: raw.confidence };
+    for (const [hash, t] of Object.entries(group)) {
+      const estimate = /^rage\.tools estimate/.test(t.confidence), how = estimate ? 'unnamed' : t.confidence.replace(/^rage\.tools /, '');
+      const raw = { rva: '', calls: 0, arg_cells: t.params.reduce((s, p) => s + cellsOf(p.type), 0), return_cells: t.return_type === 'void' ? 0 : cellsOf(t.return_type),
+        ...t.research, confidence: how, return_type: t.return_type, params: t.params,
+        ...(t.aliases.length ? { aliases: t.aliases.join(', ') } : {}), ...(t.description ? { description: t.description } : {}), ...(t.return_description ? { return_description: t.return_description } : {}) };
+      if (estimate) { raw.estimate = t.name; raw.estimate_confidence ||= t.confidence.split(' ').pop(); }
+      const tier = tierOf(how), guess = tier === 'unnamed' ? raw.estimate || '' : '';
+      const n = { ns, hash, name: estimate ? '_' + hash : t.name, tier, guess, raw, how };
       if (accepted.has(hash)) credit(n, accepted.get(hash));
       n.hay = `${n.ns}::${n.name} ${hash} ${n.guess} ${n.by || ''}`.toLowerCase();
       natives.push(n);
@@ -1317,7 +1346,8 @@ fetch('data/gta6/natives.json').then(r => { if (!r.ok) throw new Error('HTTP ' +
   drawContributors();
   natives.sort((a, b) => a.ns.localeCompare(b.ns) || a.name.localeCompare(b.name));
   byHash = new Map(natives.map(n => [n.hash, n]));
-  byRva = natives.slice().sort((a, b) => parseInt(a.raw.rva, 16) - parseInt(b.raw.rva, 16));
+  const rvaOf = n => n.raw.rva ? parseInt(n.raw.rva, 16) : Number.MAX_SAFE_INTEGER;
+  byRva = natives.slice().sort((a, b) => rvaOf(a) - rvaOf(b));
   byRva.forEach((n, i) => n.at = i);
   // The per-native script counts are an extra; the page works without them.
   fetch('data/gta6/handlers.tsv').then(r => r.ok ? r.text() : '').then(tsv => {
@@ -1328,8 +1358,8 @@ fetch('data/gta6/natives.json').then(r => { if (!r.ok) throw new Error('HTTP ' +
   $('lede').textContent = `Every script native of ${build}, with its hash, its handler and how its name was found. ${fmt(named + tentative)} of ${fmt(natives.length)} have a name so far.`;
   $('secNatives').textContent = `${fmt(natives.length)} script natives with hashes, handlers and how each name was found.`;
   $('railCount').textContent = fmt(natives.length);
-  $('build').textContent = `${build}, ${merged}`;
-  $('dataFacts').append(...Object.entries({ Build: build, Updated: merged.replace('merged ', ''), Natives: fmt(natives.length), Named: fmt(named), 'Tentative names': fmt(tentative), Unnamed: fmt(unnamed) })
+  $('build').textContent = build;
+  $('dataFacts').append(...Object.entries({ Build: build, Source: 'vi-natives, main', Natives: fmt(natives.length), Named: fmt(named), 'Tentative names': fmt(tentative), Unnamed: fmt(unnamed) })
     .flatMap(([k, v]) => [el('dt', {}, k), el('dd', {}, v)]));
   const groups = Object.entries(Object.groupBy(natives, n => n.ns)), label = ns => ns === 'UNKNOWN' ? 'No namespace yet' : ns;
   $('ns').append(el('option', { value: '' }, `All namespaces (${fmt(natives.length)})`), ...groups.map(([ns, list]) => el('option', { value: ns }, `${label(ns)} (${fmt(list.length)})`)));
