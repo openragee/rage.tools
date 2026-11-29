@@ -24,4 +24,4 @@ MIT, see [LICENSE](LICENSE). By submitting a name you agree it is published unde
 
 ## The catalogue
 
-Vehicles, weapons, peds, objects and animations are listed from the game's own file tables: each row is a model or a clip dictionary with its hashes, its group, its path and its archive. `scripts/catalogue.mjs` builds the five files under `data/gta6/` from the output of `openrage-cli rpf9 tree-install <build>`. It ships names and paths only, never a game file.
+Vehicles, weapons, peds, objects and animations are listed from the game's own file tables: each row is a model or a clip dictionary with its hashes, its group, its path and its archive. An object also has its box, sphere, LOD distance and flags, and a clip dictionary lists its clips with their length in seconds and frames. `scripts/catalogue.mjs` builds the five files under `data/gta6/` from the output of three `openrage-cli` commands: `rpf9 tree-install <build>`, `rpf9 catalogue archetypes <build>` and `rpf9 catalogue clips <build>`. It ships names and paths only, never a game file.

@@ -114,6 +114,9 @@ select { appearance: none; background: var(--raised) url("data:image/svg+xml,%3C
 .cols.c, .row.c { grid-template-columns: minmax(0, 1fr) minmax(0, 240px) 64px; }
 .grp { color: var(--dim); font: 12px var(--ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .partlist { display: flex; flex-wrap: wrap; gap: 4px; max-height: 240px; overflow: auto; scrollbar-width: thin; margin-top: 8px; }
+.cliplist { margin-top: 8px; font-size: 12px; }
+.cliplist th, .cliplist td { padding: 4px 12px 4px 0; }
+.cliplist td + td, .cliplist th + th { text-align: right; padding-right: 0; padding-left: 12px; white-space: nowrap; }
 .partlist span { font: 12px var(--mono); border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px; color: var(--dim); }
 #ctitle { font-size: 18px; margin-right: 6px; }
 #cnote { color: var(--dim); font-size: 12px; margin: 0 0 10px; max-width: 90ch; }
@@ -618,9 +621,10 @@ const KINDS = {
   weapons: { title: 'Weapons', path: 'models/weapons/', flat: true, group: 'Group', parts: 'Parts', label: g => g },
   peds: { title: 'Peds', path: 'packs/base/data/character_kits_streamed/', flat: true, group: 'Prefix', parts: '', label: g => g },
   objects: { title: 'Objects', path: 'levels/americas/props/', group: 'Set', parts: 'Detail levels', label: g => g },
-  animations: { title: 'Animations', path: 'anim/', group: 'Folder', parts: '', label: g => g },
+  animations: { title: 'Animations', path: '', group: 'Folder', parts: 'Clips', label: g => g.replace(/^anim\//, '') },
 };
-const cat = { kind: '', key: null, hits: [], drawn: 0, els: new Map(), cache: {}, loading: {} };
+const cat = { kind: '', key: null, hits: [], drawn: 0, els: new Map(), cache: {}, loading: {}, clips: {} };
+const ASSET_TYPES = ['not set', 'fragment', 'drawable', 'drawable dictionary'];
 const hex8 = h => h.toString(16).toUpperCase().padStart(8, '0');
 
 // The game's 64-bit name hash: the low half of MurmurHash3 x64-128, seed 0, of the lower-case name.
@@ -650,7 +654,7 @@ function renderCatalogue(kind, selected, p) {
     $('clist').replaceChildren(el('p', { className: 'empty' }, 'Loading the list.'));
     cat.kind = ''; cat.key = null; cat.hits = [];
     cat.loading[kind] ||= fetch(`data/gta6/${kind}.json`).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(d => {
-      cat.cache[kind] = { note: d.note, groups: d.groups, rows: d.rows.map(r => { const hash = joaat(r[0]); return { name: r[0], group: d.groups[r[1]], archive: d.archives[r[2]], kind: r[3] || '', parts: r[4] || [], hash, hay: `${r[0]} 0x${hex8(hash)} ${hash}`.toLowerCase() }; }) };
+      cat.cache[kind] = { note: d.note, groups: d.groups, rows: d.rows.map(r => { const hash = joaat(r[0]); return { name: r[0], group: d.groups[r[1]], archive: d.archives[r[2]], kind: r[3] || '', parts: Array.isArray(r[4]) ? r[4] : [], count: Array.isArray(r[4]) ? r[4].length : r[4] || 0, arch: r[5] || null, gi: r[1], hash, hay: `${r[0]} 0x${hex8(hash)} ${hash}`.toLowerCase() }; }) };
       render();
     }).catch(e => { cat.loading[kind] = null; $('clist').replaceChildren(el('p', { className: 'empty' }, `The list did not load (${e.message}). Reload the page to try again.`)); });
     return;
@@ -691,7 +695,7 @@ function drawMoreCat() {
     const row = el('a', { className: 'row c' + (r.name === selected ? ' on' : ''), href: sectionUrl(cat.kind, r.name, p) },
       el('span', {}, el('span', { className: 'line nm' }, ...marked(r.name))),
       el('span', { className: 'grp', title: r.group }, K.label(r.group)),
-      el('span', { className: 'num' }, K.parts ? (r.parts.length ? fmt(r.parts.length) : '') : ''));
+      el('span', { className: 'num' }, K.parts && r.count ? fmt(r.count) : ''));
     cat.els.set(r.name, row);
     $('clist').append(row);
   }
@@ -705,12 +709,22 @@ function drawModel(kind, r, p) {
     el('kbd', {}, '/'), ' searches by name or hash, ', el('kbd', {}, '↑'), ' ', el('kbd', {}, '↓'), ' move through the list.'));
   const copy = (label, text) => el('button', { className: 'btn', onclick: e => navigator.clipboard.writeText(text).then(() => { e.target.textContent = 'Copied'; setTimeout(() => e.target.textContent = label, 1200); }) }, label);
   const hash64 = '0x' + murmur64(r.name).toString(16).toUpperCase().padStart(16, '0'), path = K.path + (K.flat ? '' : r.group + '/') + r.name;
-  const facts = { 'Joaat hash': '0x' + hex8(r.hash), Unsigned: r.hash, Signed: r.hash | 0, '64-bit name hash': hash64, [K.group]: K.label(r.group), Path: path, Archive: r.archive, ...(r.kind ? { 'File kind': r.kind } : {}) };
+  const a = r.arch, xyz = at => `${a[at]}, ${a[at + 1]}, ${a[at + 2]}`, size = a && [5, 6, 7].map(i => +(a[i] - a[i - 3]).toFixed(3)).join(' × ');
+  const facts = { 'Joaat hash': '0x' + hex8(r.hash), Unsigned: r.hash, Signed: r.hash | 0, '64-bit name hash': hash64, [K.group]: K.label(r.group), Path: path, Archive: r.archive, ...(r.kind ? { 'File kind': r.kind } : {}),
+    ...(a ? { 'LOD distance': a[0], 'HD texture distance': a[1], 'Box min': xyz(2), 'Box max': xyz(5), 'Size (x × y × z)': size, 'Sphere radius': a[8], Flags: '0x' + hex8(a[9]), 'Asset type': ASSET_TYPES[a[10]] } : {}) };
+  const clipBox = kind === 'animations' && r.count ? el('div', { className: 'near' }, el('h3', {}, `Clips (${fmt(r.count)})`), el('p', {}, 'Loading the clips.')) : null;
+  if (clipBox) {
+    cat.clips[r.gi] ||= fetch(`data/gta6/clips/${r.gi}.json`).then(res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); });
+    cat.clips[r.gi].then(all => clipBox.lastChild.replaceWith(el('table', { className: 'cliplist' }, el('tr', {}, el('th', {}, 'Clip'), el('th', {}, 'Seconds'), el('th', {}, 'Frames')),
+      ...(all[r.name] || []).map(c => el('tr', {}, el('td', {}, c[0]), el('td', {}, c[1] ? String(c[1]) : ''), el('td', {}, c[2] ? String(c[2]) : ''))))))
+      .catch(e => { cat.clips[r.gi] = null; clipBox.lastChild.textContent = `The clips did not load (${e.message}). Pick the row again to retry.`; });
+  }
   $('cdetail').replaceChildren(el('a', { id: 'cclose', className: 'close', href: sectionUrl(kind, '', p), ariaLabel: 'Close' }, icon('close')),
     el('h2', {}, r.name),
     el('dl', { className: 'facts' }, ...Object.entries(facts).flatMap(([k, v]) => [el('dt', {}, k), el('dd', {}, String(v))])),
     el('div', { className: 'gets' }, copy('Copy name', r.name), copy('Copy hash', '0x' + hex8(r.hash)), copy('Copy 64-bit hash', hash64), copy('Copy path', path), copy('Copy link', location.origin + location.pathname + sectionUrl(kind, r.name, new URLSearchParams()))),
-    ...(r.parts.length ? [el('div', { className: 'near' }, el('h3', {}, `${K.parts} (${fmt(r.parts.length)})`), el('div', { className: 'partlist' }, ...r.parts.map(part => el('span', {}, part))))] : []));
+    ...(r.parts.length ? [el('div', { className: 'near' }, el('h3', {}, `${K.parts} (${fmt(r.parts.length)})`), el('div', { className: 'partlist' }, ...r.parts.map(part => el('span', {}, part))))] : []),
+    ...(clipBox ? [clipBox] : []));
   $('cdetail').scrollTop = 0;
 }
 
