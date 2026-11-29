@@ -622,7 +622,7 @@ function drawHashes() {
 
 // The catalogue: one list and one detail panel serve every kind of model.
 const KINDS = {
-  vehicles: { pics: true, title: 'Vehicles', path: 'levels/americas/vehicles/', group: 'Class', parts: 'Parts', label: g => g.replace(/^vehicles_/, '').replaceAll('_', ' ') },
+  vehicles: { pics: true, title: 'Vehicles', path: '', noPath: true, group: 'Class', parts: 'Parts', label: g => g },
   weapons: { pics: true, title: 'Weapons', path: 'models/weapons/', flat: true, group: 'Group', parts: 'Parts', label: g => g },
   peds: { title: 'Peds', path: 'packs/base/data/character_kits_streamed/', flat: true, group: 'Prefix', parts: '', label: g => g },
   objects: { pics: true, title: 'Objects', path: 'levels/americas/props/', group: 'Set', parts: 'Detail levels', label: g => g },
@@ -632,7 +632,7 @@ const cat = { kind: '', key: null, hits: [], drawn: 0, els: new Map(), cache: {}
 const ASSET_TYPES = ['not set', 'fragment', 'drawable', 'drawable dictionary'];
 const hex8 = h => h.toString(16).toUpperCase().padStart(8, '0');
 // A model's picture; one that was not made is taken out of the page.
-const picture = (kind, name, className) => el('img', { className, alt: '', loading: 'lazy', decoding: 'async', src: `img/gta6/${kind}/${encodeURIComponent(name)}.webp`, onerror: e => e.target.remove() });
+const picture = (kind, name, className) => el('img', { className, alt: '', loading: 'lazy', decoding: 'async', src: `img/gta6/${kind}/${encodeURIComponent(name.toLowerCase())}.webp`, onerror: e => e.target.remove() });
 
 // The game's 64-bit name hash: the low half of MurmurHash3 x64-128, seed 0, of the lower-case name.
 function murmur64(text) {
@@ -661,7 +661,7 @@ function renderCatalogue(kind, selected, p) {
     $('clist').replaceChildren(el('p', { className: 'empty' }, 'Loading the list.'));
     cat.kind = ''; cat.key = null; cat.hits = [];
     cat.loading[kind] ||= fetch(`data/gta6/${kind}.json`).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(d => {
-      cat.cache[kind] = { note: d.note, groups: d.groups, rows: d.rows.map(r => { const hash = joaat(r[0]); return { name: r[0], group: d.groups[r[1]], archive: d.archives[r[2]], kind: r[3] || '', parts: Array.isArray(r[4]) ? r[4] : [], count: Array.isArray(r[4]) ? r[4].length : r[4] || 0, arch: r[5] || null, gi: r[1], hash, hay: `${r[0]} 0x${hex8(hash)} ${hash}`.toLowerCase() }; }) };
+      cat.cache[kind] = { note: d.note, groups: d.groups, rows: d.rows.map(r => { const hash = joaat(r[0]); return { name: r[0], group: d.groups[r[1]], archive: d.archives[r[2]], kind: r[3] || '', parts: Array.isArray(r[4]) ? r[4] : [], count: Array.isArray(r[4]) ? r[4].length : r[4] || 0, arch: r[5] || null, info: r[6] || null, gi: r[1], hash, hay: `${r[0]} ${r[6]?.game || ''} 0x${hex8(hash)} ${hash}`.toLowerCase() }; }) };
       render();
     }).catch(e => { cat.loading[kind] = null; $('clist').replaceChildren(el('p', { className: 'empty' }, `The list did not load (${e.message}). Reload the page to try again.`)); });
     return;
@@ -720,7 +720,7 @@ function drawModel(kind, r, p) {
   const copy = (label, text) => el('button', { className: 'btn', onclick: e => navigator.clipboard.writeText(text).then(() => { e.target.textContent = 'Copied'; setTimeout(() => e.target.textContent = label, 1200); }) }, label);
   const hash64 = '0x' + murmur64(r.name).toString(16).toUpperCase().padStart(16, '0'), path = K.path + (K.flat ? '' : r.group + '/') + r.name;
   const a = r.arch, xyz = at => `${a[at]}, ${a[at + 1]}, ${a[at + 2]}`, size = a && [5, 6, 7].map(i => +(a[i] - a[i - 3]).toFixed(3)).join(' × ');
-  const facts = { 'Joaat hash': '0x' + hex8(r.hash), Unsigned: r.hash, Signed: r.hash | 0, '64-bit name hash': hash64, [K.group]: K.label(r.group), Path: path, Archive: r.archive, ...(r.kind ? { 'File kind': r.kind } : {}),
+  const facts = { 'Joaat hash': '0x' + hex8(r.hash), Unsigned: r.hash, Signed: r.hash | 0, '64-bit name hash': hash64, ...(r.info?.game ? { 'Game name': r.info.game } : {}), ...(r.info?.type ? { Type: r.info.type } : {}), ...(r.info?.handling ? { Handling: r.info.handling } : {}), [K.group]: K.label(r.group), ...(K.noPath ? {} : { Path: path }), ...(r.archive ? { Archive: r.archive } : {}), ...(r.kind ? { 'File kind': r.kind } : {}),
     ...(a ? { 'LOD distance': a[0], 'HD texture distance': a[1], 'Box min': xyz(2), 'Box max': xyz(5), 'Size (x × y × z)': size, 'Sphere radius': a[8], Flags: '0x' + hex8(a[9]), 'Asset type': ASSET_TYPES[a[10]] } : {}) };
   const clipBox = kind === 'animations' && r.count ? el('div', { className: 'near' }, el('h3', {}, `Clips (${fmt(r.count)})`), el('p', {}, 'Loading the clips.')) : null;
   if (clipBox) {
