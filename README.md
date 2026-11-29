@@ -21,3 +21,7 @@ It is a static site: `index.html` and the files under `data/`. There is no build
 ## Licence
 
 MIT, see [LICENSE](LICENSE). By submitting a name you agree it is published under that licence.
+
+## The catalogue
+
+Vehicles, weapons, peds, objects and animations are listed from the game's own file tables: each row is a model or a clip dictionary with its hashes, its group, its path and its archive. `scripts/catalogue.mjs` builds the five files under `data/gta6/` from the output of `openrage-cli rpf9 tree-install <build>`. It ships names and paths only, never a game file.

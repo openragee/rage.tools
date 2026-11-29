@@ -105,12 +105,18 @@ select { appearance: none; background: var(--raised) url("data:image/svg+xml,%3C
 .browse { display: grid; grid-template-columns: minmax(0, 1fr) 430px; gap: 18px; align-items: start; }
 .bar { position: sticky; top: var(--head); z-index: 3; background: var(--bg); padding: 0 0 10px; margin-top: -6px; }
 .bar > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 6px; }
-#count { margin-left: auto; font-size: 13px; color: var(--dim); white-space: nowrap; }
+#count, #ccount { margin-left: auto; font-size: 13px; color: var(--dim); white-space: nowrap; }
 #quick { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
 #quick button { flex: none; border: 1px solid var(--line); border-radius: 99px; padding: 3px 11px; font-size: 12px; color: var(--dim); background: var(--panel); }
 #quick button:hover { color: var(--text); }
 #quick button.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
 .cols, .row { display: grid; grid-template-columns: 9px minmax(0, 1fr) 64px 170px; gap: 12px; padding: 0 14px; align-items: center; }
+.cols.c, .row.c { grid-template-columns: minmax(0, 1fr) minmax(0, 240px) 64px; }
+.grp { color: var(--dim); font: 12px var(--ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.partlist { display: flex; flex-wrap: wrap; gap: 4px; max-height: 240px; overflow: auto; scrollbar-width: thin; margin-top: 8px; }
+.partlist span { font: 12px var(--mono); border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px; color: var(--dim); }
+#ctitle { font-size: 18px; margin-right: 6px; }
+#cnote { color: var(--dim); font-size: 12px; margin: 0 0 10px; max-width: 90ch; }
 .cols { height: 30px; font-size: 12px; color: var(--dim); border-bottom: 1px solid var(--line); }
 .num { text-align: right; }
 .row { min-height: 31px; padding-block: 5px; border-bottom: 1px solid var(--line-soft); font: 13px var(--mono); }
@@ -124,17 +130,17 @@ select { appearance: none; background: var(--raised) url("data:image/svg+xml,%3C
 .row .guess { display: block; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .row .how { font: 12px var(--ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .empty { color: var(--dim); padding: 30px 16px; margin: 0; }
-#detail { position: sticky; top: calc(var(--head) + 16px); max-height: calc(100vh - var(--head) - 32px); overflow: auto; scrollbar-width: thin; padding: 16px; }
-#detail h2 { font: 600 16px/1.3 var(--mono); overflow-wrap: anywhere; letter-spacing: 0; padding-right: 30px; }
-#detail h2 span { color: var(--dim); font-weight: 400; }
+:is(#detail, #cdetail) { position: sticky; top: calc(var(--head) + 16px); max-height: calc(100vh - var(--head) - 32px); overflow: auto; scrollbar-width: thin; padding: 16px; }
+:is(#detail, #cdetail) h2 { font: 600 16px/1.3 var(--mono); overflow-wrap: anywhere; letter-spacing: 0; padding-right: 30px; }
+:is(#detail, #cdetail) h2 span { color: var(--dim); font-weight: 400; }
 .decl { margin-top: 12px; font: 13px/1.5 var(--mono); background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 10px 12px; overflow-wrap: anywhere; }
 .note { color: var(--dim); font-size: 12px; margin: 6px 0 0; }
 .guessbox { margin-top: 12px; border: 1px solid color-mix(in srgb, var(--warn) 45%, var(--line)); background: color-mix(in srgb, var(--warn) 8%, var(--panel)); border-radius: 7px; padding: 9px 12px; }
 .guessbox small { display: block; color: var(--dim); }
 .guessbox b { font: 500 13px var(--mono); overflow-wrap: anywhere; }
-#detail .facts { padding: 14px 0; }
-#detail .facts dd { font-family: var(--mono); }
-#detail .facts dd.plain { font-family: var(--ui); display: flex; align-items: center; gap: 7px; }
+:is(#detail, #cdetail) .facts { padding: 14px 0; }
+:is(#detail, #cdetail) .facts dd { font-family: var(--mono); }
+:is(#detail, #cdetail) .facts dd.plain { font-family: var(--ui); display: flex; align-items: center; gap: 7px; }
 .near { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; }
 .near h3 { font-size: 14px; }
 .near p { color: var(--dim); margin: 3px 0 8px; font-size: 12px; }
@@ -142,7 +148,7 @@ select { appearance: none; background: var(--raised) url("data:image/svg+xml,%3C
 .near a:hover { background: var(--raised); }
 .near a span { color: var(--dim); }
 .near a.me { color: var(--accent); }
-#close { display: none; position: absolute; top: 12px; right: 12px; color: var(--dim); padding: 4px; }
+#close, .close { display: none; position: absolute; top: 12px; right: 12px; color: var(--dim); padding: 4px; }
 .hint { color: var(--dim); margin: 0; }
 
 /* hash, links */
@@ -174,9 +180,9 @@ table.inpanel tr:last-child td { border-bottom: 0; }
   .rail a, .rail span { justify-content: center; padding: 10px 0; }
   .rail b, .rail small { display: none; }
   .browse { grid-template-columns: minmax(0, 1fr); }
-  #detail { display: none; }
-  .sel #detail { display: block; position: fixed; inset: var(--head) 0 0 var(--rail); max-height: none; z-index: 4; border: 0; border-radius: 0; }
-  #close { display: block; }
+  :is(#detail, #cdetail) { display: none; }
+  .sel :is(#detail, #cdetail) { display: block; position: fixed; inset: var(--head) 0 0 var(--rail); max-height: none; z-index: 4; border: 0; border-radius: 0; }
+  #close, .close { display: block; }
 }
 @media (max-width: 700px) {
   :root { --head: 96px; --rail: 0px; }
@@ -184,7 +190,11 @@ table.inpanel tr:last-child td { border-bottom: 0; }
   .brand { padding-left: 0; } .game { margin-left: auto; }
   .find { order: 3; flex-basis: 100%; max-width: none; }
   .rail { inset: auto 0 0 0; width: auto; flex-direction: row; justify-content: space-around; padding: 4px 6px calc(4px + env(safe-area-inset-bottom)); border-right: 0; border-top: 1px solid var(--line); overflow: visible; }
-  .rail a { flex: 1; flex-direction: column; gap: 2px; padding: 6px 0; font-size: 11px; }
+  .rail { justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
+  .rail a { flex: none; width: 72px; flex-direction: column; gap: 2px; padding: 6px 0; font-size: 11px; }
+  .cols.c, .row.c { grid-template-columns: minmax(0, 1fr) 56px; }
+  .cols.c .grp, .row.c .grp { display: none; }
+  .cols.c .num, .row.c .num { display: block; }
   .rail b { display: block; font-weight: 550; }
   .rail span, .rail hr { display: none; }
   main { padding: 16px 12px 90px; }
@@ -193,7 +203,7 @@ table.inpanel tr:last-child td { border-bottom: 0; }
   .cols .num, .row .num { display: none; }
   .row .line { white-space: normal; overflow-wrap: anywhere; }
   .row .sig { display: none; }
-  .sel #detail { inset: var(--head) 0 0 0; padding-bottom: 90px; }
+  .sel :is(#detail, #cdetail) { inset: var(--head) 0 0 0; padding-bottom: 90px; }
   .linklist a { grid-template-columns: minmax(0, 1fr); }
 }
 </style>
@@ -219,18 +229,18 @@ table.inpanel tr:last-child td { border-bottom: 0; }
   <a class="brand" href="#/">rage<i>.</i>tools</a>
   <span class="game" title="Other RAGE games come later">GTA VI</span>
   <label class="find"><svg class="i"><use href="#i-search"/></svg>
-    <input type="search" id="q" placeholder="Search natives by name, hash or guess" aria-label="Search natives"><kbd>/</kbd></label>
+    <input type="search" id="q" placeholder="Search by name or hash" aria-label="Search this section"><kbd>/</kbd></label>
   <span class="build" id="build"></span>
 </header>
 
 <nav class="rail" aria-label="Sections">
   <a href="#/" data-p="home"><svg class="i"><use href="#i-home"/></svg><b>Home</b></a>
   <a href="#/gta6/natives" data-p="natives"><svg class="i"><use href="#i-natives"/></svg><b>Natives</b><small id="railCount"></small></a>
-  <span><svg class="i"><use href="#i-vehicles"/></svg><b>Vehicles</b><small>soon</small></span>
-  <span><svg class="i"><use href="#i-weapons"/></svg><b>Weapons</b><small>soon</small></span>
-  <span><svg class="i"><use href="#i-peds"/></svg><b>Peds</b><small>soon</small></span>
-  <span><svg class="i"><use href="#i-objects"/></svg><b>Objects</b><small>soon</small></span>
-  <span><svg class="i"><use href="#i-animations"/></svg><b>Animations</b><small>soon</small></span>
+  <a href="#/gta6/vehicles" data-p="vehicles"><svg class="i"><use href="#i-vehicles"/></svg><b>Vehicles</b></a>
+  <a href="#/gta6/weapons" data-p="weapons"><svg class="i"><use href="#i-weapons"/></svg><b>Weapons</b></a>
+  <a href="#/gta6/peds" data-p="peds"><svg class="i"><use href="#i-peds"/></svg><b>Peds</b></a>
+  <a href="#/gta6/objects" data-p="objects"><svg class="i"><use href="#i-objects"/></svg><b>Objects</b></a>
+  <a href="#/gta6/animations" data-p="animations"><svg class="i"><use href="#i-animations"/></svg><b>Animations</b></a>
   <hr>
   <a href="#/tools" data-p="tools"><svg class="i"><use href="#i-hash"/></svg><b>Hash</b></a>
   <a href="#/links" data-p="links"><svg class="i"><use href="#i-links"/></svg><b>Links</b></a>
@@ -257,11 +267,11 @@ table.inpanel tr:last-child td { border-bottom: 0; }
           <a href="#/tools"><svg class="i"><use href="#i-hash"/></svg><b>Hash</b><em>open</em><p>Joaat hashes for model, weapon and animation names.</p></a>
           <a href="#/links"><svg class="i"><use href="#i-links"/></svg><b>Links</b><em>open</em><p>Other native databases and parser structure browsers.</p></a>
           <a href="#/contribute"><svg class="i"><use href="#i-contribute"/></svg><b>Contribute</b><em>open</em><p>Submit a native's name and be credited for it.</p></a>
-          <div><svg class="i"><use href="#i-vehicles"/></svg><b>Vehicles</b><em>planned</em><p>Model names, hashes and handling data.</p></div>
-          <div><svg class="i"><use href="#i-weapons"/></svg><b>Weapons</b><em>planned</em><p>Weapon names, hashes, components and ammunition.</p></div>
-          <div><svg class="i"><use href="#i-peds"/></svg><b>Peds</b><em>planned</em><p>Ped models with their variations.</p></div>
-          <div><svg class="i"><use href="#i-objects"/></svg><b>Objects</b><em>planned</em><p>Prop models with bounds and archive paths.</p></div>
-          <div><svg class="i"><use href="#i-animations"/></svg><b>Animations</b><em>planned</em><p>Dictionaries and clips with their durations.</p></div>
+          <a href="#/gta6/vehicles"><svg class="i"><use href="#i-vehicles"/></svg><b>Vehicles</b><em>open</em><p>Vehicle models by class, with their hashes, parts and archive paths.</p></a>
+          <a href="#/gta6/weapons"><svg class="i"><use href="#i-weapons"/></svg><b>Weapons</b><em>open</em><p>Weapon models with their magazines, sights and other parts.</p></a>
+          <a href="#/gta6/peds"><svg class="i"><use href="#i-peds"/></svg><b>Peds</b><em>open</em><p>Character kits, the sets of parts peds are built from.</p></a>
+          <a href="#/gta6/objects"><svg class="i"><use href="#i-objects"/></svg><b>Objects</b><em>open</em><p>Prop models by set, with hashes, detail levels and archive paths.</p></a>
+          <a href="#/gta6/animations"><svg class="i"><use href="#i-animations"/></svg><b>Animations</b><em>open</em><p>Clip dictionaries by folder, with hashes and archive paths.</p></a>
         </div>
       </section>
       <section class="panel">
@@ -298,6 +308,26 @@ table.inpanel tr:last-child td { border-bottom: 0; }
       </div>
     </div>
     <aside id="detail" class="panel"></aside>
+  </div>
+</main>
+
+<main id="catalogue" hidden>
+  <div class="browse">
+    <div>
+      <div class="bar">
+        <div>
+          <h1 id="ctitle"></h1>
+          <select id="cg" aria-label="Group"></select>
+          <span id="ccount"></span>
+        </div>
+      </div>
+      <p id="cnote"></p>
+      <div class="panel">
+        <div class="cols c"><span>Name</span><span class="grp" id="cgh"></span><span class="num" id="cph"></span></div>
+        <div id="clist"></div>
+      </div>
+    </div>
+    <aside id="cdetail" class="panel"></aside>
   </div>
 </main>
 
@@ -442,20 +472,23 @@ function save(name, type, text) {
 }
 
 const route = () => { const [path, qs = ''] = location.hash.slice(1).split('?'); return { parts: path.split('/').filter(Boolean), p: new URLSearchParams(qs) }; };
-const nativesUrl = (hash, p) => '#/gta6/natives' + (hash ? '/' + hash : '') + (p.toString() ? '?' + p : '');
+const sectionUrl = (kind, id, p) => `#/gta6/${kind}` + (id ? '/' + encodeURIComponent(id) : '') + (p.toString() ? '?' + p : '');
+const nativesUrl = (hash, p) => sectionUrl('natives', hash, p);
 function setParam(key, value) {
   const { parts, p } = route();
   value ? p.set(key, value) : p.delete(key);
-  history.replaceState(null, '', nativesUrl(parts[2], p));
+  history.replaceState(null, '', sectionUrl(parts[1] || 'natives', decodeURIComponent(parts[2] || ''), p));
   render();
 }
 
 function render() {
   const { parts, p } = route();
-  const page = parts[0] === 'gta6' ? 'natives' : ['tools', 'links', 'contribute'].includes(parts[0]) ? parts[0] : 'home';
+  const kind = parts[0] === 'gta6' && KINDS[parts[1]] ? parts[1] : '';
+  const page = kind ? 'catalogue' : parts[0] === 'gta6' ? 'natives' : ['tools', 'links', 'contribute'].includes(parts[0]) ? parts[0] : 'home';
   for (const m of document.querySelectorAll('main')) m.hidden = m.id !== page;
-  for (const a of document.querySelectorAll('.rail a')) { a.classList.toggle('on', a.dataset.p === page); a.ariaCurrent = a.dataset.p === page ? 'page' : null; }
-  document.body.classList.toggle('sel', page === 'natives' && !!parts[2]);
+  for (const a of document.querySelectorAll('.rail a')) { const on = a.dataset.p === (kind || page); a.classList.toggle('on', on); a.ariaCurrent = on ? 'page' : null; }
+  document.body.classList.toggle('sel', (page === 'natives' || page === 'catalogue') && !!parts[2]);
+  if (kind) renderCatalogue(kind, decodeURIComponent(parts[2] || ''), p);
   if (page === 'natives' && natives.length) renderNatives(parts[2], p);
   if (page === 'home' && natives.length && !$('map').childElementCount) drawMap();
 }
@@ -579,6 +612,108 @@ function drawHashes() {
     ...names.map(s => { const h = joaat(s); return el('tr', {}, ...[s, '0x' + h.toString(16).toUpperCase().padStart(8, '0'), h, h | 0].map(v => el('td', {}, String(v)))); }));
 }
 
+// The catalogue: one list and one detail panel serve every kind of model.
+const KINDS = {
+  vehicles: { title: 'Vehicles', path: 'levels/americas/vehicles/', group: 'Class', parts: 'Parts', label: g => g.replace(/^vehicles_/, '').replaceAll('_', ' ') },
+  weapons: { title: 'Weapons', path: 'models/weapons/', flat: true, group: 'Group', parts: 'Parts', label: g => g },
+  peds: { title: 'Peds', path: 'packs/base/data/character_kits_streamed/', flat: true, group: 'Prefix', parts: '', label: g => g },
+  objects: { title: 'Objects', path: 'levels/americas/props/', group: 'Set', parts: 'Detail levels', label: g => g },
+  animations: { title: 'Animations', path: 'anim/', group: 'Folder', parts: '', label: g => g },
+};
+const cat = { kind: '', key: null, hits: [], drawn: 0, els: new Map(), cache: {}, loading: {} };
+const hex8 = h => h.toString(16).toUpperCase().padStart(8, '0');
+
+// The game's 64-bit name hash: the low half of MurmurHash3 x64-128, seed 0, of the lower-case name.
+function murmur64(text) {
+  const M = (1n << 64n) - 1n, C1 = 0x87c37b91114253d5n, C2 = 0x4cf5ad432745937fn;
+  const rotl = (x, r) => ((x << BigInt(r)) | (x >> BigInt(64 - r))) & M, mul = (a, b) => (a * b) & M;
+  const fmix = k => { k ^= k >> 33n; k = mul(k, 0xff51afd7ed558ccdn); k ^= k >> 33n; k = mul(k, 0xc4ceb9fe1a85ec53n); return k ^ (k >> 33n); };
+  const b = new TextEncoder().encode(text.toLowerCase()), n = b.length;
+  const word = at => { let w = 0n; for (let i = 7; i >= 0; i--) w = (w << 8n) | BigInt(b[at + i] || 0); return w; };
+  const mix1 = k => mul(rotl(mul(k, C1), 31), C2), mix2 = k => mul(rotl(mul(k, C2), 33), C1);
+  let h1 = 0n, h2 = 0n, i = 0;
+  for (; i + 16 <= n; i += 16) {
+    h1 ^= mix1(word(i)); h1 = (mul((rotl(h1, 27) + h2) & M, 5n) + 0x52dce729n) & M;
+    h2 ^= mix2(word(i + 8)); h2 = (mul((rotl(h2, 31) + h1) & M, 5n) + 0x38495ab5n) & M;
+  }
+  if (n - i > 8) h2 ^= mix2(word(i + 8));
+  if (n - i > 0) h1 ^= mix1(word(i));
+  h1 ^= BigInt(n); h2 ^= BigInt(n);
+  h1 = (h1 + h2) & M; h2 = (h2 + h1) & M;
+  return (fmix(h1) + fmix(h2)) & M;
+}
+
+function renderCatalogue(kind, selected, p) {
+  const K = KINDS[kind], data = cat.cache[kind];
+  if (!data) {
+    $('ctitle').textContent = K.title; $('ccount').textContent = $('cnote').textContent = ''; $('cg').replaceChildren(); $('cdetail').replaceChildren();
+    $('clist').replaceChildren(el('p', { className: 'empty' }, 'Loading the list.'));
+    cat.kind = ''; cat.key = null; cat.hits = [];
+    cat.loading[kind] ||= fetch(`data/gta6/${kind}.json`).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(d => {
+      cat.cache[kind] = { note: d.note, groups: d.groups, rows: d.rows.map(r => { const hash = joaat(r[0]); return { name: r[0], group: d.groups[r[1]], archive: d.archives[r[2]], kind: r[3] || '', parts: r[4] || [], hash, hay: `${r[0]} 0x${hex8(hash)} ${hash}`.toLowerCase() }; }) };
+      render();
+    }).catch(e => { cat.loading[kind] = null; $('clist').replaceChildren(el('p', { className: 'empty' }, `The list did not load (${e.message}). Reload the page to try again.`)); });
+    return;
+  }
+  const key = kind + '?' + p, first = cat.kind !== kind;
+  if (first) {
+    cat.kind = kind;
+    $('ctitle').textContent = K.title; $('cnote').textContent = data.note || ''; $('cgh').textContent = K.group; $('cph').textContent = K.parts;
+    const size = Object.groupBy(data.rows, r => r.group);
+    $('cg').replaceChildren(el('option', { value: '' }, `Every ${K.group.toLowerCase()} (${fmt(data.rows.length)})`), ...data.groups.map(g => el('option', { value: g }, `${K.label(g)} (${fmt(size[g].length)})`)));
+  }
+  if (key !== cat.key) {
+    cat.key = key;
+    const q = p.get('q') || '', g = p.get('g') || '';
+    if ($('q').value !== q) $('q').value = q;
+    $('cg').value = g;
+    words = q.toLowerCase().split(/\s+/).filter(Boolean);
+    cat.hits = data.rows.filter(r => (!g || r.group === g) && words.every(w => r.hay.includes(w)));
+    $('ccount').textContent = cat.hits.length === data.rows.length ? fmt(cat.hits.length) + ' ' + K.title.toLowerCase() : `${fmt(cat.hits.length)} of ${fmt(data.rows.length)}`;
+    $('clist').replaceChildren();
+    cat.els.clear(); cat.drawn = 0;
+    if (cat.hits.length) drawMoreCat(); else $('clist').append(el('p', { className: 'empty' }, 'Nothing matches. Try fewer words, or another ' + K.group.toLowerCase() + '.'));
+    if (first && selected) { // a shared link lands on its row
+      const i = cat.hits.findIndex(r => r.name === selected);
+      while (i >= cat.drawn) drawMoreCat();
+      cat.els.get(selected)?.scrollIntoView({ block: 'center' });
+    }
+  }
+  for (const [name, row] of cat.els) row.classList.toggle('on', name === selected);
+  drawModel(kind, data.rows.find(r => r.name === selected), p);
+}
+
+const catSentinel = el('div', {});
+new IntersectionObserver(e => { if (e[0].isIntersecting && cat.drawn < cat.hits.length) drawMoreCat(); }, { rootMargin: '600px' }).observe(catSentinel);
+function drawMoreCat() {
+  const { parts, p } = route(), K = KINDS[cat.kind], selected = decodeURIComponent(parts[2] || '');
+  for (const r of cat.hits.slice(cat.drawn, cat.drawn + CHUNK)) {
+    const row = el('a', { className: 'row c' + (r.name === selected ? ' on' : ''), href: sectionUrl(cat.kind, r.name, p) },
+      el('span', {}, el('span', { className: 'line nm' }, ...marked(r.name))),
+      el('span', { className: 'grp', title: r.group }, K.label(r.group)),
+      el('span', { className: 'num' }, K.parts ? (r.parts.length ? fmt(r.parts.length) : '') : ''));
+    cat.els.set(r.name, row);
+    $('clist').append(row);
+  }
+  cat.drawn = Math.min(cat.hits.length, cat.drawn + CHUNK);
+  $('clist').append(catSentinel);
+}
+
+function drawModel(kind, r, p) {
+  const K = KINDS[kind];
+  if (!r) return $('cdetail').replaceChildren(el('p', { className: 'hint' }, 'Pick a row to read its hashes and where it lives in the game files. ',
+    el('kbd', {}, '/'), ' searches by name or hash, ', el('kbd', {}, '↑'), ' ', el('kbd', {}, '↓'), ' move through the list.'));
+  const copy = (label, text) => el('button', { className: 'btn', onclick: e => navigator.clipboard.writeText(text).then(() => { e.target.textContent = 'Copied'; setTimeout(() => e.target.textContent = label, 1200); }) }, label);
+  const hash64 = '0x' + murmur64(r.name).toString(16).toUpperCase().padStart(16, '0'), path = K.path + (K.flat ? '' : r.group + '/') + r.name;
+  const facts = { 'Joaat hash': '0x' + hex8(r.hash), Unsigned: r.hash, Signed: r.hash | 0, '64-bit name hash': hash64, [K.group]: K.label(r.group), Path: path, Archive: r.archive, ...(r.kind ? { 'File kind': r.kind } : {}) };
+  $('cdetail').replaceChildren(el('a', { id: 'cclose', className: 'close', href: sectionUrl(kind, '', p), ariaLabel: 'Close' }, icon('close')),
+    el('h2', {}, r.name),
+    el('dl', { className: 'facts' }, ...Object.entries(facts).flatMap(([k, v]) => [el('dt', {}, k), el('dd', {}, String(v))])),
+    el('div', { className: 'gets' }, copy('Copy name', r.name), copy('Copy hash', '0x' + hex8(r.hash)), copy('Copy 64-bit hash', hash64), copy('Copy path', path), copy('Copy link', location.origin + location.pathname + sectionUrl(kind, r.name, new URLSearchParams()))),
+    ...(r.parts.length ? [el('div', { className: 'near' }, el('h3', {}, `${K.parts} (${fmt(r.parts.length)})`), el('div', { className: 'partlist' }, ...r.parts.map(part => el('span', {}, part))))] : []));
+  $('cdetail').scrollTop = 0;
+}
+
 addEventListener('hashchange', render);
 $('q').addEventListener('input', e => route().parts[0] === 'gta6' ? setParam('q', e.target.value)
   : location.hash = nativesUrl('', new URLSearchParams(e.target.value ? { q: e.target.value } : {})));
@@ -591,10 +726,19 @@ $('ns').addEventListener('change', e => { setParam('ns', e.target.value); scroll
 $('sort').addEventListener('change', e => setParam('sort', e.target.value));
 $('quick').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { setParam('ns', b.classList.contains('on') ? '' : b.dataset.ns); scrollTo(0, 0); } });
 $('names').addEventListener('input', drawHashes);
+$('cg').addEventListener('change', e => { setParam('g', e.target.value); scrollTo(0, 0); });
 addEventListener('keydown', e => {
   const tag = document.activeElement.tagName, { parts, p } = route();
   if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(tag)) { e.preventDefault(); $('q').focus(); $('q').select(); }
-  if (e.key === 'Escape' && parts[2]) location.hash = nativesUrl('', p);
+  if (e.key === 'Escape' && parts[2]) location.hash = sectionUrl(parts[1], '', p);
+  if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && KINDS[parts[1]] && !/TEXTAREA|SELECT/.test(tag) && cat.hits.length) {
+    e.preventDefault();
+    const i = Math.max(0, Math.min(cat.hits.length - 1, cat.hits.findIndex(r => r.name === decodeURIComponent(parts[2] || '')) + (e.key === 'ArrowDown' ? 1 : -1)));
+    while (i >= cat.drawn) drawMoreCat();
+    location.replace(sectionUrl(parts[1], cat.hits[i].name, p));
+    cat.els.get(cat.hits[i].name).scrollIntoView({ block: 'nearest' });
+    return;
+  }
   if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && parts[0] === 'gta6' && !/TEXTAREA|SELECT/.test(tag) && hits.length) {
     e.preventDefault();
     const i = Math.max(0, Math.min(hits.length - 1, hits.findIndex(n => n.hash === parts[2]) + (e.key === 'ArrowDown' ? 1 : -1)));
@@ -662,6 +806,7 @@ function selftest() {
   console.assert(a.name === 'GET_THING' && a.ns === 'MISC' && a.tier === 'tentative' && a.how === 'community' && a.by === '@some-one', 'a submission names an unnamed native');
   console.assert(b.name === '_0x01' && b.by === 'anon' && c.name === 'KEPT' && c.by === 'x', 'a bad name is refused, and a named native keeps its name');
   console.assert(byline('@some-one').href === 'https://github.com/some-one' && byline('anon') === 'anon' && byline('@bad/../x') === '@bad/../x', 'only a plain username links');
+  console.assert(murmur64('tempesta') === 0xC5DFEB180225A12An && murmur64('prop_am_con_bag_player_duffle_01a') === 0xCC8B2EC5037E818Dn, 'the 64-bit name hash of known names');
   console.assert(tierOf('unnamed') === 'unnamed' && tierOf('listing') === 'named' && tierOf('exe-behaviour-medium') === 'tentative', 'tiers');
   console.log('selftest done');
 }
