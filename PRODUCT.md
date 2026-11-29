@@ -33,7 +33,7 @@ Against the existing references (alloc8or's native DB, Forge by Pleb Masters, th
 
 ## Operating Context
 
-- The natives data is OpenRage's research, published in [ragetools/vi-natives](https://github.com/ragetools/vi-natives): the site reads its `natives.json` (built from the per-native Markdown files and published on the `dist` branch) and `structs/structs.json` and `enums/enums.json` from `main` (symlinks to the latest build's files), and `data/gta6/handlers.tsv` adds per-native script counts.
+- The natives data is OpenRage's research, published in [ragetools/vi-natives](https://github.com/ragetools/vi-natives): the site reads its `natives.json` (built from the per-native Markdown files and published on the `dist` branch) and `structs/latest.json` and `enums/latest.json` from `main` (symlinks to the latest build's files), and `data/gta6/handlers.tsv` adds per-native script counts.
 - Each native carries a 64-bit hash, a handler address, argument and return cell counts, a call count, a label saying how it was named, and for some an evidence note or a best guess.
 - The site sorts those labels into Named, Tentative name and Unnamed. That split is a reading of the labels made while building the site, not a ruling of the research.
 - The site links to OpenRage (owner, 2026-11-29).

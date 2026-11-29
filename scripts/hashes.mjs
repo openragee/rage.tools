@@ -1,9 +1,9 @@
 // Builds data/gta6/hashes/, a reverse index from a hash to the names known to hash to it, sharded by the hash's first two hex digits.
-//   node scripts/hashes.mjs <tree.tsv> <names-programs.tsv> <resolved-names.tsv> <natives.json> <structs.json> <enums.json>
+//   node scripts/hashes.mjs <tree.tsv> <names-programs.tsv> <resolved-names.tsv> <natives.json> <structs/b930.json> <enums/b930.json>
 // <tree.tsv> is `openrage-cli rpf9 tree-install <build>` (path, archive, kind); <names-programs.tsv> is OpenRage's
 // assets/gta6_script_names list of script program names; <resolved-names.tsv> is the app's name table (`0xHASH<TAB>name`),
 // of which only the 32-bit rows are read, as parser names. The catalogue comes from data/gta6/; the natives and the parser
-// schema from ragetools/vi-natives: natives.json from its dist branch, structs/structs.json and enums/enums.json from main.
+// schema from ragetools/vi-natives: natives.json from its dist branch, structs/latest.json and enums/latest.json from main.
 // Each shard is { "<HEX>": [[name, kind], ...] }: kind is entry (64-bit name hash of an archive leaf), model (joaat of
 // a catalogue name), native, script (joaat of a program name), parser, or joaat (joaat of a named leaf's stem).
 import { createReadStream, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -46,7 +46,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..'), DATA = join(RO
 const MAX_TOTAL = 40e6, MAX_SHARD = 400e3;
 
 async function main([treeFile, programFile, resolvedFile, nativesFile, structsFile, enumsFile]) {
-  if (!enumsFile) { console.error('usage: node scripts/hashes.mjs <tree.tsv> <names-programs.tsv> <resolved-names.tsv> <natives.json> <structs.json> <enums.json>'); return 2; }
+  if (!enumsFile) { console.error('usage: node scripts/hashes.mjs <tree.tsv> <names-programs.tsv> <resolved-names.tsv> <natives.json> <structs/b930.json> <enums/b930.json>'); return 2; }
   const index = new Map(), counts = {};
   const add = (key, name, kind) => {
     let list = index.get(key);
@@ -87,7 +87,7 @@ async function main([treeFile, programFile, resolvedFile, nativesFile, structsFi
     const h = parseInt(key, 16);
     if (joaat(name, true) === h) add(hex32(h), name, 'parser');
   }
-  // structs.json's and enums.json's names are already checked against their hashes.
+  // The structs' and enums' names are already checked against their hashes.
   const parser = JSON.parse(readFileSync(structsFile, 'utf8'));
   const named = (hash, { name }) => { if (name) add(hash.slice(2).toUpperCase(), name, 'parser'); };
   for (const [h, s] of Object.entries(parser.structs)) { named(h, s); s.fields.forEach(f => named(f.hash, f)); }

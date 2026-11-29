@@ -571,7 +571,7 @@ const FIELD = { rva: 'Handler RVA', calls: 'Call sites in scripts', confidence: 
 const SHOWN_ELSEWHERE = new Set(['name', 'confidence', 'arg_cells', 'return_cells', 'estimate', 'estimate_confidence', 'return_type', 'params']);
 const REPO = 'https://github.com/ragetools/rage.tools';
 // The natives are vi-natives' natives.json, which its CI builds from the Markdown files on main and publishes on the
-// dist branch; the parser schema is structs/structs.json on main.
+// dist branch; the parser schema is structs/latest.json and enums/latest.json on main.
 const VI_NATIVES = 'https://raw.githubusercontent.com/ragetools/vi-natives/main/', VI_NATIVES_REPO = 'https://github.com/ragetools/vi-natives';
 const VI_NATIVES_JSON = 'https://raw.githubusercontent.com/ragetools/vi-natives/dist/natives.json';
 const BUILD = 'xboxsx-930';
@@ -1017,7 +1017,7 @@ const KINDS = {
   animations: { title: 'Animations', path: '', group: 'Folder', parts: 'Clips', label: g => g.replace(/^anim\//, '') },
   scripts: { title: 'Scripts', group: 'Archive', parts: 'Natives', label: g => g.split('/').slice(-2).join('/'), load: loadScripts, facts: scriptFacts, extra: scriptNatives,
     csv: rows => ['hash,name,path,bytes,functions,natives,native_calls', ...rows.map(r => [r.hashText, r.name === r.hashText ? '' : r.name, r.path, r.size, r.fns, r.count, r.calls].join(','))] },
-  parser: { title: 'Parser schema', unit: 'structures and enums', src: VI_NATIVES + 'structs/structs.json', also: VI_NATIVES + 'enums/enums.json', group: 'Kind', parts: 'Fields', label: plain, load: loadParser, facts: parserFacts, extra: parserFields,
+  parser: { title: 'Parser schema', unit: 'structures and enums', src: VI_NATIVES + 'structs/latest.json', also: VI_NATIVES + 'enums/latest.json', group: 'Kind', parts: 'Fields', label: plain, load: loadParser, facts: parserFacts, extra: parserFields,
     csv: rows => ['kind,hash,name,size,fields', ...rows.map(r => [r.group, r.hashText, r.name === r.hashText ? '' : r.name, r.size || '', r.count].join(','))] },
   unnamed: { title: 'Unnamed files', also: 'data/gta6/names.json', group: 'Folder', parts: '', label: plain, load: loadUnnamed, facts: r => ({ '64-bit name hash': r.hashText, Folder: r.group, ...(r.kind ? { Kind: r.kind } : {}) }), extra: r => nameIt(r),
     csv: rows => ['hash,folder,kind', ...rows.map(r => [r.hashText, r.group, r.kind].join(','))] },
@@ -1073,8 +1073,8 @@ const callersOf = hash => loadKind('scripts').then(d => {
   return callers.get(hash) || [];
 });
 
-// vi-natives' structs/structs.json: { build, structs: { hash: { name, size, align, base, fields: [{ name, hash, offset, type, … }] } } },
-// and enums/enums.json: { build, enums: { hash: { name, values: [{ name, hash, value }] } } }, where an unknown name is null. Each is a
+// vi-natives' structs/latest.json: { build, structs: { hash: { name, size, align, base, fields: [{ name, hash, offset, type, … }] } } },
+// and enums/latest.json: { build, enums: { hash: { name, values: [{ name, hash, value }] } } }, where an unknown name is null. Each is a
 // symlink to the latest build's file.
 let parserIndex = new Map();
 function loadParser(d, e) {
