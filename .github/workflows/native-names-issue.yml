@@ -1,0 +1,44 @@
+name: Native names from an issue
+
+# Checks a "Submit a native's name" issue and, when it is valid, adds the name to data/gta6/contributions.json.
+# The issue's text is read as data by the base branch's checker.
+on:
+  issues:
+    types: [opened, edited, reopened]
+
+permissions:
+  contents: write
+  issues: write
+  pages: write
+
+concurrency:
+  group: native-names
+  cancel-in-progress: false
+
+jobs:
+  accept:
+    if: github.event.issue.state == 'open' && contains(github.event.issue.labels.*.name, 'native-name')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check and accept
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ISSUE: ${{ github.event.issue.number }}
+          AUTHOR: ${{ github.event.issue.user.login }}
+          BODY: ${{ github.event.issue.body }}
+        run: |
+          set -u
+          printf '%s' "$BODY" > "$RUNNER_TEMP/body.md"
+          if node .github/scripts/contributions.mjs issue "$RUNNER_TEMP/body.md" "$AUTHOR" > "$RUNNER_TEMP/comment.md"; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit --quiet --all --message "Native name from $AUTHOR (#$ISSUE)"
+            git push --quiet
+            gh issue comment "$ISSUE" --repo "$REPO" --body-file "$RUNNER_TEMP/comment.md"
+            gh issue close "$ISSUE" --repo "$REPO" --reason completed
+            gh api -X POST "repos/$REPO/pages/builds" > /dev/null || true
+          else
+            gh issue comment "$ISSUE" --repo "$REPO" --body-file "$RUNNER_TEMP/comment.md"
+          fi
