@@ -1,1 +1,10 @@
-[]
+[
+  {
+    "hash": "0x004EEA922F2370BD",
+    "name": "SET_HELI_SHOOT_RATE_MODIFIER",
+    "namespace": "TASK",
+    "by": "anon",
+    "evidence": "A test of the automatic merge; this entry is removed right after.",
+    "date": "2026-11-29"
+  }
+]
