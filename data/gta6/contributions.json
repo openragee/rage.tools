@@ -6,5 +6,12 @@
     "by": "anon",
     "evidence": "A test of the automatic merge; this entry is removed right after.",
     "date": "2026-11-29"
+  },
+  {
+    "hash": "0x004F03956E95666E",
+    "name": "GET_LANDMARK_COORDS",
+    "by": "anon",
+    "evidence": "A test of the automatic accept; this entry is removed right after.",
+    "date": "2026-11-29"
   }
 ]
