@@ -114,6 +114,10 @@ select { appearance: none; background: var(--raised) url("data:image/svg+xml,%3C
 .cols.c, .row.c { grid-template-columns: minmax(0, 1fr) minmax(0, 240px) 64px; }
 .grp { color: var(--dim); font: 12px var(--ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .partlist { display: flex; flex-wrap: wrap; gap: 4px; max-height: 240px; overflow: auto; scrollbar-width: thin; margin-top: 8px; }
+.pics .cols.c, .pics .row.c { grid-template-columns: 44px minmax(0, 1fr) minmax(0, 240px) 64px; }
+.thumb { width: 44px; height: 44px; object-fit: contain; display: block; background: var(--raised); border-radius: 5px; }
+.row.c .thumb { margin: -3px 0; }
+.shot { display: block; width: 100%; max-width: 256px; aspect-ratio: 1; object-fit: contain; margin: 0 auto 12px; background: var(--raised); border-radius: 8px; }
 .cliplist { margin-top: 8px; font-size: 12px; }
 .cliplist th, .cliplist td { padding: 4px 12px 4px 0; }
 .cliplist td + td, .cliplist th + th { text-align: right; padding-right: 0; padding-left: 12px; white-space: nowrap; }
@@ -196,6 +200,7 @@ table.inpanel tr:last-child td { border-bottom: 0; }
   .rail { justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
   .rail a { flex: none; width: 72px; flex-direction: column; gap: 2px; padding: 6px 0; font-size: 11px; }
   .cols.c, .row.c { grid-template-columns: minmax(0, 1fr) 56px; }
+  .pics .cols.c, .pics .row.c { grid-template-columns: 44px minmax(0, 1fr) 56px; }
   .cols.c .grp, .row.c .grp { display: none; }
   .cols.c .num, .row.c .num { display: block; }
   .rail b { display: block; font-weight: 550; }
@@ -326,7 +331,7 @@ table.inpanel tr:last-child td { border-bottom: 0; }
       </div>
       <p id="cnote"></p>
       <div class="panel">
-        <div class="cols c"><span>Name</span><span class="grp" id="cgh"></span><span class="num" id="cph"></span></div>
+        <div class="cols c"><span class="thumbhead"></span><span>Name</span><span class="grp" id="cgh"></span><span class="num" id="cph"></span></div>
         <div id="clist"></div>
       </div>
     </div>
@@ -617,15 +622,17 @@ function drawHashes() {
 
 // The catalogue: one list and one detail panel serve every kind of model.
 const KINDS = {
-  vehicles: { title: 'Vehicles', path: 'levels/americas/vehicles/', group: 'Class', parts: 'Parts', label: g => g.replace(/^vehicles_/, '').replaceAll('_', ' ') },
-  weapons: { title: 'Weapons', path: 'models/weapons/', flat: true, group: 'Group', parts: 'Parts', label: g => g },
+  vehicles: { pics: true, title: 'Vehicles', path: 'levels/americas/vehicles/', group: 'Class', parts: 'Parts', label: g => g.replace(/^vehicles_/, '').replaceAll('_', ' ') },
+  weapons: { pics: true, title: 'Weapons', path: 'models/weapons/', flat: true, group: 'Group', parts: 'Parts', label: g => g },
   peds: { title: 'Peds', path: 'packs/base/data/character_kits_streamed/', flat: true, group: 'Prefix', parts: '', label: g => g },
-  objects: { title: 'Objects', path: 'levels/americas/props/', group: 'Set', parts: 'Detail levels', label: g => g },
+  objects: { pics: true, title: 'Objects', path: 'levels/americas/props/', group: 'Set', parts: 'Detail levels', label: g => g },
   animations: { title: 'Animations', path: '', group: 'Folder', parts: 'Clips', label: g => g.replace(/^anim\//, '') },
 };
 const cat = { kind: '', key: null, hits: [], drawn: 0, els: new Map(), cache: {}, loading: {}, clips: {} };
 const ASSET_TYPES = ['not set', 'fragment', 'drawable', 'drawable dictionary'];
 const hex8 = h => h.toString(16).toUpperCase().padStart(8, '0');
+// A model's picture; one that was not made is taken out of the page.
+const picture = (kind, name, className) => el('img', { className, alt: '', loading: 'lazy', decoding: 'async', src: `img/gta6/${kind}/${encodeURIComponent(name)}.webp`, onerror: e => e.target.remove() });
 
 // The game's 64-bit name hash: the low half of MurmurHash3 x64-128, seed 0, of the lower-case name.
 function murmur64(text) {
@@ -663,6 +670,8 @@ function renderCatalogue(kind, selected, p) {
   if (first) {
     cat.kind = kind;
     $('ctitle').textContent = K.title; $('cnote').textContent = data.note || ''; $('cgh').textContent = K.group; $('cph').textContent = K.parts;
+    $('catalogue').classList.toggle('pics', !!K.pics);
+    document.querySelector('.thumbhead').hidden = !K.pics;
     const size = Object.groupBy(data.rows, r => r.group);
     $('cg').replaceChildren(el('option', { value: '' }, `Every ${K.group.toLowerCase()} (${fmt(data.rows.length)})`), ...data.groups.map(g => el('option', { value: g }, `${K.label(g)} (${fmt(size[g].length)})`)));
   }
@@ -693,6 +702,7 @@ function drawMoreCat() {
   const { parts, p } = route(), K = KINDS[cat.kind], selected = decodeURIComponent(parts[2] || '');
   for (const r of cat.hits.slice(cat.drawn, cat.drawn + CHUNK)) {
     const row = el('a', { className: 'row c' + (r.name === selected ? ' on' : ''), href: sectionUrl(cat.kind, r.name, p) },
+      ...(K.pics ? [el('span', {}, picture(cat.kind, r.name, 'thumb'))] : []),
       el('span', {}, el('span', { className: 'line nm' }, ...marked(r.name))),
       el('span', { className: 'grp', title: r.group }, K.label(r.group)),
       el('span', { className: 'num' }, K.parts && r.count ? fmt(r.count) : ''));
@@ -721,6 +731,7 @@ function drawModel(kind, r, p) {
   }
   $('cdetail').replaceChildren(el('a', { id: 'cclose', className: 'close', href: sectionUrl(kind, '', p), ariaLabel: 'Close' }, icon('close')),
     el('h2', {}, r.name),
+    ...(K.pics ? [picture(kind, r.name, 'shot')] : []),
     el('dl', { className: 'facts' }, ...Object.entries(facts).flatMap(([k, v]) => [el('dt', {}, k), el('dd', {}, String(v))])),
     el('div', { className: 'gets' }, copy('Copy name', r.name), copy('Copy hash', '0x' + hex8(r.hash)), copy('Copy 64-bit hash', hash64), copy('Copy path', path), copy('Copy link', location.origin + location.pathname + sectionUrl(kind, r.name, new URLSearchParams()))),
     ...(r.parts.length ? [el('div', { className: 'near' }, el('h3', {}, `${K.parts} (${fmt(r.parts.length)})`), el('div', { className: 'partlist' }, ...r.parts.map(part => el('span', {}, part))))] : []),
