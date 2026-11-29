@@ -1067,7 +1067,7 @@ function moreBox(kind, r) {
       : [[STAT_TITLES[file] || 'Data', named]];
     const fold = (title, rows, open) => el('details', { className: 'fold', open }, el('summary', {}, title, el('small', {}, fmt(rows.length))), table(['Field', 'Value'], rows));
     box.replaceChildren(
-      ...(slotRows.length ? [el('div', { className: 'near' }, el('h3', {}, `Slots (${fmt(slotRows.length)})`), table(slotRows[0].length === 2 ? ['Slot', 'Options'] : ['Slot', 'Parts', 'Textures', 'Names'].slice(0, slotRows[0].length), slotRows))] : []),
+      ...(slotRows.length ? [el('div', { className: 'near' }, el('h3', {}, `Slots (${fmt(slotRows.length)})`), table(slotRows[0].length === 2 ? ['Slot', 'Options'] : ['Slot', 'Parts', 'Variants', 'Names'].slice(0, slotRows[0].length), slotRows))] : []),
       ...chips('Liveries', e.liveries), ...chips('Engravings', e.engravings),
       ...sections.filter(s => s[1].length).map(([title, rows], i) => fold(title, rows, i === 0)),
       ...(hashed.length ? [fold('Fields without a name yet', hashed, false)] : []),
