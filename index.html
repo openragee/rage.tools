@@ -1017,14 +1017,16 @@ const KINDS = {
   animations: { title: 'Animations', path: '', group: 'Folder', parts: 'Clips', label: g => g.replace(/^anim\//, '') },
   scripts: { title: 'Scripts', group: 'Archive', parts: 'Natives', label: g => g.split('/').slice(-2).join('/'), load: loadScripts, facts: scriptFacts, extra: scriptNatives,
     csv: rows => ['hash,name,path,bytes,functions,natives,native_calls', ...rows.map(r => [r.hashText, r.name === r.hashText ? '' : r.name, r.path, r.size, r.fns, r.count, r.calls].join(','))] },
-  parser: { title: 'Parser schema', unit: 'structures and enums', src: VI_NATIVES + 'structs/structs.json', group: 'Kind', parts: 'Fields', label: plain, load: loadParser, facts: parserFacts, extra: parserFields,
+  parser: { title: 'Parser schema', unit: 'structures and enums', src: VI_NATIVES + 'structs/structs.json', also: VI_NATIVES + 'enums/enums.json', group: 'Kind', parts: 'Fields', label: plain, load: loadParser, facts: parserFacts, extra: parserFields,
     csv: rows => ['kind,hash,name,size,fields', ...rows.map(r => [r.group, r.hashText, r.name === r.hashText ? '' : r.name, r.size || '', r.count].join(','))] },
   unnamed: { title: 'Unnamed files', also: 'data/gta6/names.json', group: 'Folder', parts: '', label: plain, load: loadUnnamed, facts: r => ({ '64-bit name hash': r.hashText, Folder: r.group, ...(r.kind ? { Kind: r.kind } : {}) }), extra: r => nameIt(r),
     csv: rows => ['hash,folder,kind', ...rows.map(r => [r.hashText, r.group, r.kind].join(','))] },
 };
 const cat = { kind: '', key: null, hits: [], drawn: 0, els: new Map(), cache: {}, loading: {}, clips: {}, failed: {} };
-const memo = {};
-const json = url => memo[url] ||= fetch(url).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).catch(e => { delete memo[url]; throw e; });
+const memo = {}, linkOf = {};
+// raw.githubusercontent.com serves a symlink as its target's path, so a body that is a bare path is followed.
+const json = url => memo[url] ||= fetch(url).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+  .then(t => /^[\w./-]+$/.test(t.trim()) ? json(linkOf[url] = new URL(t.trim(), url).href) : JSON.parse(t)).catch(e => { delete memo[url]; throw e; });
 const fileOf = kind => KINDS[kind].src || `data/gta6/${kind}.json`;
 const csvCell = v => /[",\n]/.test(String(v)) ? `"${String(v).replaceAll('"', '""')}"` : String(v);
 
@@ -1071,16 +1073,17 @@ const callersOf = hash => loadKind('scripts').then(d => {
   return callers.get(hash) || [];
 });
 
-// vi-natives' structs/structs.json: { build, structs: { hash: { name, size, align, base, fields: [{ name, hash, offset, type, … }] } },
-// enums: { hash: { name, values: [{ name, hash, value }] } } }, where an unknown name is null.
+// vi-natives' structs/structs.json: { build, structs: { hash: { name, size, align, base, fields: [{ name, hash, offset, type, … }] } } },
+// and enums/enums.json: { build, enums: { hash: { name, values: [{ name, hash, value }] } } }, where an unknown name is null. Each is a
+// symlink to the latest build's file.
 let parserIndex = new Map();
-function loadParser(d) {
+function loadParser(d, e) {
   const rows = [];
   const add = (group, gi, hash, name, size, fields, parent) => { const shown = name ? name.replaceAll('__', '::') : '', r = { name: name || hash, shown, hashText: hash, group, gi, size, fields, parent, count: fields.length, parts: [], hay: `${name || ''} ${shown} ${hash} ${fields.map(f => f[1] || f[0]).join(' ')}`.toLowerCase() }; rows.push(r); parserIndex.set(hash.toLowerCase(), r); if (name) { parserIndex.set(name.toLowerCase(), r); parserIndex.set(shown.toLowerCase(), r); } };
   for (const [h, s] of Object.entries(d.structs)) add('Structures', 0, h, s.name, s.size, s.fields.map(f => [f.hash, f.name, f.type, f.offset]), s.base || '');
-  for (const [h, e] of Object.entries(d.enums)) add('Enums', 1, h, e.name, 0, e.values.map(v => [v.hash, v.name, v.value]));
+  for (const [h, n] of Object.entries(e?.enums || {})) add('Enums', 1, h, n.name, 0, n.values.map(v => [v.hash, v.name, v.value]));
   return { note: 'The game\'s parser reflection data as the rage::par dump of the executable states it, with the names the executable carries in clear; every other name was recovered by hashing candidate names until one matched the stored hash, and the rest stay hashes.',
-    sources: [{ label: 'vi-natives structs/structs.json', url: VI_NATIVES_REPO + '/blob/main/structs/structs.json' }, { label: `rage::par dump (cfx.su)`, url: 'https://cfx.su/ragepar.html?game=gta6&build=1.0.2.1' }],
+    sources: [{ label: 'vi-natives structs', url: VI_NATIVES_REPO + '/tree/main/structs' }, { label: 'vi-natives enums', url: VI_NATIVES_REPO + '/tree/main/enums' },{ label: `rage::par dump (cfx.su)`, url: 'https://cfx.su/ragepar.html?game=gta6&build=1.0.2.1' }],
     groups: ['Structures', 'Enums'], rows };
 }
 function parserFacts(r) { return { Hash: r.hashText, Name: r.name === r.hashText ? 'Not known yet' : r.shown, ...(r.shown && r.shown !== r.name ? { 'Written in the schema as': r.name } : {}), Kind: r.group === 'Enums' ? 'Enum' : 'Structure', ...(r.size ? { Size: fmt(r.size) + ' bytes' } : {}), [r.group === 'Enums' ? 'Values' : 'Members']: fmt(r.count) }; }
@@ -1184,7 +1187,7 @@ function renderCatalogue(kind, selected, p) {
     cat.kind = kind;
     $('ctitle').textContent = K.title; $('cgh').textContent = K.group; $('cph').textContent = K.parts;
     $('cnote').replaceChildren(data.note || '', ...(data.sources || []).flatMap((s, i) => [i ? ', ' : ' Source: ', el('a', { href: s.url, target: '_blank', rel: 'noopener noreferrer', className: 'who' }, s.label)]));
-    $('cjson').href = fileOf(kind); $('cjson').download = `gta6-${kind}.json`;
+    $('cjson').href = linkOf[fileOf(kind)] || fileOf(kind); $('cjson').download = `gta6-${kind}.json`;
     $('catalogue').classList.toggle('pics', !!K.pics);
     document.querySelector('.thumbhead').hidden = !K.pics;
     const size = Object.groupBy(data.rows, r => r.group);
