@@ -17,3 +17,7 @@ It is a static site: `index.html` and the files under `data/`. There is no build
 - `data/gta6/contributions.json` holds the accepted submissions. The site lays them over the research list.
 - `index.html?selftest` runs the page's checks and reports failures in the console.
 - [PRODUCT.md](PRODUCT.md) says who the site is for and what must stay true; [DESIGN.md](DESIGN.md) describes its look.
+
+## Licence
+
+MIT, see [LICENSE](LICENSE). By submitting a name you agree it is published under that licence.
