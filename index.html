@@ -295,6 +295,11 @@ body.sel .pics #cdetail { display: block; }
 .ph img { position: absolute; inset: 6%; width: 88%; height: 88%; object-fit: contain; opacity: 0; transition: opacity .3s, transform .3s cubic-bezier(.2, .7, .3, 1); }
 .ph img.in { opacity: 1; }
 .card:hover .ph img { transform: scale(1.05); }
+/* a tile's picture as one cell of a sheet of 8 by 8 */
+.ph .sp { position: absolute; inset: 6%; background-size: 800% 800%; background-repeat: no-repeat; opacity: 0; transition: opacity .3s, transform .3s cubic-bezier(.2, .7, .3, 1); }
+.ph .sp.in { opacity: 1; }
+.card:hover .ph .sp { transform: scale(1.05); }
+[data-kind=weapons] .ph .sp { inset: -16.67% 0; }
 .cap { display: flex; flex-direction: column; gap: 2px; padding: 9px 11px 10px; border-top: 1px solid var(--line-soft); }
 .cap .nm { font: 600 13px/1.35 var(--mono); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .cap small { margin-top: auto; }
@@ -1244,8 +1249,8 @@ function loadKind(kind) {
   const K = KINDS[kind];
   return cat.loading[kind] ||= Promise.all([json(fileOf(kind)), K.also ? json(K.also).catch(() => []) : null, K.pics ? json(`data/gta6/pictures/${kind}.json`).catch(() => []) : []])
     .then(([d, also, pics]) => {
-      const c = (K.load || catalogueRows)(d, also), shot = new Set(pics);
-      for (const r of c.rows) r.pic = shot.has(r.name.toLowerCase());
+      const c = (K.load || catalogueRows)(d, also), shot = new Map(pics.map((name, at) => [name, at]));
+      for (const r of c.rows) { r.at = shot.get(r.name.toLowerCase()); r.pic = r.at !== undefined; }
       c.rows.sort((a, b) => hashOnly(a.name) - hashOnly(b.name) || b.pic - a.pic); // named before hashes, pictured first
       return cat.cache[kind] = c; })
     .catch(e => { cat.loading[kind] = null; throw e; });
@@ -1404,7 +1409,25 @@ const hex8 = h => h.toString(16).toUpperCase().padStart(8, '0');
 // A picture fades in once loaded and takes the place of the kind's icon behind it.
 const picture = (kind, name, className) => el('img', { className, alt: '', loading: 'lazy', decoding: 'async', src: `img/gta6/${kind}/${encodeURIComponent(name.toLowerCase())}.webp`,
   onload: e => { e.target.classList.add('in'); e.target.parentNode?.querySelector(':scope > .i')?.remove(); }, onerror: e => e.target.remove() });
-const framed = (kind, r, className) => el(className === 'hero' ? 'div' : 'span', { className }, icon(kind), ...(r.pic ? [picture(kind, r.name, '')] : []));
+// The pictures of a kind are also kept 64 to a sheet, in the list's order (scripts/pictures.mjs): a tile shows its cell of one.
+const SHEET_SIDE = 8, SHEET_CELLS = SHEET_SIDE * SHEET_SIDE, sheets = new Map();
+const sheetOf = (kind, r) => `img/gta6/sheets/${kind}/${Math.floor(r.at / SHEET_CELLS)}.webp`;
+const sheetLoaded = url => sheets.get(url) || sheets.set(url, new Promise((done, failed) => { const i = new Image(); i.onload = done; i.onerror = failed; i.src = url; })).get(url);
+function sprite(kind, r) {
+  const url = sheetOf(kind, r), cell = r.at % SHEET_CELLS, step = 100 / (SHEET_SIDE - 1);
+  const e = el('span', { className: 'sp' });
+  e.style.backgroundPosition = `${(cell % SHEET_SIDE) * step}% ${Math.floor(cell / SHEET_SIDE) * step}%`;
+  sheetLoaded(url).then(() => { e.style.backgroundImage = `url("${url}")`; e.classList.add('in'); e.parentNode?.querySelector(':scope > .i')?.remove(); }, () => e.remove());
+  return e;
+}
+// A sheet is worth asking for where it holds several of the tiles being drawn, or is here already; a lone tile asks for its own file.
+const SHEET_WORTH = 6;
+function sheetsWorth(kind, rows) {
+  const share = new Map();
+  for (const r of rows) if (r.pic) { const url = sheetOf(kind, r); share.set(url, (share.get(url) || 0) + 1); }
+  return r => { const url = sheetOf(kind, r); return sheets.has(url) || share.get(url) >= SHEET_WORTH; };
+}
+const framed = (kind, r, className, sheet) => el(className === 'hero' ? 'div' : 'span', { className }, icon(kind), ...(r.pic ? [sheet?.(r) ? sprite(kind, r) : picture(kind, r.name, '')] : []));
 // a set's last folder, as a card names it: "roadside/am_benches" is "benches"
 const plural = (n, word) => fmt(n) + ' ' + (n === 1 ? word.replace(/s$/, '') : word);
 const shortGroup = g => g.split('/').pop().replace(/^am_/, '').replaceAll('_', ' ');
@@ -1484,9 +1507,10 @@ const catSentinel = el('div', {});
 new IntersectionObserver(e => { if (e[0].isIntersecting && cat.drawn < cat.hits.length) drawMoreCat(); }, { rootMargin: '600px' }).observe(catSentinel);
 function drawMoreCat() {
   const { parts, p } = route(), K = KINDS[cat.kind], selected = decodeURIComponent(parts[2] || '');
-  for (const r of cat.hits.slice(cat.drawn, cat.drawn + CHUNK)) {
+  const chunk = cat.hits.slice(cat.drawn, cat.drawn + CHUNK), sheet = K.pics && sheetsWorth(cat.kind, chunk);
+  for (const r of chunk) {
     const on = r.name === selected ? ' on' : '', href = sectionUrl(cat.kind, r.name, p);
-    const row = K.pics ? el('a', { className: 'card' + on, href, title: r.name }, framed(cat.kind, r, 'ph'),
+    const row = K.pics ? el('a', { className: 'card' + on, href, title: r.name }, framed(cat.kind, r, 'ph', sheet),
         el('span', { className: 'cap' }, el('span', { className: 'nm' }, ...marked(r.shown || r.name)),
           el('small', {}, el('span', {}, shortGroup(K.label(r.group))), ...(K.counted && r.count ? [el('span', {}, plural(r.count, K.parts.toLowerCase()))] : []))))
       : el('a', { className: 'row c' + on, href },
