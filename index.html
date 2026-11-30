@@ -221,6 +221,50 @@ table.ref :is(td.d, td.n, th.n) { white-space: nowrap; }
 table.ref td.d { font-family: var(--mono); }
 table.ref :is(td.n, th.n) { text-align: center; padding-inline: 10px; }
 table.ref tr:hover td { background: var(--raised); }
+/* builds: a card per game, then that game's builds by year */
+.bcards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px; }
+.bcard { display: grid; gap: 2px; padding: 13px 16px; text-align: left; min-width: 0; }
+.bcard:hover { border-color: #3a414d; }
+.bcard.on { background: var(--sel); border-color: var(--accent); }
+.bcard span { font-size: 13px; font-weight: 600; }
+.bcard b { font: 600 20px/1.3 var(--mono); letter-spacing: -.02em; }
+.bcard.on b { color: var(--accent); }
+.bcard small { font-size: 12px; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bbar { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.bbar .chips { padding-top: 0; mask-image: none; }
+.bbar .btn { margin-left: auto; }
+table.builds { margin: 0; font-family: var(--ui); }
+table.builds :is(th, td) { padding: 8px 12px; vertical-align: top; overflow-wrap: normal; }
+table.builds :is(th, td):first-child { padding-left: 16px; }
+table.builds thead th { position: sticky; top: var(--head); z-index: 1; background: var(--panel); border-bottom-color: var(--line); white-space: nowrap; }
+table.builds tr.yr th { padding: 7px 16px; background: var(--bg); font: 650 12px var(--ui); color: var(--text); }
+table.builds tr.yr small { margin-left: 8px; font-weight: 400; color: var(--dim); }
+table.builds tbody tr:last-child td { border-bottom: 0; }
+table.builds tbody tr:not(.yr):hover td { background: var(--raised); }
+.builds :is(td.b-build, td.b-online, td.b-date, td.b-mp, td.b-version) { font-family: var(--mono); white-space: nowrap; }
+.builds td.b-build { font-weight: 600; }
+.builds td.b-build span, .builds td.b-date, .builds td.b-online, .builds td.b-update { color: var(--dim); }
+.builds tr.major td.b-update { color: var(--text); font-weight: 600; }
+.builds td.b-update { min-width: 20ch; }
+.builds td.b-packs code { display: inline-block; margin: 0 5px 3px 0; padding: 0 6px; font: 12px/1.6 var(--mono); background: var(--raised); border: 1px solid var(--line); border-radius: 5px; }
+.builds td.b-notes { white-space: nowrap; }
+.builds td.b-notes a { color: var(--text); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+#ref-about .refnote:last-child { border-bottom: 0; }
+#ref-about .refnote b { color: var(--text); font-weight: 600; }
+@media (max-width: 700px) {
+  .bcards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .bcard { padding: 10px 12px; } .bcard b { font-size: 16px; }
+  table.builds, table.builds tbody { display: block; }
+  table.builds thead { display: none; }
+  table.builds tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 14px; padding: 10px 14px; border-bottom: 1px solid var(--line-soft); }
+  table.builds tr.yr { padding: 0; border: 0; } table.builds tr.yr th { flex: 1; padding: 6px 14px; }
+  table.builds td, table.builds td:first-child { padding: 0; border: 0; }
+  table.builds td:empty { display: none; }
+  .builds td.b-date { margin-left: auto; }
+  .builds td.b-update, .builds td.b-packs { flex-basis: 100%; min-width: 0; }
+  .builds td.b-build { order: 0; } .builds td.b-date { order: 1; } .builds td.b-update { order: 2; } .builds td.b-packs { order: 3; } .builds td { order: 4; font-size: 12px; } .builds :is(td.b-build, td.b-date, td.b-update) { font-size: 13px; }
+  .builds td[data-l]::before { content: attr(data-l) " "; font-family: var(--ui); color: var(--dim); }
+}
 .linklist section { margin-bottom: 18px; }
 .linklist a { display: grid; grid-template-columns: minmax(0, 250px) minmax(0, 1fr); gap: 4px 20px; padding: 12px 16px; border-bottom: 1px solid var(--line-soft); }
 .linklist a:last-child { border-bottom: 0; }
@@ -470,7 +514,7 @@ table.members tr:hover td { background: var(--raised); }
           <div class="secg">Engine</div>
           <a href="#/formats"><svg class="i"><use href="#i-formats"/></svg><b>Formats</b><p>The engine's file formats and platform prefixes, and which game uses each.</p></a>
           <a href="#/namespaces"><svg class="i"><use href="#i-namespaces"/></svg><b>Namespaces</b><p>What the prefixes of the engine's class names stand for.</p></a>
-          <a href="#/builds"><svg class="i"><use href="#i-builds"/></svg><b>Builds</b><p>PC builds of GTA V and Red Dead Redemption 2, with dates, updates and DLC packs.</p></a>
+          <a href="#/builds"><svg class="i"><use href="#i-builds"/></svg><b>Builds</b><p>Builds of GTA VI, GTA V and Red Dead Redemption 2, with dates, updates and DLC packs.</p></a>
           <div class="secg">Tools</div>
           <a href="#/tools"><svg class="i"><use href="#i-hash"/></svg><b>Hash lookup</b><p>Hash a name, or look a hash up among every name the site knows.</p></a>
           <a href="#/links"><svg class="i"><use href="#i-links"/></svg><b>Links</b><p>Other native databases and parser structure browsers.</p></a>
@@ -1053,7 +1097,7 @@ function drawProgress(rows) {
 const REFS = {
   formats: { title: 'File formats', lede: 'The file formats of RAGE games. A resource is built per platform, so name a format without its platform letter: a drawable is #dr, not ydr.' },
   namespaces: { title: 'Namespaces', lede: 'What the prefixes of the engine\'s class names stand for. RAGE began at Angel Studios, which is where the oldest of them come from.' },
-  builds: { title: 'Game builds', lede: 'PC builds of Grand Theft Auto V and Red Dead Redemption 2: when each shipped, what it was, and the DLC pack it added, newest first.', build: d => ({ ...d, tables: d.tables.map(t => ['gta5', 'rdr2'].includes(t.id) ? { ...t, rows: t.rows.slice().reverse() } : t) }) }, // newest build first
+  builds: { title: 'Game builds', lede: 'Every known build of Grand Theft Auto VI, Grand Theft Auto V and Red Dead Redemption 2: when it shipped, what it was, and the DLC packs it added, newest first.', view: buildsView },
   compare: { title: 'Xbox Series and PlayStation 5', lede: 'What differs between the two GTA VI builds of the same version, measured on both: containers, compression, and the files only one of them ships.', file: 'data/gta6/builddiff.json', build: compareTables },
 };
 // builddiff.json as reference tables.
@@ -1082,22 +1126,87 @@ function renderRef(name, p) {
     return;
   }
   words = q.toLowerCase().split(/\s+/).filter(Boolean);
-  const out = { target: '_blank', rel: 'noopener noreferrer', className: 'who' };
-  $('rsrc').replaceChildren(...(d.sources.length ? [el('span', {}, 'Source: ', ...d.sources.flatMap((s, i) => [i ? ', ' : '', el('a', { href: s.url, ...out }, s.label)]), '.')] : []),
+  if (R.view) return R.view(d, p);
+  $('rsrc').replaceChildren(...(d.sources.length ? [el('span', {}, 'Source: ', ...sourceLinks(d.sources), '.')] : []),
     el('a', { className: 'btn', href: R.file || `data/rage/${name}.json`, download: `rage-${name}.json` }, icon('download'), 'JSON'));
-  const panels = d.tables.map(t => {
-    const rows = refRows(t, words), cls = i => t.mono?.includes(i) ? 'd' : t.narrow?.includes(i) ? 'n' : '';
-    if (!rows.length) return null;
-    const count = rows.length === t.rows.length ? fmt(rows.length) : `${fmt(rows.length)} of ${fmt(t.rows.length)}`;
-    const body = [...(t.note ? [el('p', { className: 'refnote' }, t.note)] : []),
-      el('div', { className: 'scroll' }, el('table', { className: 'inpanel ref' },
-        el('tr', {}, ...t.cols.map((c, i) => el('th', { className: cls(i) }, c))),
-        ...rows.map(r => el('tr', {}, ...r.map((c, i) => el('td', { className: cls(i) }, ...(Array.isArray(c) ? [el('a', { href: c[1], ...out }, ...marked(c[0]))] : marked(c))))))))];
-    // a long list folds away until it is opened or searched
-    return t.fold ? el('details', { className: 'panel refold', id: 'ref-' + t.id, open: words.length > 0 }, el('summary', {}, t.title, el('small', {}, count)), ...body)
-      : el('section', { className: 'panel', id: 'ref-' + t.id }, el('header', {}, el('h2', {}, t.title), el('small', {}, count)), ...body);
-  }).filter(Boolean);
+  const panels = d.tables.map(t => refPanel(t)).filter(Boolean);
   $('rbody').replaceChildren(...(panels.length ? panels : [el('p', { className: 'empty' }, 'Nothing matches. Try fewer words.')]));
+}
+const OUT = { target: '_blank', rel: 'noopener noreferrer', className: 'who' };
+const sourceLinks = sources => sources.flatMap((s, i) => [i ? ', ' : '', el('a', { href: s.url, ...OUT }, s.label)]);
+const refLink = c => el('a', c[1].startsWith('#') ? { href: c[1], className: 'who' } : { href: c[1], ...OUT }, ...marked(c[0]));
+const refCount = (t, rows) => rows.length === t.rows.length ? fmt(rows.length) : `${fmt(rows.length)} of ${fmt(t.rows.length)}`;
+// One table of a reference as a panel, narrowed by the search words; nothing when no row matches.
+function refPanel(t, note = t.note) {
+  const rows = refRows(t, words), cls = i => t.mono?.includes(i) ? 'd' : t.narrow?.includes(i) ? 'n' : '';
+  if (!rows.length) return null;
+  const body = [...(note ? [el('p', { className: 'refnote' }, note)] : []),
+    el('div', { className: 'scroll' }, el('table', { className: 'inpanel ref' },
+      el('tr', {}, ...t.cols.map((c, i) => el('th', { className: cls(i) }, c))),
+      ...rows.map(r => el('tr', {}, ...r.map((c, i) => el('td', { className: cls(i) }, ...(Array.isArray(c) ? [refLink(c)] : marked(c))))))))];
+  // a long list folds away until it is opened or searched
+  return t.fold ? el('details', { className: 'panel refold', id: 'ref-' + t.id, open: words.length > 0 }, el('summary', {}, t.title, el('small', {}, refCount(t, rows))), ...body)
+    : el('section', { className: 'panel', id: 'ref-' + t.id }, el('header', {}, el('h2', {}, t.title), el('small', {}, refCount(t, rows))), ...body);
+}
+function refParam(key, value) {
+  const { parts, p } = route();
+  value ? p.set(key, value) : p.delete(key);
+  history.replaceState(null, '', '#/' + parts[0] + (p.toString() ? '?' + p : ''));
+  render();
+}
+
+// Builds: builds.json's tables carry a `tab` (the game they belong to) and, for a list of builds, the `roles` of its columns
+// (build, version, platform, online, date, update, packs, mp, notes), rows newest first. A card per game picks the game on
+// screen; a search looks in every game. A build that added a DLC pack is a content update, the rest are patches.
+const isContent = (t, r) => !!r[t.roles.indexOf('packs')];
+function buildsView(d, p) {
+  const lists = d.tables.filter(t => t.roles), tab = lists.find(t => t.tab === p.get('game'))?.tab || lists[0].tab, dlc = p.get('only') === 'dlc';
+  const shown = t => refRows(t, words).filter(r => !dlc || !t.roles.includes('packs') || isContent(t, r));
+  const cards = lists.map(t => {
+    const top = t.rows[0], at = r => top[t.roles.indexOf(r)] || '', n = shown(t).length, on = !words.length && t.tab === tab;
+    return el('button', { className: 'panel bcard' + (on ? ' on' : ''), ariaPressed: String(on), onclick: () => { $('q').value = ''; const { p } = route(); p.delete('q'); p.set('game', t.tab); history.replaceState(null, '', '#/builds?' + p); render(); } },
+      el('span', {}, t.title), el('b', {}, at('build')), el('small', {}, [at('date'), at('update')].filter(Boolean).join(' · ')),
+      el('small', {}, words.length ? (n === 1 ? '1 match' : fmt(n) + ' matches') : plural(t.rows.length, 'builds')));
+  });
+  const mine = d.tables.filter(t => words.length || t.tab === tab), cur = lists.find(t => t.tab === tab);
+  const panels = mine.map(t => t.roles ? buildPanel(t, shown(t)) : refPanel(t, '')).filter(Boolean);
+  const notes = d.tables.filter(t => t.tab === tab && t.note);
+  $('rsrc').replaceChildren();
+  $('rbody').replaceChildren(
+    el('div', { className: 'bcards' }, ...cards),
+    el('div', { className: 'bbar' },
+      ...(words.length || cur.roles.includes('packs') ? [el('div', { className: 'chips' },
+        el('button', { className: dlc ? '' : 'on', onclick: () => refParam('only', '') }, 'All builds'),
+        el('button', { className: dlc ? 'on' : '', onclick: () => refParam('only', 'dlc') }, 'Content updates'))] : []),
+      el('a', { className: 'btn', href: 'data/rage/builds.json', download: 'rage-builds.json' }, icon('download'), 'JSON')),
+    ...(panels.length ? panels : [el('p', { className: 'empty' }, 'Nothing matches. Try fewer words.')]),
+    ...(words.length ? [] : [el('details', { className: 'panel refold', id: 'ref-about' }, el('summary', {}, 'About this list'),
+      ...notes.map(t => el('p', { className: 'refnote' }, ...(notes.length > 1 ? [el('b', {}, t.title + '. ')] : []), t.note)),
+      el('p', { className: 'refnote' }, 'Sources: ', ...sourceLinks([...(cur.sources || []), ...d.sources]), '.'))]));
+}
+const BUILD_LINK = l => l === 'Patch notes' ? 'Notes' : l.replace(/^Title Update /, '');
+function buildPanel(t, rows) {
+  if (!rows.length) return null;
+  const di = t.roles.indexOf('date'), years = new Map();
+  for (const r of rows) { const y = r[di].slice(0, 4) || 'Undated'; years.set(y, (years.get(y) || 0) + 1); }
+  const cell = (c, role, i) => {
+    const td = el('td', { className: 'b-' + role });
+    if (!c) { if (role === 'build') td.append(el('span', { title: 'No PC build: a console update' }, '—')); return td; }
+    if (['online', 'mp', 'version', 'platform', 'notes'].includes(role)) td.dataset.l = t.cols[i]; // its label on a phone, where the column heads are gone
+    if (Array.isArray(c)) td.append(el('a', { href: c[1], ...OUT, title: c[0] }, BUILD_LINK(c[0])));
+    else if (role === 'packs') td.append(...c.split(', ').map(x => el('code', {}, ...marked(x))));
+    else td.append(...marked(c));
+    return td;
+  };
+  let year = null;
+  const body = rows.flatMap(r => {
+    const y = r[di].slice(0, 4) || 'Undated', tr = el('tr', { className: t.roles.includes('packs') && isContent(t, r) ? 'major' : '' }, ...r.map((c, i) => cell(c, t.roles[i], i)));
+    if (y === year || years.size < 2) return [tr];
+    year = y;
+    return [el('tr', { className: 'yr' }, el('th', { colSpan: t.cols.length, scope: 'rowgroup' }, y, el('small', {}, fmt(years.get(y))))), tr];
+  });
+  return el('section', { className: 'panel', id: 'ref-' + t.id }, el('header', {}, el('h2', {}, t.title), el('small', {}, refCount(t, rows))),
+    el('table', { className: 'builds' }, el('thead', {}, el('tr', {}, ...t.cols.map((c, i) => el('th', { className: 'b-' + t.roles[i], scope: 'col' }, c)))), el('tbody', {}, ...body)));
 }
 
 // The catalogue: one list and one detail panel serve every kind of model, the scripts, the parser schema and the unnamed files.
@@ -1449,7 +1558,7 @@ const searchUrl = v => '#/search' + (v ? '?' + new URLSearchParams({ q: v }) : '
 $('q').addEventListener('input', e => {
   const v = e.target.value, top = route().parts[0];
   if (top === 'gta6') setParam('q', v);
-  else if (REFS[top]) { history.replaceState(null, '', '#/' + top + (v ? '?' + new URLSearchParams({ q: v }) : '')); render(); }
+  else if (REFS[top]) refParam('q', v);
   else if (top === 'search') { history.replaceState(null, '', searchUrl(v)); render(); }
   else location.hash = searchUrl(v);
 });
@@ -1569,6 +1678,10 @@ function selftest() {
   console.assert(tierOf('unnamed') === 'unnamed' && tierOf('listing') === 'named' && tierOf('exe-behaviour-medium') === 'tentative', 'tiers');
   const tab = { rows: [['.#dr', 'Drawable'], ['1604.0', ['1.46', 'https://example.org/notes']]] };
   console.assert(refRows(tab, ['draw']).length === 1 && refRows(tab, ['1.46']).length === 1 && !refRows(tab, ['notes']).length && refRows(tab, []).length === 2, 'a reference row is searched by its text, not its link');
+  const bl = { roles: ['build', 'date', 'packs'], cols: ['Build', 'Released', 'DLC packs'], rows: [['2.0', '2021-01-01', 'mpx, mpy'], ['1.1', '2020-02-01', ''], ['1.0', '2020-01-01', 'mpw']] };
+  const bp = buildPanel(bl, bl.rows);
+  console.assert(isContent(bl, bl.rows[0]) && !isContent(bl, bl.rows[1]) && BUILD_LINK('Title Update 1.68') === '1.68' && BUILD_LINK('Patch notes') === 'Notes'
+    && bp.querySelectorAll('tr.yr').length === 2 && bp.querySelectorAll('tr.major').length === 2 && bp.querySelectorAll('code').length === 3 && buildPanel(bl, []) === null, 'a build list is grouped by year and marks content updates');
   const a32 = joaat('adder');
   console.assert(asHash('0xb779a091') === 'B779A091' && asHash(String(a32)) === 'B779A091' && asHash(String(a32 | 0)) === 'B779A091' && asHash('hash_C5DFEB180225A12A') === 'C5DFEB180225A12A' && asHash('adder') === null && asHash(String(1n << 64n)) === null, 'a hash is read in each written form');
   console.assert(hex16(murmur64('tempesta')) === '0xC5DFEB180225A12A', 'hex16');
