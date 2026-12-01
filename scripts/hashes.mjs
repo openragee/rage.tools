@@ -45,8 +45,8 @@ export const UNNAMED_LEAF = /^hash_([0-9a-f]{16})$/;
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..'), DATA = join(ROOT, 'data/gta6');
 const MAX_TOTAL = 40e6, MAX_SHARD = 400e3;
 
-async function main([treeFile, programFile, resolvedFile, nativesFile, structsFile, enumsFile]) {
-  if (!enumsFile) { console.error('usage: node scripts/hashes.mjs <tree.tsv> <names-programs.tsv> <resolved-names.tsv> <natives.json> <structs/b930.json> <enums/b930.json>'); return 2; }
+async function main([treeFile, programFile, resolvedFile, nativesFile, structsFile, enumsFile, viDataDir = join(ROOT, '../ragetools/vi-data')]) {
+  if (!enumsFile) { console.error('usage: node scripts/hashes.mjs <tree.tsv> <names-programs.tsv> <resolved-names.tsv> <natives.json> <structs/b930.json> <enums/b930.json> [vi-data-dir]'); return 2; }
   const index = new Map(), counts = {};
   const add = (key, name, kind) => {
     let list = index.get(key);
@@ -64,8 +64,15 @@ async function main([treeFile, programFile, resolvedFile, nativesFile, structsFi
   }
   for (const leaf of leaves) add(hex64(murmur64(leaf)), leaf, 'entry');
 
-  for (const kind of ['vehicles', 'weapons', 'peds', 'objects', 'animations'])
-    for (const [name] of JSON.parse(readFileSync(join(DATA, kind + '.json'), 'utf8')).rows)
+  const modelLists = [
+    ['vehicles', d => d.vehicles.map(v => v.name)],
+    ['weapons', d => d.weapons.map(w => w.name).filter(Boolean)],
+    ['peds', d => d.kits.map(k => k.name)],
+    ['objects', d => d.objects.map(o => o.name)],
+    ['animations', d => d.dictionaries.map(a => a.name)],
+  ];
+  for (const [kind, namesOf] of modelLists)
+    for (const name of namesOf(JSON.parse(readFileSync(join(viDataDir, kind + '.json'), 'utf8'))))
       if (!/^hash_/.test(name)) add(hex32(joaat(name)), name, 'model');
 
   const natives = JSON.parse(readFileSync(nativesFile, 'utf8'));

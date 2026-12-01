@@ -49,7 +49,7 @@ The site ignores an entry whose name is not written that way, and never lets an 
 
 # Contributing names of archive entries
 
-The site lists the archive entries of the GTA VI build whose names are still unknown (`data/gta6/unnamed.json`), each by the game's 64-bit hash of its name. If you know or guess a name, submit it: the hash decides, so no person reviews it.
+The site lists the archive entries of the GTA VI build whose names are still unknown (from [ragetools/vi-data](https://github.com/ragetools/vi-data)'s `unnamed.json`), each by the game's 64-bit hash of its name. If you know or guess a name, submit it: the hash decides, so no person reviews it.
 
 ## Submit
 
@@ -60,7 +60,7 @@ The credit is chosen as for a native's name: your GitHub username, another name,
 
 ## What happens next
 
-A workflow hashes each name within a minute. A name is accepted when its hash is an entry in `data/gta6/unnamed.json` that nobody has named yet; the others are listed in the reply with the reason. An issue with at least one accepted name has those names added to `data/gta6/names.json` and is closed; an issue with none gets a comment and is checked again when you edit it. A pull request is approved and merged when every entry it adds is accepted.
+A workflow hashes each name within a minute. A name is accepted when its hash is an entry in `ragetools/vi-data`'s `unnamed.json` that nobody has named yet; the others are listed in the reply with the reason. An issue with at least one accepted name has those names added to `data/gta6/names.json` and is closed; an issue with none gets a comment and is checked again when you edit it. A pull request is approved and merged when every entry it adds is accepted.
 
 ## Entry format
 

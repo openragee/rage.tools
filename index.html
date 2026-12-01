@@ -717,6 +717,7 @@ const REPO = 'https://github.com/ragetools/rage.tools';
 // dist branch; the parser schema is structs/latest.json and enums/latest.json on main.
 const VI_NATIVES = 'https://raw.githubusercontent.com/ragetools/vi-natives/main/', VI_NATIVES_REPO = 'https://github.com/ragetools/vi-natives';
 const VI_NATIVES_JSON = 'https://raw.githubusercontent.com/ragetools/vi-natives/dist/natives.json';
+const VI_DATA = 'https://raw.githubusercontent.com/ragetools/vi-data/main/', VI_DATA_REPO = 'https://github.com/ragetools/vi-data';
 const BUILD = 'xboxsx-930';
 
 // An accepted submission credits its author, and names the native for as long as the research has no name for it.
@@ -1215,19 +1216,25 @@ function buildPanel(t, rows) {
 }
 
 // The catalogue: one list and one detail panel serve every kind of model, the scripts, the parser schema and the unnamed files.
-// A kind with `load` reads its own file shape; `facts` and `extra` replace the model facts in the detail panel; `more` names a file of extra data per row.
+// Site prose notes live here directly rather than in vi-data's JSON dumps.
 const plain = g => g;
 const KINDS = {
-  vehicles: { pics: true, counted: true, title: 'Vehicles', path: '', noPath: true, group: 'Class', parts: 'Parts', label: plain, more: 'vehicle-info' },
-  weapons: { pics: true, counted: true, title: 'Weapons', path: 'models/weapons/', flat: true, group: 'Type', parts: 'Parts', label: plain, more: 'weapon-parts', also: 'data/gta6/weapon-parts.json' },
-  peds: { pics: true, title: 'Peds', path: 'packs/base/data/character_kits_streamed/', flat: true, group: 'Prefix', parts: '', label: plain, more: 'ped-variations' },
-  objects: { pics: true, title: 'Objects', path: 'levels/americas/props/', group: 'Set', parts: 'Detail levels', label: plain },
-  animations: { title: 'Animations', path: '', group: 'Folder', parts: 'Clips', label: g => g.replace(/^anim\//, '') },
+  vehicles: { pics: true, counted: true, title: 'Vehicles', path: '', noPath: true, group: 'Class', parts: 'Parts', label: plain, load: loadVehicles,
+    note: 'Every vehicle the game defines, from its own vehicle records.' },
+  weapons: { pics: true, counted: true, title: 'Weapons', path: 'models/weapons/', flat: true, group: 'Type', parts: 'Parts', label: plain, load: loadWeapons,
+    note: 'Every weapon the game defines, from its own weapon records, with the parts its first loadout fits.' },
+  peds: { pics: true, title: 'Peds', path: 'packs/base/data/character_kits_streamed/', flat: true, group: 'Prefix', parts: '', label: plain, load: loadPeds,
+    note: 'Each row is a character kit, the set of parts a ped is built from. 1,643 kits have no name yet and are left out.' },
+  objects: { pics: true, title: 'Objects', path: 'levels/americas/props/', group: 'Set', parts: 'Detail levels', label: plain, load: loadObjects },
+  animations: { title: 'Animations', path: '', group: 'Folder', parts: 'Clips', label: g => g.replace(/^anim\//, ''), load: loadAnimations,
+    note: 'Each row is a clip dictionary.' },
   scripts: { title: 'Scripts', group: 'Archive', parts: 'Natives', label: g => g.split('/').slice(-2).join('/'), load: loadScripts, facts: scriptFacts, extra: scriptNatives,
+    note: 'Every compiled script program of the build: its hash, its name where known, where it lies, its deciphered size in bytes, its function count, and each native it calls with the number of call sites.',
     csv: rows => ['hash,name,path,bytes,functions,natives,native_calls', ...rows.map(r => [r.hashText, r.name === r.hashText ? '' : r.name, r.path, r.size, r.fns, r.count, r.calls].join(','))] },
   parser: { title: 'Parser schema', unit: 'types', src: VI_NATIVES + 'structs/latest.json', also: VI_NATIVES + 'enums/latest.json', group: 'Kind', parts: 'Fields', label: plain, load: loadParser, view: parserView, overview: parserOverview, dot: r => r.name === r.hashText ? 'unnamed' : 'named',
     csv: rows => ['kind,hash,name,size,fields', ...rows.map(r => [r.group, r.hashText, r.name === r.hashText ? '' : r.name, r.size || '', r.count].join(','))] },
   unnamed: { title: 'Unnamed files', also: 'data/gta6/names.json', group: 'Folder', parts: '', label: plain, load: loadUnnamed, facts: r => ({ '64-bit name hash': r.hashText, Folder: r.group, ...(r.kind ? { Kind: r.kind } : {}) }), extra: r => nameIt(r),
+    note: 'Archive entries whose leaf name is not known yet, by folder. The hash is the game\'s 64-bit name hash of the leaf name, lower-cased (a plain file keeps its extension); a name whose hash matches one here can be submitted and is accepted on the hash alone.',
     csv: rows => ['hash,folder,kind', ...rows.map(r => [r.hashText, r.group, r.kind].join(','))] },
 };
 const cat = { kind: '', key: null, hits: [], drawn: 0, els: new Map(), cache: {}, loading: {}, clips: {}, failed: {} };
@@ -1235,13 +1242,55 @@ const memo = {}, linkOf = {};
 // raw.githubusercontent.com serves a symlink as its target's path, so a body that is a bare path is followed.
 const json = url => memo[url] ||= fetch(url).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
   .then(t => /^[\w./-]+$/.test(t.trim()) ? json(linkOf[url] = new URL(t.trim(), url).href) : JSON.parse(t)).catch(e => { delete memo[url]; throw e; });
-const fileOf = kind => KINDS[kind].src || `data/gta6/${kind}.json`;
+const fileOf = kind => KINDS[kind].src || `${VI_DATA}${kind}.json`;
 const csvCell = v => /[",\n]/.test(String(v)) ? `"${String(v).replaceAll('"', '""')}"` : String(v);
 
-// The model kinds' shared file shape: { note, groups, archives, rows: [[name, group, archive, kind, parts, archetype, info]] }.
-function catalogueRows(d, also) {
-  const options = name => (also?.weapons?.[name]?.slots || []).flatMap(s => s[1].map(o => o[0])).join(' '); // so a search for a part finds the weapons that take it
-  return { note: d.note, groups: d.groups, rows: d.rows.map(r => { const hash = joaat(r[0]); return { name: r[0], group: d.groups[r[1]], archive: d.archives[r[2]], kind: r[3] || '', parts: Array.isArray(r[4]) ? r[4] : [], count: Array.isArray(r[4]) ? r[4].length : r[4] || 0, arch: r[5] || null, info: r[6] || null, gi: r[1], hash, hay: `${r[0]} ${r[6]?.game || ''} 0x${hex8(hash)} ${hash} ${Array.isArray(r[4]) ? r[4].join(' ') : ''} ${options(r[0])}`.toLowerCase() }; }) };
+// vi-data dump loaders.
+const vehicleClass = c => /^0x/i.test(c || '') ? 'hash ' + c.slice(2).toLowerCase() : (c || 'other').replace(/^VC_/, '').toLowerCase().replaceAll('_', ' ');
+const gameHash = s => /^0x[0-9A-F]{8}$/i.test(s || '') ? 'hash_' + s.slice(2).toUpperCase() : (s || '');
+function loadVehicles(d) {
+  const rows = d.vehicles.map(v => {
+    const hash = joaat(v.name), group = vehicleClass(v.model?.vehicleClass), parts = v.parts || [];
+    const info = { game: gameHash(v.model?.gameName), type: (v.model?.type || '').replace(/^VEHICLE_TYPE_/, '').toLowerCase(), handling: gameHash(v.model?.handlingId) };
+    return { name: v.name, group, archive: v.archive || '', kind: v.kind || '', parts, count: parts.length, arch: null, info, extra: v, hash,
+      hay: `${v.name} ${info.game} 0x${hex8(hash)} ${hash} ${parts.join(' ')}`.toLowerCase() };
+  });
+  return { groups: [...new Set(rows.map(r => r.group))].sort(), rows };
+}
+function loadWeapons(d) {
+  const rows = d.weapons.map(w => {
+    const name = w.name || ('hash_' + w.hash.slice(2)), hash = joaat(name), parts = w.parts || [];
+    const opts = Object.values(w.slots || {}).flatMap(l => l.map(o => o.model)).join(' ');
+    const clip = w.stats?.['ClipInfos.Size'] != null ? String(w.stats['ClipInfos.Size']) : '';
+    const info = { weapon: w.hash, clip, loadouts: w.loadouts };
+    return { name, group: w.group, archive: w.archive || '', kind: w.kind || '', parts, count: parts.length, arch: null, info, extra: w, hash,
+      hay: `${name} ${w.hash} 0x${hex8(hash)} ${hash} ${parts.join(' ')} ${opts}`.toLowerCase() };
+  });
+  return { groups: [...new Set(rows.map(r => r.group))].sort(), rows };
+}
+function loadPeds(d) {
+  const rows = d.kits.map(k => {
+    const hash = joaat(k.name), group = (/^([a-z]+)_/.exec(k.name) || [, 'other'])[1];
+    return { name: k.name, group, archive: k.archive || '', kind: '', parts: [], count: 0, arch: null, info: null, extra: k, hash,
+      hay: `${k.name} 0x${hex8(hash)} ${hash}`.toLowerCase() };
+  });
+  return { groups: [...new Set(rows.map(r => r.group))].sort(), rows };
+}
+function loadObjects(d) {
+  const rows = d.objects.map(o => {
+    const hash = joaat(o.name), lods = o.lods || [];
+    return { name: o.name, group: o.group, archive: o.archive || '', kind: o.kind || '', parts: lods, count: lods.length, arch: o.archetype || null, info: null, hash,
+      hay: `${o.name} 0x${hex8(hash)} ${hash} ${lods.join(' ')}`.toLowerCase() };
+  });
+  return { groups: [...new Set(rows.map(r => r.group))].sort(), rows };
+}
+function loadAnimations(d) {
+  const rows = d.dictionaries.map(a => {
+    const hash = joaat(a.name);
+    return { name: a.name, group: a.folder, folder: a.folder, archive: a.archive || '', kind: '', parts: [], count: a.clips || 0, arch: null, info: null, hash,
+      hay: `${a.name} 0x${hex8(hash)} ${hash}`.toLowerCase() };
+  });
+  return { groups: [...new Set(rows.map(r => r.group))].sort(), rows };
 }
 // A row known only by its hash goes after the named rows.
 const hashOnly = name => /^(hash_|0x)[0-9a-f]+$/i.test(name);
@@ -1249,7 +1298,9 @@ function loadKind(kind) {
   const K = KINDS[kind];
   return cat.loading[kind] ||= Promise.all([json(fileOf(kind)), K.also ? json(K.also).catch(() => []) : null, K.pics ? json(`data/gta6/pictures/${kind}.json`).catch(() => []) : []])
     .then(([d, also, pics]) => {
-      const c = (K.load || catalogueRows)(d, also), shot = new Map(pics.map((name, at) => [name, at]));
+      const c = K.load(d, also), shot = new Map(pics.map((name, at) => [name, at]));
+      if (K.note && !c.note) c.note = K.note;
+      if (!c.sources && !K.src) c.sources = [{ label: 'vi-data', url: VI_DATA_REPO }];
       for (const r of c.rows) { r.at = shot.get(r.name.toLowerCase()); r.pic = r.at !== undefined; }
       c.rows.sort((a, b) => hashOnly(a.name) - hashOnly(b.name) || b.pic - a.pic); // named before hashes, pictured first
       return cat.cache[kind] = c; })
@@ -1258,12 +1309,15 @@ function loadKind(kind) {
 // Entry names accepted since the lists were built: [{ hash, name, by, date }]. The page works without them.
 const acceptedNames = () => json('data/gta6/names.json').then(l => Array.isArray(l) ? l : []).catch(() => []);
 
-// scripts.json: { build, note, programs: [[hash, name, archive, bytes, functions, [[native hash, calls]]]] }
+// scripts.json: { build, programs: [{ hash, name, path, size, functions, natives: { hash: calls } }] }
 function loadScripts(d) {
   const folder = path => path.slice(0, path.lastIndexOf('/')); // the nested archive that holds the program
-  const groups = [...new Set(d.programs.map(p => folder(p[2])))].sort(), gi = new Map(groups.map((g, i) => [g, i]));
-  return { note: d.note, groups, rows: d.programs.map(([hash, name, archive, size, fns, nat]) => ({ name: name || hash, hashText: hash, group: folder(archive), path: archive, gi: gi.get(folder(archive)), parts: [], count: nat.length, size, fns,
-    natives: nat.slice().sort((a, b) => b[1] - a[1]), calls: nat.reduce((s, n) => s + n[1], 0), hay: `${name} ${hash} ${parseInt(hash, 16)}`.toLowerCase() })) };
+  const groups = [...new Set(d.programs.map(p => folder(p.path)))].sort();
+  return { groups, rows: d.programs.map(p => {
+    const nat = Object.entries(p.natives || {}).sort((a, b) => b[1] - a[1]);
+    return { name: p.name || p.hash, hashText: p.hash, group: folder(p.path), path: p.path, parts: [], count: nat.length, size: p.size, fns: p.functions,
+      natives: nat, calls: nat.reduce((s, n) => s + n[1], 0), hay: `${p.name || ''} ${p.hash} ${parseInt(p.hash, 16)}`.toLowerCase() };
+  }) };
 }
 function scriptFacts(r) { return { 'Program hash': r.hashText, Name: r.name === r.hashText ? 'Not known yet' : r.name, Path: r.path, Size: fmt(r.size) + ' bytes', Functions: fmt(r.fns), 'Natives used': fmt(r.count), 'Native calls': fmt(r.calls) }; }
 const nativeLabel = h => { const n = byHash.get(h); return n ? `${n.ns}::${n.name}` : h; };
@@ -1355,11 +1409,13 @@ function parserOverview(d) {
     el('p', { className: 'hint', style: 'padding: 0 22px 20px; font-size: 13px' }, 'Pick a structure or enum to read its members. ', el('kbd', {}, '/'), ' searches names, hashes and member names; ', el('kbd', {}, '↑'), ' ', el('kbd', {}, '↓'), ' move through the list.')];
 }
 
-// unnamed.json: { note, total, named, groups, rows: [[hash, group, kind]] }, less the names accepted since it was built.
+// unnamed.json: { build, total_entries, named_entries, unnamed_entries, folders: { folder: [{ hash, kind }] } }, less accepted names.
 function loadUnnamed(d, accepted) {
-  const done = new Set((accepted || []).map(a => a.hash)), rows = d.rows.filter(r => !done.has(r[0]));
-  return { note: d.note, total: d.total, named: d.named, groups: d.groups, set: new Set(rows.map(r => r[0])),
-    rows: rows.map(([hash, gi, kind]) => ({ name: hash, hashText: hash, group: d.groups[gi], gi, kind: kind || '', parts: [], count: 0, hay: `${hash} ${d.groups[gi]} ${kind || ''}`.toLowerCase() })) };
+  const done = new Set((accepted || []).map(a => a.hash)), groups = Object.keys(d.folders), rows = [];
+  for (const group of groups) for (const entry of d.folders[group]) if (!done.has(entry.hash)) {
+    rows.push({ name: entry.hash, hashText: entry.hash, group, kind: entry.kind || '', parts: [], count: 0, hay: `${entry.hash} ${group} ${entry.kind || ''}`.toLowerCase() });
+  }
+  return { total: d.total_entries, named: d.named_entries, groups, set: new Set(rows.map(r => r.hashText)), rows };
 }
 const hex16 = n => '0x' + n.toString(16).toUpperCase().padStart(16, '0');
 const entryIssueUrl = names => `${REPO}/issues/new?` + new URLSearchParams({ template: 'entry-name.yml', title: names.length === 1 ? 'Name for ' + names[0] : `${names.length} file names`, names: names.join('\n') });
@@ -1374,36 +1430,44 @@ function nameIt(r) {
   return [el('div', { className: 'near' }, el('h3', {}, 'Name it'), el('p', {}, 'The game stores this file by the 64-bit hash of its lower-case name. A name whose hash matches is the right one, and is accepted automatically.'), input, out, el('div', { className: 'gets', style: 'margin-top: 8px' }, go))];
 }
 
-// The per-row extras of a model kind, from data/gta6/<more>.json: statistics, slots with their options, liveries.
+// The per-row extras of a model kind, already carried by vi-data's vehicles.json, weapons.json and peds.json.
 const partLink = name => el('a', { href: searchUrl(name), title: 'Every weapon that takes this part' }, name);
-const STAT_TITLES = { 'vehicle-info': 'Vehicle data', 'weapon-parts': 'Statistics', 'ped-variations': 'Facts' };
 function moreBox(kind, r) {
-  const file = KINDS[kind].more, box = el('div', {});
-  json(`data/gta6/${file}.json`).then(d => {
-    const e = (d.weapons || d.vehicles || d.kits || {})[r.name];
-    if (!e) return;
-    const stats = Array.isArray(e) ? e : e.stats || e.facts || [];
-    const cell = v => v instanceof Node ? v : Array.isArray(v) ? v.join(', ') : String(v);
-    const table = (head, rows) => el('table', { className: 'cliplist l' }, el('tr', {}, ...head.map((h, i) => el('th', { className: i && i === head.length - 1 && head.length === 2 ? 'r' : '' }, h))),
-      ...rows.map(c => el('tr', {}, ...c.map((v, i) => el('td', { className: i && i === c.length - 1 && c.length === 2 ? 'r' : '' }, cell(v))))));
-    // a weapon slot's options are parts, each a link to the weapons that fit it
-    const slotRows = (e.slots || []).map(s => Array.isArray(s[1]) ? [s[0], el('div', { className: 'partlist', style: 'margin: 0' }, ...[...new Set(s[1].map(o => Array.isArray(o) ? o[0] : o))].map(partLink))] : s);
-    const chips = (title, list) => list?.length ? [el('div', { className: 'near' }, el('h3', {}, `${title} (${fmt(list.length)})`), el('div', { className: 'partlist' }, ...list.map(x => el('span', {}, String(x)))))] : [];
-    // named fields in sections (a vehicle's performance first), the fields known only by hash folded away
-    const named = stats.filter(s => !/0x[0-9A-F]{8}/i.test(s[0])), hashed = stats.filter(s => /0x[0-9A-F]{8}/i.test(s[0]));
-    const sections = file === 'vehicle-info' ? ['performance', 'handling', 'model'].map(sec => [sec[0].toUpperCase() + sec.slice(1), named.filter(s => s[0].startsWith(sec + '.')).map(([k, v]) => [k.slice(sec.length + 1), v])])
-      : [[STAT_TITLES[file] || 'Data', named]];
-    const fold = (title, rows, open) => el('details', { className: 'fold', open }, el('summary', {}, title, el('small', {}, fmt(rows.length))), table(['Field', 'Value'], rows));
-    box.replaceChildren(
-      ...(slotRows.length ? [el('div', { className: 'near' }, el('h3', {}, `Slots (${fmt(slotRows.length)})`), table(slotRows[0].length === 2 ? ['Slot', 'Options'] : ['Slot', 'Parts', 'Variants', 'Names'].slice(0, slotRows[0].length), slotRows))] : []),
-      ...chips('Liveries', e.liveries), ...chips('Engravings', e.engravings),
-      ...sections.filter(s => s[1].length).map(([title, rows], i) => fold(title, rows, i === 0)),
-      ...(hashed.length ? [fold('Fields without a name yet', hashed, false)] : []),
-      ...(stats.length ? [el('p', { className: 'note' }, 'As the game states them.')] : []));
-  }).catch(() => {});
-  return box;
+  const e = r.extra;
+  if (!e) return el('div', {});
+  const cell = v => v instanceof Node ? v : Array.isArray(v) ? v.join(', ') : String(v);
+  const table = (head, rows) => el('table', { className: 'cliplist l' }, el('tr', {}, ...head.map((h, i) => el('th', { className: i && i === head.length - 1 && head.length === 2 ? 'r' : '' }, h))),
+    ...rows.map(c => el('tr', {}, ...c.map((v, i) => el('td', { className: i && i === c.length - 1 && c.length === 2 ? 'r' : '' }, cell(v))))));
+  const isHashed = k => /0x[0-9A-F]{8}/i.test(k);
+  let slotHead = [], slotRows = [], sections = [], hashed = [];
+  if (kind === 'vehicles') {
+    for (const sec of ['performance', 'handling', 'model']) {
+      const entries = Object.entries(e[sec] || {});
+      sections.push([sec[0].toUpperCase() + sec.slice(1), entries.filter(([k]) => !isHashed(k))]);
+      hashed.push(...entries.filter(([k]) => isHashed(k)).map(([k, v]) => [`${sec}.${k}`, v]));
+    }
+  } else if (kind === 'weapons') {
+    slotHead = ['Slot', 'Options'];
+    slotRows = Object.entries(e.slots || {}).map(([slot, opts]) => [slot, el('div', { className: 'partlist', style: 'margin: 0' }, ...[...new Set(opts.map(o => o.model))].map(partLink))]);
+    const stats = Object.entries(e.stats || {});
+    sections = [['Statistics', stats.filter(([k]) => !isHashed(k))]];
+    hashed = stats.filter(([k]) => isHashed(k));
+  } else if (kind === 'peds') {
+    slotHead = ['Slot', 'Parts', 'Variants', 'Names'];
+    slotRows = Object.entries(e.slots || {}).map(([slot, s]) => [slot, s.parts.length, s.variants, s.parts]);
+    const facts = [...(e.characters != null ? [['characters', e.characters]] : []), ...Object.entries(e.tags || {}).map(([k, v]) => [k, v.join(', ')])];
+    sections = [['Facts', facts.filter(([k]) => !isHashed(k))]];
+    hashed = facts.filter(([k]) => isHashed(k));
+  }
+  const fold = (title, rows, open) => el('details', { className: 'fold', open }, el('summary', {}, title, el('small', {}, fmt(rows.length))), table(['Field', 'Value'], rows));
+  const hasStats = sections.some(s => s[1].length) || hashed.length;
+  return el('div', {},
+    ...(slotRows.length ? [el('div', { className: 'near' }, el('h3', {}, `Slots (${fmt(slotRows.length)})`), table(slotHead, slotRows))] : []),
+    ...sections.filter(s => s[1].length).map(([title, rows], i) => fold(title, rows, i === 0)),
+    ...(hashed.length ? [fold('Fields without a name yet', hashed, false)] : []),
+    ...(hasStats ? [el('p', { className: 'note' }, 'As the game states them.')] : []));
 }
-const ASSET_TYPES = ['not set', 'fragment', 'drawable', 'drawable dictionary'];
+const ASSET_LABELS = { uninitialized: 'not set', fragment: 'fragment', drawable: 'drawable', drawable_dictionary: 'drawable dictionary' };
 const hex8 = h => h.toString(16).toUpperCase().padStart(8, '0');
 // A model's picture; one that was not made is taken out of the page.
 // A picture fades in once loaded and takes the place of the kind's icon behind it.
@@ -1541,17 +1605,18 @@ function drawModel(kind, r, p) {
     return;
   }
   const hash64 = '0x' + murmur64(r.name).toString(16).toUpperCase().padStart(16, '0'), path = K.path + (K.flat ? '' : r.group + '/') + r.name;
-  const a = r.arch, xyz = at => `${a[at]}, ${a[at + 1]}, ${a[at + 2]}`, size = a && [5, 6, 7].map(i => +(a[i] - a[i - 3]).toFixed(3)).join(' × ');
+  const a = r.arch, xyz = v => `${v[0]}, ${v[1]}, ${v[2]}`, size = a && [0, 1, 2].map(i => +(a.bb_max[i] - a.bb_min[i]).toFixed(3)).join(' × ');
   const bare = !!r.info?.weapon && !r.kind;
   const groupLink = el('a', { className: 'who', href: sectionUrl(kind, '', new URLSearchParams({ g: r.group })), title: `Every row of this ${K.group.toLowerCase()}` }, K.label(r.group));
   const facts = { ...(r.info?.weapon ? { 'Weapon hash': r.info.weapon } : {}), ...(bare ? {} : { 'Joaat hash': '0x' + hex8(r.hash), Unsigned: r.hash, Signed: r.hash | 0, '64-bit name hash': hash64 }), ...(r.info?.clip ? { 'Clip size': r.info.clip } : {}), ...(r.info?.loadouts ? { Loadouts: r.info.loadouts } : {}), ...(r.info?.game ? { 'Game name': r.info.game } : {}), ...(r.info?.type ? { Type: r.info.type } : {}), ...(r.info?.handling ? { Handling: r.info.handling } : {}), [K.group]: groupLink, ...(K.noPath || bare ? {} : { Path: path }), ...(r.archive && !bare ? { Archive: r.archive } : {}), ...(r.kind ? { 'File kind': r.kind } : {}),
-    ...(a ? { 'LOD distance': a[0], 'HD texture distance': a[1], 'Box min': xyz(2), 'Box max': xyz(5), 'Size (x × y × z)': size, 'Sphere radius': a[8], Flags: '0x' + hex8(a[9]), 'Asset type': ASSET_TYPES[a[10]] } : {}) };
+    ...(a ? { 'LOD distance': a.lod_dist, 'HD texture distance': a.hd_texture_dist, 'Box min': xyz(a.bb_min), 'Box max': xyz(a.bb_max), 'Size (x × y × z)': size, 'Sphere radius': a.bs_radius, Flags: '0x' + hex8(a.flags), 'Asset type': ASSET_LABELS[a.asset_type] || a.asset_type } : {}) };
   const clipBox = kind === 'animations' && r.count ? el('div', { className: 'near' }, el('h3', {}, `Clips (${fmt(r.count)})`), el('p', {}, 'Loading the clips.')) : null;
   if (clipBox) {
-    cat.clips[r.gi] ||= fetch(`data/gta6/clips/${r.gi}.json`).then(res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); });
-    cat.clips[r.gi].then(all => clipBox.lastChild.replaceWith(el('table', { className: 'cliplist' }, el('tr', {}, el('th', {}, 'Clip'), el('th', {}, 'Seconds'), el('th', {}, 'Frames')),
-      ...(all[r.name] || []).slice().sort((x, y) => x[0].localeCompare(y[0])).map(c => el('tr', {}, el('td', {}, c[0]), el('td', {}, c[1] ? String(c[1]) : ''), el('td', {}, c[2] ? String(c[2]) : ''))))))
-      .catch(e => { cat.clips[r.gi] = null; clipBox.lastChild.textContent = `The clips did not load (${e.message}). Pick the row again to retry.`; });
+    const folder = r.folder;
+    cat.clips[folder] ||= fetch(`${VI_DATA}clips/${folder}.json`).then(res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); });
+    cat.clips[folder].then(all => clipBox.lastChild.replaceWith(el('table', { className: 'cliplist' }, el('tr', {}, el('th', {}, 'Clip'), el('th', {}, 'Seconds'), el('th', {}, 'Frames')),
+      ...(all[r.name] || []).slice().sort((x, y) => x.name.localeCompare(y.name)).map(c => el('tr', {}, el('td', {}, c.name), el('td', {}, c.duration ? String(c.duration) : ''), el('td', {}, c.frames ? String(c.frames) : ''))))))
+      .catch(e => { cat.clips[folder] = null; clipBox.lastChild.textContent = `The clips did not load (${e.message}). Pick the row again to retry.`; });
   }
   if (K.pics) { delete facts[K.group]; delete facts['File kind']; if (facts['Game name'] === r.name) delete facts['Game name']; } // the group and kind are tags under the name
   const COPIED = new Set(['Weapon hash', 'Joaat hash', 'Unsigned', 'Signed', '64-bit name hash', 'Path', 'Archive']);
@@ -1560,7 +1625,7 @@ function drawModel(kind, r, p) {
       ...(r.kind ? [el('span', { className: 'tag' }, r.kind)] : []), ...(K.counted && r.count ? [el('span', { className: 'tag' }, plural(r.count, K.parts.toLowerCase()))] : []))] : []),
     el('dl', { className: 'facts' }, ...Object.entries(facts).flatMap(([k, v]) => [el('dt', {}, k), el('dd', COPIED.has(k) ? { className: 'cp', title: 'Click to copy' } : {}, v instanceof Node ? v : String(v))])),
     el('div', { className: 'gets' }, copy('Copy name', r.name), ...(K.pics ? [] : [copy('Copy hash', '0x' + hex8(r.hash)), copy('Copy 64-bit hash', hash64)]), ...(K.noPath || bare ? [] : [copy('Copy path', path)]), copy('Copy link', link)),
-    ...(K.more ? [moreBox(kind, r)] : []),
+    ...(r.extra ? [moreBox(kind, r)] : []),
     ...(r.parts.length ? [el('div', { className: 'near' }, el('h3', {}, `${K.parts} (${fmt(r.parts.length)})`), el('div', { className: 'partlist' }, ...r.parts.map(part => kind === 'weapons' ? partLink(part) : el('span', {}, part))))] : []),
     ...(clipBox ? [clipBox] : [])];
   $('cdetail').replaceChildren(el('a', { id: 'cclose', className: 'close', href: sectionUrl(kind, '', p), ariaLabel: 'Close' }, icon('close')),
@@ -1712,6 +1777,16 @@ function selftest() {
   const diff = compareTables({ a: { label: 'A' }, b: { label: 'B' }, summary: [['x', 1, 2]], kinds: [['k', 1, null]], archives: [], only: { a: ['p'], b: [] }, onlyCount: { a: 3, b: 0 } });
   console.assert(diff.tables.map(t => t.id).join() === 'summary,kinds,only-a' && diff.tables[1].rows[0].join() === 'k,1,—,−1' && diff.tables[2].note.startsWith('3 files'), 'build comparison tables');
   console.assert(plural(1, 'parts') === '1 part' && plural(2, 'parts') === '2 parts' && shortGroup('roadside/am_benches') === 'benches' && shortGroup('commercial/am_shop_grocery') === 'shop grocery', 'card captions');
+  const lv = loadVehicles({ vehicles: [{ name: 'airbus', archive: 'levels.rpf', kind: 'fragment', parts: ['p1'], model: { vehicleClass: 'VC_SERVICE', type: 'VEHICLE_TYPE_CAR', gameName: 'airbus', handlingId: 'airbus' }, handling: {}, performance: null }] });
+  console.assert(lv.rows[0].group === 'service' && lv.rows[0].info.type === 'car' && lv.rows[0].count === 1, 'vehicles loader');
+  const lw = loadWeapons({ weapons: [{ name: null, hash: '0x018F98F8', group: 'unarmed', archive: 'data.rpf', kind: null, loadouts: 1, parts: [], slots: { Root: [{ model: 'm1', condition: null, material_id: null }] }, stats: { 'ClipInfos.Size': 12 } }] });
+  console.assert(lw.rows[0].name === 'hash_018F98F8' && lw.rows[0].info.clip === '12' && lw.rows[0].hay.includes('m1'), 'weapons loader');
+  const lp = loadPeds({ kits: [{ name: 'a_f_test', archive: 'packs.rpf', characters: 5, tags: { age: ['young'] }, slots: {} }] });
+  console.assert(lp.rows[0].group === 'a', 'peds loader');
+  const ls = loadScripts({ programs: [{ hash: '0x1', name: null, path: 'a/b/c', size: 10, functions: 2, natives: { '0xAA': 3, '0xBB': 7 } }] });
+  console.assert(ls.rows[0].name === '0x1' && ls.rows[0].calls === 10 && ls.rows[0].natives[0][0] === '0xBB', 'scripts loader');
+  const lu = loadUnnamed({ total_entries: 10, named_entries: 8, unnamed_entries: 2, folders: { f: [{ hash: '0x1', kind: 'file' }, { hash: '0x2', kind: 'file' }] } }, [{ hash: '0x1' }]);
+  console.assert(lu.rows.length === 1 && lu.rows[0].name === '0x2', 'unnamed loader');
   console.log('selftest done');
 }
 </script>

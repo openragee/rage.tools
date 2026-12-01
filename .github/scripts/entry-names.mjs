@@ -2,19 +2,19 @@
 //   node entry-names.mjs pr <merged names.json> <author> <changed-files list>
 //   node entry-names.mjs issue <issue body file> <author>      appends the names that are accepted
 //   node entry-names.mjs selftest
-// A name is accepted when the game's 64-bit hash of it is an entry data/gta6/unnamed.json lists and nobody has named yet:
+// A name is accepted when the game's 64-bit hash of it is an entry ragetools/vi-data's unnamed.json lists and nobody has named yet:
 // the hash is the proof, so no person reviews it. Prints the comment to post, and exits 0 when something is accepted, 1 when not.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { murmur64, hex64 } from '../../scripts/hashes.mjs';
 
-const LIST = 'data/gta6/names.json', UNNAMED = 'data/gta6/unnamed.json';
+const LIST = 'data/gta6/names.json', UNNAMED = 'https://raw.githubusercontent.com/ragetools/vi-data/main/unnamed.json';
 const HASH = /^0x[0-9A-F]{16}$/, NAME = /^[a-z0-9_@.+\-[\]]{1,200}$/, DATE = /^\d{4}-\d{2}-\d{2}$/;
 const KEYS = ['hash', 'name', 'by', 'date'];
 const MAX_NEW = 500, MAX_BYTES = 1_000_000;
 
 export const hashOf = name => '0x' + hex64(murmur64(name));
-export const unnamedHashes = json => new Set(json.rows.map(r => r[0]));
+export const unnamedHashes = json => new Set(Object.values(json.folders || {}).flatMap(entries => entries.map(e => e.hash)));
 
 // The problem with one entry, or null when it can be accepted.
 export function problemWith(entry, unnamed, taken, author) {
@@ -83,9 +83,11 @@ const table = list => ['| Hash | Name | Credit |', '|---|---|---|', ...list.map(
 const read = (path, submitted = false) => { const text = readFileSync(path, 'utf8'); if (submitted && text.length > MAX_BYTES) throw new Error(path + ' is too large'); return text; };
 const listOf = () => { try { return JSON.parse(read(LIST)); } catch (e) { if (e.code === 'ENOENT') return []; throw e; } };
 
-function main([mode, file, author, changed]) {
+async function main([mode, file, author, changed]) {
   if (mode === 'selftest') return selftest();
-  const unnamed = unnamedHashes(JSON.parse(read(UNNAMED))), base = listOf();
+  const response = await fetch(UNNAMED);
+  if (!response.ok) throw new Error(`${UNNAMED}: HTTP ${response.status}`);
+  const unnamed = unnamedHashes(await response.json()), base = listOf();
   if (mode === 'pr') {
     const others = read(changed).split('\n').map(s => s.trim()).filter(s => s && s !== LIST);
     const { problems, added } = others.length
@@ -138,4 +140,4 @@ function selftest() {
   return process.exitCode || 0;
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) process.exitCode = main(process.argv.slice(2));
+if (process.argv[1] === fileURLToPath(import.meta.url)) process.exitCode = await main(process.argv.slice(2));

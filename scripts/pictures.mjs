@@ -8,15 +8,31 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 const run = promisify(execFile);
 
+const VI_DATA = process.argv[2] || 'https://raw.githubusercontent.com/ragetools/vi-data/main';
 const SIDE = 8, CELLS = SIDE * SIDE, PIXELS = 192;
 const hashOnly = name => /^(hash_|0x)[0-9a-f]+$/i.test(name);
+const loadDump = async kind => {
+  if (/^https?:\/\//.test(VI_DATA)) {
+    const res = await fetch(`${VI_DATA}/${kind}.json`);
+    return res.ok ? res.json() : null;
+  }
+  const file = `${VI_DATA}/${kind}.json`;
+  return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null;
+};
+const dumpNames = (kind, doc) => {
+  if (!doc) return [];
+  if (kind === 'vehicles') return (doc.vehicles || []).map(v => v.name.toLowerCase());
+  if (kind === 'weapons') return (doc.weapons || []).map(w => (w.name || 'hash_' + w.hash.slice(2)).toLowerCase());
+  if (kind === 'peds') return (doc.kits || []).map(k => k.name.toLowerCase());
+  if (kind === 'objects') return (doc.objects || []).map(o => o.name.toLowerCase());
+  return [];
+};
 
 mkdirSync('data/gta6/pictures', { recursive: true });
 for (const kind of readdirSync('img/gta6').filter(k => k !== 'sheets')) {
   const have = new Set(readdirSync(`img/gta6/${kind}`).filter(f => f.endsWith('.webp')).map(f => f.slice(0, -5)));
-  // The page's order: the data file's rows, the ones known only by a hash last. A picture of no row goes after them.
-  const file = `data/gta6/${kind}.json`;
-  const rows = existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')).rows || []).map(r => String(r[0]).toLowerCase()) : [];
+  // The page's order: the data file's entries, the ones known only by a hash last. A picture of no row goes after them.
+  const rows = dumpNames(kind, await loadDump(kind));
   const listed = [...new Set(rows)].filter(n => have.has(n));
   const names = [...listed.filter(n => !hashOnly(n)), ...listed.filter(hashOnly)];
   const seen = new Set(names);

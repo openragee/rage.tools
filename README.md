@@ -10,11 +10,11 @@ Open a native on the site and press "Suggest a name", or open an issue here with
 
 ## How the site is built
 
-It is a static site: `index.html` and the files under `data/`. There is no build step and no backend. The natives and the parser schema are read straight from [ragetools/vi-natives](https://github.com/ragetools/vi-natives) through raw.githubusercontent.com: `natives.json` from its `dist` branch, which its CI rebuilds from the Markdown files on every push to `main`, and `structs/latest.json` and `enums/latest.json` from `main`, symlinks to the latest build's files that the site follows. A change merged there shows on the site once that build has run.
+It is a static site: `index.html` and the files under `data/`. There is no build step and no backend. The natives and the parser schema are read straight from [ragetools/vi-natives](https://github.com/ragetools/vi-natives) through raw.githubusercontent.com (`natives.json` from its `dist` branch, and `structs/latest.json` and `enums/latest.json` from `main`), and the GTA VI game data dumps (vehicles, weapons, peds, objects, animations, clips, scripts and unnamed archive entries) are read straight from [ragetools/vi-data](https://github.com/ragetools/vi-data). Site-only assets and indexes (accepted submissions, research progress, build comparisons, hash lookup shards and picture indexes) stay under `data/gta6/`.
 
 - Serve the folder with any static host. Opening `index.html` from disk does not work, because the page fetches its data.
 - `data/gta6/handlers.tsv` adds how many scripts call each native.
-- `data/gta6/contributions.json` holds the accepted submissions. The site lays them over the research list.
+- `data/gta6/contributions.json` and `data/gta6/names.json` hold accepted community submissions. The site lays them over the upstream lists.
 - `index.html?selftest` runs the page's checks and reports failures in the console.
 - [PRODUCT.md](PRODUCT.md) says who the site is for and what must stay true; [DESIGN.md](DESIGN.md) describes its look.
 
