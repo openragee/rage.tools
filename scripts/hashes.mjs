@@ -6,7 +6,7 @@
 // schema from ragetools/vi-natives: natives.json from its dist branch, structs/latest.json and enums/latest.json from main.
 // Each shard is { "<HEX>": [[name, kind], ...] }: kind is entry (64-bit name hash of an archive leaf), model (joaat of
 // a catalogue name), native, script (joaat of a program name), parser, or joaat (joaat of a named leaf's stem).
-import { createReadStream, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createReadStream, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -84,7 +84,30 @@ async function main([treeFile, programFile, resolvedFile, nativesFile, structsFi
     if (m.vehicleClass && !/^0x/i.test(m.vehicleClass)) add(hex32(joaat(m.vehicleClass, true)), m.vehicleClass, 'parser');
     for (const f of ['vehicleMakeName', 'gameName', 'handlingId'])
       if (m[f] && typeof m[f] === 'string' && !/^0x/i.test(m[f])) add(hex32(joaat(m[f])), m[f], 'joaat');
+    if (v.handling?.ParentName && !/^0x/i.test(v.handling.ParentName)) add(hex32(joaat(v.handling.ParentName)), v.handling.ParentName, 'joaat');
   }
+  const worldLists = [
+    ['locations', d => d.locations.map(x => x.name), 'location'],
+    ['interiors', d => d.interiors.map(x => x.name), 'interior'],
+    ['weather', d => d.weathers.map(x => x.name), 'weather'],
+    ['timecycles', d => d.modifiers.map(x => x.name), 'timecycle'],
+    ['explosions', d => d.explosions.map(x => x.tag), 'explosion'],
+    ['ptfx', d => d.assets.map(x => x.name), 'ptfx'],
+  ];
+  for (const [file, namesOf, kind] of worldLists) {
+    const p = join(viDataDir, file + '.json');
+    if (!existsSync(p)) continue;
+    for (const name of namesOf(JSON.parse(readFileSync(p, 'utf8'))))
+      if (name && !/^(0x|hash_)/i.test(name)) add(hex32(joaat(name)), name, kind);
+  }
+  const ptfxPath = join(viDataDir, 'ptfx.json');
+  if (existsSync(ptfxPath))
+    for (const a of JSON.parse(readFileSync(ptfxPath, 'utf8')).assets)
+      for (const fx of (a.effects || [])) if (fx.name && !/^(0x|hash_)/i.test(fx.name)) add(hex32(joaat(fx.name)), fx.name, 'joaat');
+  for (const k of JSON.parse(readFileSync(join(viDataDir, 'peds.json'), 'utf8')).kits)
+    for (const tk of Object.keys(k.tags || {})) if (!/^(0x|hash_)/i.test(tk)) add(hex32(joaat(tk)), tk, 'joaat');
+  for (const p of JSON.parse(readFileSync(join(viDataDir, 'scripts.json'), 'utf8')).programs)
+    if (p.name && !/^(0x|hash_)/i.test(p.name)) add(hex32(joaat(p.name)), p.name, 'script');
 
   const natives = JSON.parse(readFileSync(nativesFile, 'utf8'));
   for (const [space, group] of Object.entries(natives)) if (group && typeof group === 'object')
