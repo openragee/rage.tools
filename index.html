@@ -988,9 +988,9 @@ function asHash(s) {
   if (n < 0n) { if (n < -(1n << 31n)) return null; n += 1n << 32n; }
   return n < 1n << 64n ? n.toString(16).toUpperCase().padStart(n > 0xFFFFFFFFn ? 16 : 8, '0') : null;
 }
-const KIND_LABEL = { entry: 'Archive entry', model: 'Model', native: 'Native', script: 'Script', parser: 'Parser name', joaat: 'Entry name without extension' };
+const KIND_LABEL = { entry: 'Archive entry', model: 'Model', weapon: 'Weapon', native: 'Native', script: 'Script', parser: 'Parser name', joaat: 'Entry name without extension' };
 const KIND_HREF = { native: (name, hex) => nativesUrl('0x' + hex, new URLSearchParams()), script: name => sectionUrl('scripts', name, new URLSearchParams()), parser: name => sectionUrl('parser', name, new URLSearchParams()),
-  model: name => searchUrl(name), entry: name => searchUrl(name.replace(/\.[^.]*$/, '')) };
+  weapon: name => sectionUrl('weapons', name, new URLSearchParams()), model: name => searchUrl(name), entry: name => searchUrl(name.replace(/\.[^.]*$/, '')) };
 // Every name the site knows for a hash: the shard of the hash index, then the natives list.
 async function namesOf(hex) {
   const found = await json(`data/gta6/hashes/${hex.slice(0, 2).toLowerCase()}.json`).then(d => d[hex] || []).catch(() => []);
@@ -1222,7 +1222,7 @@ const KINDS = {
   vehicles: { pics: true, counted: true, title: 'Vehicles', path: '', noPath: true, group: 'Class', parts: 'Parts', label: plain, load: loadVehicles,
     note: 'Every vehicle the game defines, from its own vehicle records.' },
   weapons: { pics: true, counted: true, title: 'Weapons', path: 'models/weapons/', flat: true, group: 'Type', parts: 'Parts', label: plain, load: loadWeapons,
-    note: 'Every weapon the game defines, from its own weapon records, with the parts its first loadout fits.' },
+    note: 'Every weapon the game defines, from its own weapon records, listed by the weapon name hash key used in scripts.' },
   peds: { pics: true, title: 'Peds', path: 'packs/base/data/character_kits_streamed/', flat: true, group: 'Prefix', parts: '', label: plain, load: loadPeds,
     note: 'Each row is a character kit, the set of parts a ped is built from. 1,643 kits have no name yet and are left out.' },
   objects: { pics: true, title: 'Objects', path: 'levels/americas/props/', group: 'Set', parts: 'Detail levels', label: plain, load: loadObjects },
@@ -1260,11 +1260,12 @@ function loadVehicles(d) {
 function loadWeapons(d) {
   const rows = d.weapons.map(w => {
     const name = w.name || ('hash_' + w.hash.slice(2)), hash = joaat(name), parts = w.parts || [];
+    const model = w.model || '', modelHash = model ? '0x' + hex8(joaat(model)) : '';
     const opts = Object.values(w.slots || {}).flatMap(l => l.map(o => o.model)).join(' ');
     const clip = w.stats?.['ClipInfos.Size'] != null ? String(w.stats['ClipInfos.Size']) : '';
-    const info = { weapon: w.hash, clip, loadouts: w.loadouts };
+    const info = { weapon: w.hash, model, modelHash, clip, loadouts: w.loadouts };
     return { name, group: w.group, archive: w.archive || '', kind: w.kind || '', parts, count: parts.length, arch: null, info, extra: w, hash,
-      hay: `${name} ${w.hash} 0x${hex8(hash)} ${hash} ${parts.join(' ')} ${opts}`.toLowerCase() };
+      hay: `${name} ${model} ${w.hash} 0x${hex8(hash)} ${hash} ${hash | 0} ${modelHash} ${parts.join(' ')} ${opts}`.toLowerCase() };
   });
   return { groups: [...new Set(rows.map(r => r.group))].sort(), rows };
 }
@@ -1604,12 +1605,16 @@ function drawModel(kind, r, p) {
     $('cdetail').scrollTop = 0;
     return;
   }
-  const hash64 = '0x' + murmur64(r.name).toString(16).toUpperCase().padStart(16, '0'), path = K.path + (K.flat ? '' : r.group + '/') + r.name;
+  const isWeapon = kind === 'weapons';
+  const hash64 = '0x' + murmur64(r.name).toString(16).toUpperCase().padStart(16, '0');
+  const path = isWeapon ? (r.info?.model && r.kind ? K.path + r.info.model : '') : K.path + (K.flat ? '' : r.group + '/') + r.name;
   const a = r.arch, xyz = v => `${v[0]}, ${v[1]}, ${v[2]}`, size = a && [0, 1, 2].map(i => +(a.bb_max[i] - a.bb_min[i]).toFixed(3)).join(' × ');
-  const bare = !!r.info?.weapon && !r.kind;
+  const bare = isWeapon && !r.kind;
   const groupLink = el('a', { className: 'who', href: sectionUrl(kind, '', new URLSearchParams({ g: r.group })), title: `Every row of this ${K.group.toLowerCase()}` }, K.label(r.group));
-  const facts = { ...(r.info?.weapon ? { 'Weapon hash': r.info.weapon } : {}), ...(bare ? {} : { 'Joaat hash': '0x' + hex8(r.hash), Unsigned: r.hash, Signed: r.hash | 0, '64-bit name hash': hash64 }), ...(r.info?.clip ? { 'Clip size': r.info.clip } : {}), ...(r.info?.loadouts ? { Loadouts: r.info.loadouts } : {}), ...(r.info?.game ? { 'Game name': r.info.game } : {}), ...(r.info?.type ? { Type: r.info.type } : {}), ...(r.info?.handling ? { Handling: r.info.handling } : {}), [K.group]: groupLink, ...(K.noPath || bare ? {} : { Path: path }), ...(r.archive && !bare ? { Archive: r.archive } : {}), ...(r.kind ? { 'File kind': r.kind } : {}),
-    ...(a ? { 'LOD distance': a.lod_dist, 'HD texture distance': a.hd_texture_dist, 'Box min': xyz(a.bb_min), 'Box max': xyz(a.bb_max), 'Size (x × y × z)': size, 'Sphere radius': a.bs_radius, Flags: '0x' + hex8(a.flags), 'Asset type': ASSET_LABELS[a.asset_type] || a.asset_type } : {}) };
+  const facts = isWeapon
+    ? { 'Weapon hash': r.info.weapon, Unsigned: r.hash, Signed: r.hash | 0, ...(r.info.model ? { Model: r.info.model, 'Model hash': r.info.modelHash } : {}), ...(r.info.clip ? { 'Clip size': r.info.clip } : {}), ...(r.info.loadouts ? { Loadouts: r.info.loadouts } : {}), [K.group]: groupLink, ...(path ? { Path: path } : {}), ...(r.archive && !bare ? { Archive: r.archive } : {}), ...(r.kind ? { 'File kind': r.kind } : {}) }
+    : { 'Joaat hash': '0x' + hex8(r.hash), Unsigned: r.hash, Signed: r.hash | 0, '64-bit name hash': hash64, ...(r.info?.game ? { 'Game name': r.info.game } : {}), ...(r.info?.type ? { Type: r.info.type } : {}), ...(r.info?.handling ? { Handling: r.info.handling } : {}), [K.group]: groupLink, ...(K.noPath ? {} : { Path: path }), ...(r.archive ? { Archive: r.archive } : {}), ...(r.kind ? { 'File kind': r.kind } : {}),
+      ...(a ? { 'LOD distance': a.lod_dist, 'HD texture distance': a.hd_texture_dist, 'Box min': xyz(a.bb_min), 'Box max': xyz(a.bb_max), 'Size (x × y × z)': size, 'Sphere radius': a.bs_radius, Flags: '0x' + hex8(a.flags), 'Asset type': ASSET_LABELS[a.asset_type] || a.asset_type } : {}) };
   const clipBox = kind === 'animations' && r.count ? el('div', { className: 'near' }, el('h3', {}, `Clips (${fmt(r.count)})`), el('p', {}, 'Loading the clips.')) : null;
   if (clipBox) {
     const folder = r.folder;
@@ -1619,12 +1624,12 @@ function drawModel(kind, r, p) {
       .catch(e => { cat.clips[folder] = null; clipBox.lastChild.textContent = `The clips did not load (${e.message}). Pick the row again to retry.`; });
   }
   if (K.pics) { delete facts[K.group]; delete facts['File kind']; if (facts['Game name'] === r.name) delete facts['Game name']; } // the group and kind are tags under the name
-  const COPIED = new Set(['Weapon hash', 'Joaat hash', 'Unsigned', 'Signed', '64-bit name hash', 'Path', 'Archive']);
+  const COPIED = new Set(['Weapon hash', 'Joaat hash', 'Unsigned', 'Signed', '64-bit name hash', 'Model', 'Model hash', 'Path', 'Archive']);
   const body = [el('h2', {}, r.name),
     ...(K.pics ? [el('div', { className: 'sub' }, el('a', { className: 'tag', href: sectionUrl(kind, '', new URLSearchParams({ g: r.group })), title: `Every row of this ${K.group.toLowerCase()}` }, K.label(r.group)),
       ...(r.kind ? [el('span', { className: 'tag' }, r.kind)] : []), ...(K.counted && r.count ? [el('span', { className: 'tag' }, plural(r.count, K.parts.toLowerCase()))] : []))] : []),
     el('dl', { className: 'facts' }, ...Object.entries(facts).flatMap(([k, v]) => [el('dt', {}, k), el('dd', COPIED.has(k) ? { className: 'cp', title: 'Click to copy' } : {}, v instanceof Node ? v : String(v))])),
-    el('div', { className: 'gets' }, copy('Copy name', r.name), ...(K.pics ? [] : [copy('Copy hash', '0x' + hex8(r.hash)), copy('Copy 64-bit hash', hash64)]), ...(K.noPath || bare ? [] : [copy('Copy path', path)]), copy('Copy link', link)),
+    el('div', { className: 'gets' }, copy('Copy name', r.name), ...(K.pics ? [] : [copy('Copy hash', '0x' + hex8(r.hash)), copy('Copy 64-bit hash', hash64)]), ...(K.noPath || !path ? [] : [copy('Copy path', path)]), copy('Copy link', link)),
     ...(r.extra ? [moreBox(kind, r)] : []),
     ...(r.parts.length ? [el('div', { className: 'near' }, el('h3', {}, `${K.parts} (${fmt(r.parts.length)})`), el('div', { className: 'partlist' }, ...r.parts.map(part => kind === 'weapons' ? partLink(part) : el('span', {}, part))))] : []),
     ...(clipBox ? [clipBox] : [])];
@@ -1779,8 +1784,8 @@ function selftest() {
   console.assert(plural(1, 'parts') === '1 part' && plural(2, 'parts') === '2 parts' && shortGroup('roadside/am_benches') === 'benches' && shortGroup('commercial/am_shop_grocery') === 'shop grocery', 'card captions');
   const lv = loadVehicles({ vehicles: [{ name: 'airbus', archive: 'levels.rpf', kind: 'fragment', parts: ['p1'], model: { vehicleClass: 'VC_SERVICE', type: 'VEHICLE_TYPE_CAR', gameName: 'airbus', handlingId: 'airbus' }, handling: {}, performance: null }] });
   console.assert(lv.rows[0].group === 'service' && lv.rows[0].info.type === 'car' && lv.rows[0].count === 1, 'vehicles loader');
-  const lw = loadWeapons({ weapons: [{ name: null, hash: '0x018F98F8', group: 'unarmed', archive: 'data.rpf', kind: null, loadouts: 1, parts: [], slots: { Root: [{ model: 'm1', condition: null, material_id: null }] }, stats: { 'ClipInfos.Size': 12 } }] });
-  console.assert(lw.rows[0].name === 'hash_018F98F8' && lw.rows[0].info.clip === '12' && lw.rows[0].hay.includes('m1'), 'weapons loader');
+  const lw = loadWeapons({ weapons: [{ name: 'WEAPON_TOOL_FUELCAN', hash: '0x018F98F8', model: 'prop_am_fuel_can_01a', group: 'unarmed', archive: 'data.rpf', kind: null, loadouts: 1, parts: [], slots: { Root: [{ model: 'm1', condition: null, material_id: null }] }, stats: { 'ClipInfos.Size': 12 } }] });
+  console.assert(lw.rows[0].name === 'WEAPON_TOOL_FUELCAN' && lw.rows[0].info.model === 'prop_am_fuel_can_01a' && lw.rows[0].info.clip === '12' && lw.rows[0].hay.includes('m1') && lw.rows[0].hay.includes('prop_am_fuel_can_01a'), 'weapons loader');
   const lp = loadPeds({ kits: [{ name: 'a_f_test', archive: 'packs.rpf', characters: 5, tags: { age: ['young'] }, slots: {} }] });
   console.assert(lp.rows[0].group === 'a', 'peds loader');
   const ls = loadScripts({ programs: [{ hash: '0x1', name: null, path: 'a/b/c', size: 10, functions: 2, natives: { '0xAA': 3, '0xBB': 7 } }] });

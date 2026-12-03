@@ -66,7 +66,7 @@ async function main([treeFile, programFile, resolvedFile, nativesFile, structsFi
 
   const modelLists = [
     ['vehicles', d => d.vehicles.map(v => v.name)],
-    ['weapons', d => d.weapons.map(w => w.name).filter(Boolean)],
+    ['weapons', d => d.weapons.map(w => w.model).filter(Boolean)],
     ['peds', d => d.kits.map(k => k.name)],
     ['objects', d => d.objects.map(o => o.name)],
     ['animations', d => d.dictionaries.map(a => a.name)],
@@ -74,6 +74,8 @@ async function main([treeFile, programFile, resolvedFile, nativesFile, structsFi
   for (const [kind, namesOf] of modelLists)
     for (const name of namesOf(JSON.parse(readFileSync(join(viDataDir, kind + '.json'), 'utf8'))))
       if (!/^hash_/.test(name)) add(hex32(joaat(name)), name, 'model');
+  for (const w of JSON.parse(readFileSync(join(viDataDir, 'weapons.json'), 'utf8')).weapons)
+    if (w.name && !/^hash_/.test(w.name)) add(hex32(joaat(w.name)), w.name, 'weapon');
 
   const natives = JSON.parse(readFileSync(nativesFile, 'utf8'));
   for (const [space, group] of Object.entries(natives)) if (group && typeof group === 'object')
