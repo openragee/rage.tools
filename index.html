@@ -370,7 +370,40 @@ table.cmp-tbl td:first-child { color: var(--dim); white-space: nowrap; width: 1%
 table.cmp-tbl td.numv { font-family: var(--mono); }
 table.cmp-tbl td.best { color: var(--ok); font-weight: 650; }
 .cliplist tr.on td { background: var(--sel); color: var(--accent); font-weight: 600; }
-@media (max-width: 700px) { #cmpbar { left: 12px; right: 12px; bottom: 68px; } }
+#cnote a.who { white-space: nowrap; }
+.rail .more.on { color: var(--accent); }
+.swatch { display: inline-block; width: 14px; height: 14px; border-radius: 4px; border: 1px solid #ffffff28; vertical-align: -2px; flex: none; }
+.swatch-lg { width: 44px; height: 44px; border-radius: 8px; border: 1px solid #ffffff30; flex: none; }
+.swatch-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+.bico { display: inline-block; width: 22px; height: 22px; flex: none; background-size: 1600% 1600%; background-repeat: no-repeat; vertical-align: middle; filter: drop-shadow(0 1px 2px #000a); }
+.bico-lg { width: 52px; height: 52px; background-size: 1600% 1600%; background-repeat: no-repeat; filter: drop-shadow(0 2px 6px #000b); }
+.bico-wrap { display: inline-flex; align-items: center; gap: 8px; }
+/* interactive Leonida map */
+#worldmap { padding: 14px 18px 24px; }
+.mapbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+.mapbar h1 { font-size: 18px; margin-right: 4px; }
+.mapbar .chips { padding-top: 0; mask-image: none; }
+.mapbar .map-acts { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+.mapgrid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 14px; align-items: stretch; }
+.mapstage { position: relative; height: calc(100vh - var(--head) - 108px); min-height: 460px; background: #101216; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; user-select: none; touch-action: none; }
+#mapCanvas { display: block; width: 100%; height: 100%; cursor: grab; }
+#mapCanvas.drag { cursor: grabbing; }
+.maphud { position: absolute; left: 12px; bottom: 12px; display: flex; align-items: center; gap: 10px; padding: 5px 10px; background: #101216d8; border: 1px solid var(--line); border-radius: 7px; font: 12px var(--mono); color: var(--dim); pointer-events: none; }
+.maphud b { color: var(--text); font-weight: 550; }
+.mapzoom { position: absolute; right: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 4px; }
+.mapzoom button { width: 30px; height: 30px; display: grid; place-items: center; background: #171a1fe6; border: 1px solid var(--line); border-radius: 6px; color: var(--text); font: 600 15px var(--mono); }
+.mapzoom button:hover { border-color: var(--accent); color: var(--accent); }
+.mapside { padding: 16px; max-height: calc(100vh - var(--head) - 108px); overflow: auto; scrollbar-width: thin; }
+.mapside h2 { font: 600 16px/1.3 var(--mono); overflow-wrap: anywhere; }
+.mapside .facts { padding: 12px 0; }
+.mapside .facts dd { font-family: var(--mono); }
+.maphits { display: flex; flex-direction: column; margin-top: 8px; border-top: 1px solid var(--line-soft); }
+.maphits button { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--line-soft); display: flex; flex-direction: column; gap: 1px; border-radius: 5px; }
+.maphits button:hover { background: var(--raised); }
+.maphits b { font: 600 13px var(--ui); color: var(--text); }
+.maphits small { font: 11px var(--mono); color: var(--dim); }
+@media (max-width: 1040px) { .mapgrid { grid-template-columns: minmax(0, 1fr); } .mapstage { height: 62vh; min-height: 360px; } .mapside { max-height: none; } }
+@media (max-width: 700px) { #cmpbar { left: 12px; right: 12px; bottom: 68px; } #worldmap { padding: 12px 12px 86px; } }
 .kstats { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 8px; margin-top: 12px; }
 .kstat { border: 1px solid var(--line); border-radius: 7px; padding: 7px 10px; background: var(--bg); min-width: 0; }
 .kstat span { display: block; font-size: 11px; color: var(--dim); }
@@ -518,6 +551,13 @@ table.members tr:hover td { background: var(--raised); }
   <symbol id="i-explosions" viewBox="0 0 24 24"><path d="M12 3l2.2 5.2L19.8 7l-3.4 4.5L21 15l-5.6.5L14 21l-3.3-4.6L5 18l2.5-5L3 9.5l5.6-.7z"/></symbol>
   <symbol id="i-ptfx" viewBox="0 0 24 24"><path d="M12 3v5M12 16v5M3 12h5M16 12h5M5.6 5.6l3.2 3.2M15.2 15.2l3.2 3.2M18.4 5.6l-3.2 3.2M8.8 15.2l-3.2 3.2"/></symbol>
   <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></symbol>
+  <symbol id="i-blips" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol>
+  <symbol id="i-colors" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="9.5" cy="9.5" r="1.2"/><circle cx="14.5" cy="9.5" r="1.2"/><circle cx="9.5" cy="14.5" r="1.2"/><circle cx="14.5" cy="14.5" r="1.2"/></symbol>
+  <symbol id="i-scenarios" viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="2.2"/><path d="M12 8.5v5.5M9 11l3-1.5 3 1.5M9.5 20l2.5-6 2.5 6"/></symbol>
+  <symbol id="i-crimes" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6zM12 8v5M12 16v.5"/></symbol>
+  <symbol id="i-radio" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M7 8l9-4M8 14h4M16 14h.1M16 17h.1"/></symbol>
+  <symbol id="i-items" viewBox="0 0 24 24"><path d="M6 7h12l1 13H5zM9 7V5a3 3 0 0 1 6 0v2"/></symbol>
 </svg>
 
 <header class="top">
@@ -538,12 +578,20 @@ table.members tr:hover td { background: var(--raised); }
   <a href="#/gta6/objects" data-p="objects"><svg class="i"><use href="#i-objects"/></svg><b>Objects</b></a>
   <a href="#/gta6/animations" data-p="animations"><svg class="i"><use href="#i-animations"/></svg><b>Animations</b></a>
   <hr><div class="lbl">World</div>
+  <a href="#/gta6/map" data-p="map"><svg class="i"><use href="#i-map"/></svg><b>Leonida map</b></a>
   <a href="#/gta6/locations" data-p="locations"><svg class="i"><use href="#i-locations"/></svg><b>Locations</b></a>
   <a href="#/gta6/interiors" data-p="interiors"><svg class="i"><use href="#i-interiors"/></svg><b>Interiors</b></a>
   <a href="#/gta6/weather" data-p="weather"><svg class="i"><use href="#i-weather"/></svg><b>Weather</b></a>
   <a href="#/gta6/timecycles" data-p="timecycles"><svg class="i"><use href="#i-timecycles"/></svg><b>Timecycles</b></a>
   <a href="#/gta6/explosions" data-p="explosions"><svg class="i"><use href="#i-explosions"/></svg><b>Explosions</b></a>
   <a href="#/gta6/ptfx" data-p="ptfx"><svg class="i"><use href="#i-ptfx"/></svg><b>Particle FX</b></a>
+  <hr><div class="lbl">Gameplay &amp; UI</div>
+  <a href="#/gta6/blips" data-p="blips"><svg class="i"><use href="#i-blips"/></svg><b>Blips</b></a>
+  <a href="#/gta6/colors" data-p="colors"><svg class="i"><use href="#i-colors"/></svg><b>HUD colors</b></a>
+  <a href="#/gta6/scenarios" data-p="scenarios"><svg class="i"><use href="#i-scenarios"/></svg><b>Scenarios</b></a>
+  <a href="#/gta6/crimes" data-p="crimes"><svg class="i"><use href="#i-crimes"/></svg><b>Crimes</b></a>
+  <a href="#/gta6/radio" data-p="radio"><svg class="i"><use href="#i-radio"/></svg><b>Radio</b></a>
+  <a href="#/gta6/items" data-p="items"><svg class="i"><use href="#i-items"/></svg><b>Items</b></a>
   <hr><div class="lbl">Research</div>
   <a href="#/gta6/scripts" data-p="scripts"><svg class="i"><use href="#i-scripts"/></svg><b>Scripts</b></a>
   <a href="#/gta6/parser" data-p="parser"><svg class="i"><use href="#i-parser"/></svg><b>Parser</b></a>
@@ -593,12 +641,20 @@ table.members tr:hover td { background: var(--raised); }
           <a href="#/gta6/objects"><svg class="i"><use href="#i-objects"/></svg><b>Objects</b><p>Prop models by set, with hashes, detail levels and archive paths.</p></a>
           <a href="#/gta6/animations"><svg class="i"><use href="#i-animations"/></svg><b>Animations</b><p>Clip dictionaries and 479,000+ searchable clips by folder.</p></a>
           <div class="secg">World</div>
+          <a href="#/gta6/map"><svg class="i"><use href="#i-map"/></svg><b>Leonida map</b><p>Interactive pan/zoom map of Leonida with 161 region polygons, 879 locations and 1,357 MLO interiors.</p></a>
           <a href="#/gta6/locations"><svg class="i"><use href="#i-locations"/></svg><b>Locations</b><p>Leonida counties, districts, cities, neighborhoods, streets and POIs with coordinates.</p></a>
           <a href="#/gta6/interiors"><svg class="i"><use href="#i-interiors"/></svg><b>Interiors</b><p>MLO interiors with rooms, portals, entity counts, bounds and coordinates.</p></a>
           <a href="#/gta6/weather"><svg class="i"><use href="#i-weather"/></svg><b>Weather</b><p>Weather types, cycle files, precipitation, wind and modular weather modifiers.</p></a>
           <a href="#/gta6/timecycles"><svg class="i"><use href="#i-timecycles"/></svg><b>Timecycles</b><p>Timecycle modifiers by area, weather, lighting and post-processing group.</p></a>
           <a href="#/gta6/explosions"><svg class="i"><use href="#i-explosions"/></svg><b>Explosions</b><p>Explosion tags with damage, radius, force, camera shake, VFX and SFX.</p></a>
           <a href="#/gta6/ptfx"><svg class="i"><use href="#i-ptfx"/></svg><b>Particle FX</b><p>Particle FX assets and their child effects, loop counts and evolutions.</p></a>
+          <div class="secg">Gameplay &amp; UI</div>
+          <a href="#/gta6/blips"><svg class="i"><use href="#i-blips"/></svg><b>Blips</b><p>Minimap blip styles, modifiers, colors and 1,198 extracted blip icons.</p></a>
+          <a href="#/gta6/colors"><svg class="i"><use href="#i-colors"/></svg><b>HUD colors</b><p>1,010 HUD color definitions with RGBA/hex swatches and colorblind palettes.</p></a>
+          <a href="#/gta6/scenarios"><svg class="i"><use href="#i-scenarios"/></svg><b>Scenarios</b><p>2,309 ambient ped scenarios with decoded flags and prop models.</p></a>
+          <a href="#/gta6/crimes"><svg class="i"><use href="#i-crimes"/></svg><b>Crimes</b><p>Crime types, wanted levels, severity, witness/dispatch flags and triggers.</p></a>
+          <a href="#/gta6/radio"><svg class="i"><use href="#i-radio"/></svg><b>Radio</b><p>All 24 wheel radio stations, 143 total stations and 731 titled tracks with artists.</p></a>
+          <a href="#/gta6/items"><svg class="i"><use href="#i-items"/></svg><b>Items</b><p>21,379 catalog items (vehicle mods, clothing, weapons, ammo, collectibles) with prices and swatches.</p></a>
           <div class="secg">Research</div>
           <a href="#/gta6/scripts"><svg class="i"><use href="#i-scripts"/></svg><b>Scripts</b><p>Every compiled script program, with the natives it calls.</p></a>
           <a href="#/gta6/parser"><svg class="i"><use href="#i-parser"/></svg><b>Parser</b><p>The metadata structures and enums, with the names recovered so far.</p></a>
@@ -667,6 +723,36 @@ table.members tr:hover td { background: var(--raised); }
       </div>
     </div>
     <aside id="cdetail" class="panel"></aside>
+  </div>
+</main>
+
+<main id="worldmap" hidden>
+  <div class="mapbar">
+    <h1>Leonida map</h1>
+    <div class="chips" id="mapLayers" role="group" aria-label="Map layers">
+      <button class="on" data-layer="counties">Counties</button>
+      <button class="on" data-layer="cities">Cities</button>
+      <button data-layer="neighborhoods">Neighborhoods</button>
+      <button class="on" data-layer="locations">Locations</button>
+      <button class="on" data-layer="interiors">Interiors</button>
+    </div>
+    <div class="map-acts">
+      <span id="mapCount" style="font-size: 12px; color: var(--dim)"></span>
+      <button class="btn" id="mapReset">Reset view</button>
+    </div>
+  </div>
+  <div class="mapgrid">
+    <div class="mapstage">
+      <canvas id="mapCanvas"></canvas>
+      <div class="maphud" id="mapHud"><span>Leonida</span><b>0.0, 0.0</b></div>
+      <div class="mapzoom">
+        <button id="mapZoomIn" aria-label="Zoom in">+</button>
+        <button id="mapZoomOut" aria-label="Zoom out">−</button>
+      </div>
+    </div>
+    <aside class="panel mapside" id="mapSide">
+      <p class="hint">Click any pin or region on the map, or search locations &amp; interiors in the top search bar. Drag to pan, scroll to zoom.</p>
+    </aside>
   </div>
 </main>
 
@@ -856,7 +942,17 @@ function filter(list, { q = '', ns = '', tier = '' }) {
   return list.filter(n => (!ns || n.ns === ns) && (!tier || n.tier === tier) && need.every(w => n.hay.includes(w)));
 }
 
-// The text as nodes, with the search words marked.
+// Inserts <wbr> after underscores so snake_case names wrap cleanly on narrow cards.
+function wbrMarked(text) {
+  const nodes = marked(text), out = [];
+  for (const n of nodes) {
+    if (typeof n === 'string') {
+      const parts = n.split('_');
+      parts.forEach((p, i) => { if (i) out.push('_', el('wbr', {})); if (p) out.push(p); });
+    } else out.push(n);
+  }
+  return out;
+}
 function marked(text) {
   const low = text.toLowerCase(), cuts = [], out = [];
   for (const w of words) for (let i = low.indexOf(w); i >= 0; i = low.indexOf(w, i + w.length)) cuts.push([i, i + w.length]);
@@ -911,15 +1007,16 @@ function setParam(key, value) {
 
 function render() {
   const { parts, p } = route();
-  const kind = parts[0] === 'gta6' && KINDS[parts[1]] ? parts[1] : '';
+  const isMap = parts[0] === 'gta6' && parts[1] === 'map';
+  const kind = !isMap && parts[0] === 'gta6' && KINDS[parts[1]] ? parts[1] : '';
   const ref = REFS[parts[0]] ? parts[0] : '';
   if (ref) renderRef(ref, p);
-  const page = kind ? 'catalogue' : ref ? 'ref' : parts[0] === 'gta6' ? 'natives' : ['tools', 'links', 'contribute', 'search'].includes(parts[0]) ? parts[0] : 'home';
+  const page = isMap ? 'worldmap' : kind ? 'catalogue' : ref ? 'ref' : parts[0] === 'gta6' ? 'natives' : ['tools', 'links', 'contribute', 'search'].includes(parts[0]) ? parts[0] : 'home';
   for (const m of document.querySelectorAll('main')) m.hidden = m.id !== page;
   if (!kind) $('cmpbar').hidden = true;
-  const where = kind || ref || page;
+  const where = isMap ? 'map' : kind || ref || page;
   if (where !== lastWhere) { if (lastWhere !== null && !parts[2]) scrollTo(0, 0); lastWhere = where; } // a new page opens at its top; a deep link is revealed by its list
-  $('q').placeholder = kind ? `Search ${KINDS[kind].title.toLowerCase()} by name or hash` : page === 'natives' ? 'Search natives by name or hash' : ref ? 'Search this list' : 'Search everything';
+  $('q').placeholder = isMap ? 'Filter locations and interiors on the map' : kind ? `Search ${KINDS[kind].title.toLowerCase()} by name or hash` : page === 'natives' ? 'Search natives by name or hash' : ref ? 'Search this list' : 'Search everything';
   $('q').ariaLabel = $('q').placeholder;
   if (['home', 'tools', 'links', 'contribute'].includes(page)) $('q').value = '';
   const item = decodeURIComponent(parts[2] || '').replace(/^\w+::/, '');
@@ -927,14 +1024,21 @@ function render() {
   if (page === 'search') renderSearch(p);
   if (page === 'tools' && p.get('q') && $('names').value !== p.get('q')) { $('names').value = p.get('q'); drawHashes(); }
   if (page === 'contribute') drawContribute();
-  for (const a of document.querySelectorAll('.rail a')) { const on = a.dataset.p === (kind || ref || page); a.classList.toggle('on', on); a.ariaCurrent = on ? 'page' : null; }
+  let keptActive = false;
+  for (const a of document.querySelectorAll('.rail a')) {
+    const on = a.dataset.p === (isMap ? 'map' : kind || ref || page);
+    a.classList.toggle('on', on); a.ariaCurrent = on ? 'page' : null;
+    if (on && a.hasAttribute('data-keep')) keptActive = true;
+  }
+  $('more').classList.toggle('on', !keptActive && page !== 'search');
   document.body.classList.toggle('sel', (page === 'natives' || page === 'catalogue') && !!parts[2]);
+  if (isMap) renderWorldMap(p);
   if (kind) renderCatalogue(kind, decodeURIComponent(parts[2] || ''), p);
   if (page === 'natives' && natives.length) renderNatives(parts[2], p);
   if (page === 'home' && natives.length && !$('map').childElementCount) drawMap();
 }
 
-const PAGE_TITLE = { natives: 'Natives', tools: 'Hash lookup', links: 'Links', contribute: 'Contribute', search: 'Search', home: '' };
+const PAGE_TITLE = { natives: 'Natives', map: 'Leonida map', tools: 'Hash lookup', links: 'Links', contribute: 'Contribute', search: 'Search', home: '' };
 let lastWhere = null, lastSel = null;
 // Draws the list down to the selected row and brings it into view when the selection came from elsewhere.
 function reveal(list, key, rowsOf, more, count, selected) {
@@ -1011,7 +1115,7 @@ function buildSnippet(kind, item, lang = snipLang) {
     }
     return unnamed ? `Citizen.invokeNative('${n.hash}'${aTail});` : `${toPascal(n.name)}(${aStr});`;
   }
-  const r = item, name = r.name, h = r.info?.weapon || ('0x' + hex8(r.hash));
+  const r = item, name = r.name, h = r.info?.weapon || r.hashText || (r.hash != null ? '0x' + hex8(r.hash) : '');
   if (kind === 'weapons') {
     const ammo = r.metrics?.clip || 100;
     if (lang === 'cpp') return `WEAPON::GIVE_WEAPON_TO_PED(ped, ${h} /* ${name} */, ${ammo}, false, true);`;
@@ -1084,6 +1188,45 @@ function buildSnippet(kind, item, lang = snipLang) {
     if (lang === 'lua') return `RequestNamedPtfxAsset("${name}")\nUseParticleFxAssetNextCall("${name}")\nStartParticleFxNonLoopedAtCoord("${fx}", x, y, z, 0.0, 0.0, 0.0, 1.0, false, false, false)`;
     if (lang === 'cs') return `API.RequestNamedPtfxAsset("${name}");\nAPI.UseParticleFxAssetNextCall("${name}");\nAPI.StartParticleFxNonLoopedAtCoord("${fx}", x, y, z, 0f, 0f, 0f, 1f, false, false, false);`;
     return `RequestNamedPtfxAsset('${name}');\nUseParticleFxAssetNextCall('${name}');\nStartParticleFxNonLoopedAtCoord('${fx}', x, y, z, 0, 0, 0, 1.0, false, false, false);`;
+  }
+  if (kind === 'blips') {
+    const style = r.extra?.hash || h;
+    if (lang === 'cpp') return `Blip blip = HUD::ADD_BLIP_FOR_COORD(x, y, z);\nHUD::SET_BLIP_NAME_FROM_TEXT_FILE(blip, "${name}"); // ${style}`;
+    if (lang === 'lua') return `local blip = AddBlipForCoord(x, y, z) -- ${name} (${style})`;
+    if (lang === 'cs') return `int blip = API.AddBlipForCoord(x, y, z); // ${name} (${style})`;
+    return `const blip = AddBlipForCoord(x, y, z); // ${name} (${style})`;
+  }
+  if (kind === 'colors') {
+    const e = r.extra;
+    if (lang === 'cpp') return `// ${name} (${e.hex}) index ${e.index}\nHUD::REPLACE_HUD_COLOUR_WITH_RGBA(${e.index}, ${e.r}, ${e.g}, ${e.b}, ${e.a});`;
+    if (lang === 'lua') return `-- ${name} (${e.hex}) index ${e.index}\nReplaceHudColourWithRgba(${e.index}, ${e.r}, ${e.g}, ${e.b}, ${e.a})`;
+    if (lang === 'cs') return `// ${name} (${e.hex}) index ${e.index}\nAPI.ReplaceHudColourWithRgba(${e.index}, ${e.r}, ${e.g}, ${e.b}, ${e.a});`;
+    return `// ${name} (${e.hex}) index ${e.index}\nReplaceHudColourWithRgba(${e.index}, ${e.r}, ${e.g}, ${e.b}, ${e.a});`;
+  }
+  if (kind === 'scenarios') {
+    if (lang === 'cpp') return `TASK::TASK_START_SCENARIO_IN_PLACE(ped, "${name}", 0, true);`;
+    if (lang === 'lua') return `TaskStartScenarioInPlace(ped, "${name}", 0, true)`;
+    if (lang === 'cs') return `API.TaskStartScenarioInPlace(ped, "${name}", 0, true);`;
+    return `TaskStartScenarioInPlace(ped, '${name}', 0, true);`;
+  }
+  if (kind === 'crimes') {
+    if (lang === 'cpp') return `LAW::REPORT_CRIME(player, ${r.hashText} /* ${name} */, ${r.extra?.crime_value || 0});`;
+    if (lang === 'lua') return `ReportCrime(player, joaat("${name}"), ${r.extra?.crime_value || 0})`;
+    if (lang === 'cs') return `API.ReportCrime(player, (uint)API.GetHashKey("${name}"), ${r.extra?.crime_value || 0});`;
+    return `ReportCrime(player, GetHashKey('${name}'), ${r.extra?.crime_value || 0});`;
+  }
+  if (kind === 'radio') {
+    if (lang === 'cpp') return `AUDIO::SET_VEH_RADIO_STATION(veh, "${name}"); // ${r.disp || name}`;
+    if (lang === 'lua') return `SetVehRadioStation(veh, "${name}") -- ${r.disp || name}`;
+    if (lang === 'cs') return `API.SetVehRadioStation(veh, "${name}"); // ${r.disp || name}`;
+    return `SetVehRadioStation(veh, '${name}'); // ${r.disp || name}`;
+  }
+  if (kind === 'items') {
+    const id = r.extra?.id || r.hashText;
+    if (lang === 'cpp') return `// ${r.disp || name} (${id})\nHash itemId = ${id};`;
+    if (lang === 'lua') return `-- ${r.disp || name}\nlocal itemId = ${id}`;
+    if (lang === 'cs') return `// ${r.disp || name}\nuint itemId = ${id}u;`;
+    return `// ${r.disp || name}\nconst itemId = ${id};`;
   }
   return '';
 }
@@ -1201,12 +1344,16 @@ function asHash(s) {
   return n < 1n << 64n ? n.toString(16).toUpperCase().padStart(n > 0xFFFFFFFFn ? 16 : 8, '0') : null;
 }
 const KIND_LABEL = { entry: 'Archive entry', model: 'Model', weapon: 'Weapon', native: 'Native', script: 'Script', parser: 'Parser name', joaat: 'Entry name without extension',
-  location: 'Location', interior: 'Interior', weather: 'Weather', timecycle: 'Timecycle modifier', explosion: 'Explosion', ptfx: 'Particle FX' };
+  location: 'Location', interior: 'Interior', weather: 'Weather', timecycle: 'Timecycle modifier', explosion: 'Explosion', ptfx: 'Particle FX',
+  blip: 'Blip', color: 'HUD color', scenario: 'Scenario', crime: 'Crime', radio: 'Radio station' };
 const KIND_HREF = { native: (name, hex) => nativesUrl('0x' + hex, new URLSearchParams()), script: name => sectionUrl('scripts', name, new URLSearchParams()), parser: name => sectionUrl('parser', name, new URLSearchParams()),
   weapon: name => sectionUrl('weapons', name, new URLSearchParams()), model: name => searchUrl(name), entry: name => searchUrl(name.replace(/\.[^.]*$/, '')),
   location: name => sectionUrl('locations', name, new URLSearchParams()), interior: name => sectionUrl('interiors', name, new URLSearchParams()),
   weather: name => sectionUrl('weather', name, new URLSearchParams()), timecycle: name => sectionUrl('timecycles', name, new URLSearchParams()),
-  explosion: name => sectionUrl('explosions', name, new URLSearchParams()), ptfx: name => sectionUrl('ptfx', name, new URLSearchParams()) };
+  explosion: name => sectionUrl('explosions', name, new URLSearchParams()), ptfx: name => sectionUrl('ptfx', name, new URLSearchParams()),
+  blip: name => sectionUrl('blips', name, new URLSearchParams()), color: name => sectionUrl('colors', name, new URLSearchParams()),
+  scenario: name => sectionUrl('scenarios', name, new URLSearchParams()), crime: name => sectionUrl('crimes', name, new URLSearchParams()),
+  radio: name => sectionUrl('radio', name, new URLSearchParams()) };
 // Every name the site knows for a hash: the shard of the hash index, then the natives list.
 async function namesOf(hex) {
   const found = await json(`data/gta6/hashes/${hex.slice(0, 2).toLowerCase()}.json`).then(d => d[hex] || []).catch(() => []);
@@ -1336,7 +1483,7 @@ function createClipSearcher(loadJson) {
 const searchClips = createClipSearcher(rel => json('data/gta6/clips_index/' + rel));
 
 // Search everything: every section filtered by the same words, a few rows each.
-const SEARCHED = ['vehicles', 'weapons', 'peds', 'objects', 'animations', 'locations', 'interiors', 'weather', 'timecycles', 'explosions', 'ptfx', 'scripts', 'parser'];
+const SEARCHED = ['vehicles', 'weapons', 'peds', 'objects', 'animations', 'locations', 'interiors', 'weather', 'timecycles', 'explosions', 'ptfx', 'blips', 'colors', 'scenarios', 'crimes', 'radio', 'items', 'scripts', 'parser'];
 function clipSearchBlock(q) {
   if (q.trim().length < 2) return null;
   const box = el('section', { className: 'panel' }, el('header', {}, el('h2', {}, 'Animation clips'), el('small', {}, '…'),
@@ -1617,18 +1764,53 @@ const KINDS = {
     facts: timecycleFacts, extra: timecycleExtra,
     note: 'Timecycle modifiers across all 49 timecycle XML files, grouped by area, weather, lighting and post-processing category.',
     csv: rows => ['name,hash,group,file,apply_tag,params', ...rows.map(r => [r.name, r.hashText, r.group, r.extra.file || '', r.extra.apply_tag || '', r.count].map(csvCell).join(','))] },
-  explosions: { title: 'Explosions', group: 'VFX', parts: 'Damage', label: plain, load: loadExplosions,
+  explosions: { title: 'Explosions', group: 'PTFX', parts: 'Damage', label: plain, load: loadExplosions,
     sorts: [['', 'Default order'], ['damage', 'Highest damage'], ['radius', 'Largest radius'], ['name', 'Name (A–Z)']],
     facts: explosionFacts, extra: explosionExtra,
-    note: 'Explosion tags from explosion metadata, with centre/edge/frag damage, blast radius, force, camera shake, VFX and SFX.',
-    csv: rows => ['index,tag,hash,damage_centre,damage_edge,frag_damage,radius,force,vfx', ...rows.map(r => [r.extra.index, r.name, r.hashText, r.extra.damage_at_centre ?? '', r.extra.damage_at_edge ?? '', r.extra.frag_damage ?? '', r.extra.end_radius ?? '', r.extra.force_factor ?? '', r.extra.vfx_tag_name || ''].map(csvCell).join(','))] },
+    note: 'Explosion tags from explosion metadata, with centre/edge/frag damage, blast radius, force, camera shake, VFX and PTFX.',
+    csv: rows => ['index,tag,hash,damage_centre,damage_edge,frag_damage,radius,force,vfx_tag,ptfx_ground', ...rows.map(r => [r.extra.index, r.name, r.hashText, r.extra.damage_at_centre ?? '', r.extra.damage_at_edge ?? '', r.extra.frag_damage ?? '', r.extra.end_radius ?? '', r.extra.force_factor ?? '', r.extra.vfx_tag || '', r.extra.vfx_explosion_info?.[0]?.ptfx_ground?.[0]?.name || ''].map(csvCell).join(','))] },
   ptfx: { title: 'Particle FX', unit: 'assets', group: 'Archive', parts: 'Effects', label: plain, load: loadPtfx,
     sorts: [['', 'Default order'], ['effects', 'Most effects'], ['name', 'Name (A–Z)']],
     facts: ptfxFacts, extra: ptfxExtra,
     note: 'Particle FX dictionaries and their child effects, loop counts, durations and evolutions. Search matches both asset and effect names.',
     csv: rows => ['name,hash,archive,persistent,effects,emitters,particles', ...rows.map(r => [r.name, r.hashText, r.group, r.extra.is_persistent ? 'true' : 'false', r.count, r.extra.emitter_count ?? '', r.extra.particle_count ?? ''].map(csvCell).join(','))] },
+  blips: { title: 'Blips', group: 'Category', parts: 'Kind', label: plain, also: 'data/gta6/pictures/blips.json', load: loadBlips,
+    filters: [{ param: 'named', label: 'Status', empty: 'All blips', options: rows => [['1', `Named only (${fmt(rows.filter(r => r.extra.named).length)})`], ['tex', `With icon (${fmt(rows.filter(r => r.blipIdx != null).length)})`]], match: (r, v) => v === '1' ? !!r.extra.named : r.blipIdx != null }],
+    sorts: [['', 'Default order'], ['name', 'Name (A–Z)']],
+    facts: blipFacts, extra: blipExtra,
+    note: 'Minimap blip styles and modifiers from blip_data, joined with resolved HUD colors and 1,198 extracted blip icons.',
+    csv: rows => ['name,hash,kind,display_name,category,color,color_hex,linkage', ...rows.map(r => [r.name, r.hashText, r.extra.kind || '', r.disp || '', r.group, r.extra.color || '', r.extra.colorHex || '', r.extra.linkage || ''].map(csvCell).join(','))] },
+  colors: { title: 'HUD colors', unit: 'colors', group: 'Group', parts: 'Index', label: g => g.replaceAll('_', ' '), load: loadColors,
+    filters: [{ param: 'cb', label: 'Accessibility', empty: 'All colors', options: rows => [['1', `Named only (${fmt(rows.filter(r => r.extra.named).length)})`], ['cb', `Colorblind adaptive (${fmt(rows.filter(r => r.extra.colorblindVariants?.length).length)})`]], match: (r, v) => v === '1' ? !!r.extra.named : !!r.extra.colorblindVariants?.length }],
+    sorts: [['', 'Default order'], ['index', 'Index'], ['name', 'Name (A–Z)']],
+    facts: colorFacts, extra: colorExtra,
+    note: '1,010 HUD color definitions from main_colortable with RGBA/hex values and 459 colorblind-adaptive palettes.',
+    csv: rows => ['index,name,hash,hex,r,g,b,a,group', ...rows.map(r => [r.extra.index, r.name, r.hashText, r.extra.hex, r.extra.r, r.extra.g, r.extra.b, r.extra.a, r.group].map(csvCell).join(','))] },
+  scenarios: { title: 'Scenarios', group: 'Group', parts: 'Flags', label: g => g.replaceAll('_', ' '), load: loadScenarios,
+    filters: [{ param: 'named', label: 'Status', empty: 'All scenarios', options: rows => [['1', `Named only (${fmt(rows.filter(r => r.extra.name_resolved).length)})`], ['prop', `With prop (${fmt(rows.filter(r => r.extra.prop).length)})`]], match: (r, v) => v === '1' ? !!r.extra.name_resolved : !!r.extra.prop }],
+    sorts: [['', 'Default order'], ['name', 'Name (A–Z)']],
+    facts: scenarioFacts, extra: scenarioExtra,
+    note: '2,309 ambient ped scenarios from data/scenario/info/* (1,536 named) with decoded CScenarioInfoFlags and resolved prop models.',
+    csv: rows => ['name,hash,group,type,prop,activity_type', ...rows.map(r => [r.name, r.hashText, r.group, r.extra.type || '', r.extra.prop || '', r.extra.activity_type || ''].map(csvCell).join(','))] },
+  crimes: { title: 'Crimes', group: 'Group', parts: 'Value', label: g => g.replaceAll('_', ' '), load: loadCrimes,
+    filters: [{ param: 'sev', label: 'Severity', empty: 'All severities', options: rows => ['High', 'Medium', 'Low', 'None'].map(s => [s, `${s} (${fmt(rows.filter(r => r.extra.severity === s).length)})`]), match: (r, v) => r.extra.severity === v }],
+    sorts: [['', 'Default order'], ['wanted', 'Highest wanted'], ['value', 'Highest value'], ['name', 'Name (A–Z)']],
+    facts: crimeFacts, extra: crimeExtra,
+    note: '120 crime definitions (106 named CRIME_*) with wanted levels, severity, crime value, witness/dispatch rules and action triggers.',
+    csv: rows => ['name,hash,group,severity,min_wanted_level,crime_value', ...rows.map(r => [r.name, r.hashText, r.group, r.extra.severity || '', r.extra.min_wanted_level || '', r.extra.crime_value ?? ''].map(csvCell).join(','))] },
+  radio: { title: 'Radio', unit: 'stations', group: 'Scope', parts: 'Tracks', label: plain, load: loadRadio,
+    sorts: [['', 'Wheel stations first'], ['tracks', 'Most titled tracks'], ['name', 'Name (A–Z)']],
+    facts: radioFacts, extra: radioExtra,
+    note: 'All 24 wheel radio stations and 143 total stations from audio.rpf/core.metadata with 731 titled tracks, artists and durations. Search matches stations, songs and artists.',
+    csv: rows => ['name,display_name,hash,on_wheel,band,tracks,titled_tracks', ...rows.map(r => [r.name, r.disp || '', r.hashText, r.extra.onWheel ? 'true' : 'false', r.extra.band ?? '', r.extra.trackCount ?? 0, r.extra.titledTrackCount ?? 0].map(csvCell).join(','))] },
+  items: { title: 'Items', group: 'Category', parts: 'Price', label: g => g.replaceAll('_', ' '), load: loadItems,
+    filters: [{ param: 'priced', label: 'Filter', empty: 'All items', options: rows => [['price', `With price (${fmt(rows.filter(r => r.extra.price != null).length)})`], ['swatch', `With swatch (${fmt(rows.filter(r => r.extra.swatch).length)})`], ['desc', `With description (${fmt(rows.filter(r => r.extra.description).length)})`]], match: (r, v) => v === 'price' ? r.extra.price != null : v === 'swatch' ? !!r.extra.swatch : !!r.extra.description }],
+    sorts: [['', 'Default order'], ['price_desc', 'Highest price'], ['price_asc', 'Lowest price'], ['name', 'Name (A–Z)']],
+    facts: itemFacts, extra: itemExtra,
+    note: '21,379 catalog_sp item database entries across 22 categories (vehicle mods, clothing, weapons, ammo, collectibles, tools) with Cash prices and RGB swatches.',
+    csv: rows => ['id,name,display_name,category,price,sell_price,swatch', ...rows.map(r => [r.extra.id, r.extra.name || '', r.disp || '', r.group, r.extra.price ?? '', r.extra.sellPrice ?? '', r.extra.swatch || ''].map(csvCell).join(','))] },
   scripts: { title: 'Scripts', group: 'Archive', parts: 'Natives', label: g => g.split('/').slice(-2).join('/'), load: loadScripts, facts: scriptFacts, extra: scriptNatives,
-    note: 'Every compiled script program of the build: its hash, its name where known (567 of 746 named), where it lies, its deciphered size in bytes, its function count, and each native it calls with the number of call sites.',
+    note: 'Every compiled script program of the build: its hash, its name where known (607 of 746 named), where it lies, its deciphered size in bytes, its function count, and each native it calls with the number of call sites.',
     csv: rows => ['hash,name,path,bytes,functions,natives,native_calls', ...rows.map(r => [r.hashText, r.name === r.hashText ? '' : r.name, r.path, r.size, r.fns, r.count, r.calls].join(','))] },
   parser: { title: 'Parser schema', unit: 'types', src: VI_NATIVES + 'structs/latest.json', also: VI_NATIVES + 'enums/latest.json', group: 'Kind', parts: 'Fields', label: plain, load: loadParser, view: parserView, overview: parserOverview, dot: r => r.name === r.hashText ? 'unnamed' : 'named',
     csv: rows => ['kind,hash,name,size,fields', ...rows.map(r => [r.group, r.hashText, r.name === r.hashText ? '' : r.name, r.size || '', r.count].join(','))] },
@@ -1695,11 +1877,11 @@ function loadWeapons(d) {
     const clipNum = typeof clipVal === 'number' && clipVal > 0 ? clipVal : null;
     const range = typeof st['WeaponRanges.WeaponRange'] === 'number' && st['WeaponRanges.WeaponRange'] > 0 ? st['WeaponRanges.WeaponRange'] : null;
     const weight = typeof st['Attributes.Weight'] === 'number' && st['Attributes.Weight'] > 0 ? st['Attributes.Weight'] : null;
-    const caliber = (st.Caliber || '').replace(/^WEAPON_CALIBER_/, '').toLowerCase().replaceAll('_', ' ');
-    const info = { weapon: w.hash, model, modelHash, clip: clipNum != null ? String(clipNum) : '', loadouts: w.loadouts, engineGroup: w.group, specs };
+    const caliber = w.caliber || (st.Caliber || '').replace(/^WEAPON_CALIBER_/, '').toLowerCase().replaceAll('_', ' ');
+    const info = { weapon: w.hash, model, modelHash, clip: clipNum != null ? String(clipNum) : '', loadouts: w.loadouts, engineGroup: w.group, specs, manufacturer: w.manufacturer || '', fireMode: w.fireMode || '', price: w.price ?? null };
     const metrics = { damage, clip: clipNum, range, weight, caliber, loadouts: w.loadouts || 0 };
     return { name, disp, desc: w.description || '', group, archive: w.archive || '', kind: w.kind || '', parts, count: parts.length, arch: null, info, metrics, extra: w, hash,
-      hay: `${name} ${specs.join(' ')} ${w.description || ''} ${group} ${w.group || ''} ${model} ${w.hash} 0x${hex8(hash)} ${hash} ${hash | 0} ${modelHash} ${caliber} ${parts.join(' ')} ${slotKeys.join(' ')} ${opts}`.toLowerCase() };
+      hay: `${name} ${specs.join(' ')} ${w.manufacturer || ''} ${w.fireMode || ''} ${w.description || ''} ${group} ${w.group || ''} ${model} ${w.hash} 0x${hex8(hash)} ${hash} ${hash | 0} ${modelHash} ${caliber} ${parts.join(' ')} ${slotKeys.join(' ')} ${opts}`.toLowerCase() };
   });
   return { groups: [...new Set(rows.map(r => r.group))].sort(), rows };
 }
@@ -1717,8 +1899,8 @@ function loadObjects(d) {
     const hash = joaat(o.name), lods = o.lods || [], a = o.archetype || null;
     let metrics = null;
     if (a && a.bb_min && a.bb_max) {
-      const dx = a.bb_max[0] - a.bb_min[0], dy = a.bb_max[1] - a.bb_min[1], dz = a.bb_max[2] - a.bb_min[2];
-      metrics = { radius: a.bs_radius, maxDim: Math.max(dx, dy, dz), volume: Math.max(0, dx * dy * dz), lod: a.lod_dist };
+      const dx = Math.abs(a.bb_max[0] - a.bb_min[0]), dy = Math.abs(a.bb_max[1] - a.bb_min[1]), dz = Math.abs(a.bb_max[2] - a.bb_min[2]);
+      metrics = { radius: a.bs_radius, maxDim: Math.max(dx, dy, dz), diag: Math.hypot(dx, dy, dz), volume: dx * dy * dz, lod: a.lod_dist };
     }
     return { name: o.name, group: o.group, archive: o.archive || '', kind: o.kind || '', parts: lods, count: lods.length, arch: a, info: null, metrics, hash,
       hay: `${o.name} 0x${hex8(hash)} ${hash} ${lods.join(' ')}`.toLowerCase() };
@@ -1755,7 +1937,11 @@ function locationFacts(r) {
   };
 }
 function locationExtra(r) {
-  const out = [snippetBox('locations', r)].filter(Boolean);
+  const out = [], c = r.extra.center;
+  if (c) out.push(el('div', { className: 'gets', style: 'margin-top: 8px' },
+    el('a', { className: 'btn', href: `#/gta6/map?x=${c.x}&y=${c.y}&label=${encodeURIComponent(r.disp || r.name)}` }, icon('map'), 'Show on map')));
+  const sn = snippetBox('locations', r);
+  if (sn) out.push(sn);
   if (r.extra.regions?.length) out.push(el('div', { className: 'near' }, el('h3', {}, `Regions (${fmt(r.extra.regions.length)})`),
     el('div', { className: 'partlist' }, ...r.extra.regions.map(rg => el('a', { href: sectionUrl('locations', '', new URLSearchParams({ region: rg })) }, rg)))));
   return out;
@@ -1781,7 +1967,11 @@ function interiorFacts(r) {
   };
 }
 function interiorExtra(r) {
-  const e = r.extra, out = [snippetBox('interiors', r)].filter(Boolean);
+  const e = r.extra, out = [];
+  if (e.pos) out.push(el('div', { className: 'gets', style: 'margin-top: 8px' },
+    el('a', { className: 'btn', href: `#/gta6/map?x=${e.pos[0]}&y=${e.pos[1]}&label=${encodeURIComponent(r.disp ? `${r.disp} (${r.name})` : r.name)}` }, icon('map'), 'Show on map')));
+  const sn = snippetBox('interiors', r);
+  if (sn) out.push(sn);
   if (e.rooms?.length) out.push(el('div', { className: 'near' }, el('h3', {}, `Rooms (${fmt(e.rooms.length)})`),
     el('div', { className: 'partlist' }, ...e.rooms.map(rm => el('span', {}, rm)))));
   if (e.entitySets?.length) out.push(el('div', { className: 'near' }, el('h3', {}, `Entity sets (${fmt(e.entitySets.length)})`),
@@ -1843,25 +2033,35 @@ function timecycleExtra(r) {
 function loadExplosions(d) {
   const rows = (d.explosions || []).map(x => {
     const name = x.tag || x.hash, hash = parseInt(x.hash, 16) >>> 0, hashText = x.hash || ('0x' + hex8(hash));
-    const group = (x.vfx_tag_name || 'other').replace(/^EXP_VFXTAG_/, '').toLowerCase();
+    const vfx = x.vfx_explosion_info?.[0], grd = vfx?.ptfx_ground?.[0], air = vfx?.ptfx_air?.[0];
+    const group = grd?.asset || air?.asset || (x.vfx_tag && !/^hash_/i.test(x.vfx_tag) ? x.vfx_tag : 'other');
+    const fxNames = [grd?.name, air?.name, vfx?.ptfx_ground_lod?.name, vfx?.ptfx_air_lod?.name].filter(Boolean);
+    const activeFlags = Object.entries(x.flags || {}).filter(([, v]) => v).map(([k]) => k);
     return { name, hashText, group, parts: [], count: Math.round(x.damage_at_centre || 0), extra: x, hash,
       metrics: { damage: x.damage_at_centre ?? 0, radius: x.end_radius ?? 0, frag: x.frag_damage ?? 0, force: x.force_factor ?? 0 },
-      hay: `${name} ${hashText} ${x.index} ${x.vfx_tag_name || ''} ${x.sfx_tag_name || ''} ${group}`.toLowerCase() };
+      hay: `${name} ${hashText} ${x.index} ${x.vfx_tag || ''} ${x.cam_shake_name || ''} ${group} ${fxNames.join(' ')} ${activeFlags.join(' ')}`.toLowerCase() };
   });
   return { groups: [...new Set(rows.map(r => r.group))].sort(), rows };
 }
 function explosionFacts(r) {
-  const e = r.extra;
+  const e = r.extra, vfx = e.vfx_explosion_info?.[0], grd = vfx?.ptfx_ground?.[0], air = vfx?.ptfx_air?.[0];
   return {
     Index: e.index, 'Joaat hash': r.hashText, Unsigned: r.hash, Signed: r.hash | 0,
     'Centre damage': e.damage_at_centre, 'Edge damage': e.damage_at_edge, 'Frag damage': e.frag_damage,
     'Blast radius': `${e.end_radius} m`, 'Init speed': e.init_speed, 'Force factor': e.force_factor,
-    ...(e.cam_shake != null ? { 'Camera shake': e.cam_shake } : {}),
-    ...(e.vfx_tag_name ? { 'VFX tag': e.vfx_tag_name } : {}), ...(e.sfx_tag_name ? { 'SFX tag': e.sfx_tag_name } : {}),
+    ...(e.cam_shake != null ? { 'Camera shake': e.cam_shake_name ? `${e.cam_shake} (${e.cam_shake_name})` : e.cam_shake } : {}),
+    ...(e.vfx_tag ? { 'VFX tag': e.vfx_tag } : {}),
+    ...(grd ? { 'Ground PTFX': `${grd.asset} / ${grd.name}` } : {}),
+    ...(air ? { 'Air PTFX': `${air.asset} / ${air.name}` } : {}),
   };
 }
 function explosionExtra(r) {
   const out = [snippetBox('explosions', r)].filter(Boolean);
+  const vfx = r.extra.vfx_explosion_info?.[0], assets = [...new Set([vfx?.ptfx_ground?.[0]?.asset, vfx?.ptfx_air?.[0]?.asset].filter(Boolean))];
+  if (assets.length) out.push(el('div', { className: 'gets', style: 'margin-top: 8px' }, ...assets.map(a => el('a', { className: 'btn', href: sectionUrl('ptfx', a, new URLSearchParams()) }, `Open PTFX: ${a}`))));
+  const activeFlags = Object.entries(r.extra.flags || {}).filter(([, v]) => v).map(([k]) => k);
+  if (activeFlags.length) out.push(el('div', { className: 'near' }, el('h3', {}, `Active flags (${fmt(activeFlags.length)})`),
+    el('div', { className: 'partlist' }, ...activeFlags.map(f => el('span', {}, f)))));
   const skip = new Set(['index', 'tag', 'hash', 'name_resolved']);
   const rows = Object.entries(r.extra).filter(([k, v]) => !skip.has(k) && v != null && typeof v !== 'object');
   if (rows.length) out.push(el('details', { className: 'fold', open: false }, el('summary', {}, 'All parameters', el('small', {}, fmt(rows.length))),
@@ -1902,8 +2102,549 @@ function ptfxExtra(r) {
   }
   return out;
 }
+
+// Gameplay & UI loaders: blips, HUD colors, scenarios, crimes, radio, items.
+const BLIP_SIDE = 16, BLIP_CELLS = 256;
+function blipIcon(idx, large = false) {
+  const sheet = Math.floor(idx / BLIP_CELLS), cell = idx % BLIP_CELLS, step = 100 / (BLIP_SIDE - 1);
+  const s = el('span', { className: large ? 'bico-lg' : 'bico' });
+  s.style.backgroundImage = `url("img/gta6/sheets/blips/${sheet}.webp")`;
+  s.style.backgroundPosition = `${(cell % BLIP_SIDE) * step}% ${Math.floor(cell / BLIP_SIDE) * step}%`;
+  return s;
+}
+function loadBlips(d, sheetMeta) {
+  const iconIdx = new Map(((sheetMeta && sheetMeta.names) || []).map((n, i) => [n.toLowerCase(), i]));
+  const rows = (d.blips || []).map(b => {
+    const hash = parseInt(b.hash, 16) >>> 0, hashText = b.hash || ('0x' + hex8(hash)), disp = b.displayName || '';
+    const blipIdx = b.linkage ? iconIdx.get(b.linkage.toLowerCase()) : undefined;
+    const group = b.category || b.kind || 'other';
+    return { name: b.name, shown: disp ? `${b.name} · ${disp}` : b.name, disp, hashText, group, parts: [], count: 0, blipIdx: blipIdx ?? null, extra: b, hash,
+      hay: `${b.name} ${disp} ${hashText} ${group} ${b.kind || ''} ${b.color || ''} ${b.linkage || ''} ${b.parent || ''} ${(b.flags || []).join(' ')}`.toLowerCase() };
+  });
+  return { groups: [...new Set(rows.map(r => r.group))].sort(), rows };
+}
+function blipFacts(r) {
+  const e = r.extra;
+  return {
+    ...(e.displayName ? { 'Display name': e.displayName } : {}),
+    'Joaat hash': r.hashText, Unsigned: r.hash, Signed: r.hash | 0,
+    Kind: e.kind || 'style', ...(e.category ? { Category: e.category } : {}),
+    ...(e.color ? { Color: e.colorHex ? `${e.color} (${e.colorHex})` : e.color } : {}),
+    ...(e.scale != null ? { Scale: String(e.scale) } : {}),
+    ...(e.linkage ? { 'Icon texture': e.linkage } : {}),
+    ...(e.parent ? { Parent: e.parent } : {}),
+    ...(e.range ? { Range: e.range } : {}),
+  };
+}
+function blipExtra(r) {
+  const e = r.extra, out = [];
+  if (r.blipIdx != null || e.colorHex) {
+    out.push(el('div', { className: 'swatch-row' },
+      ...(r.blipIdx != null ? [blipIcon(r.blipIdx, true)] : []),
+      ...(e.colorHex ? [el('span', { className: 'swatch-lg', style: `background: ${e.colorHex}` })] : []),
+      el('div', {}, ...(e.linkage ? [el('div', { style: 'font: 600 13px var(--mono)' }, e.linkage)] : []),
+        ...(e.color ? [el('a', { className: 'who', style: 'font-size: 12px', href: sectionUrl('colors', e.color, new URLSearchParams()) }, `${e.color}${e.colorHex ? ' · ' + e.colorHex : ''}`)] : []))));
+  }
+  const sn = snippetBox('blips', r);
+  if (sn) out.push(sn);
+  if (e.parent) out.push(el('div', { className: 'gets', style: 'margin-top: 8px' }, el('a', { className: 'btn', href: sectionUrl('blips', e.parent, new URLSearchParams()) }, `Parent: ${e.parent}`)));
+  if (e.flags?.length) out.push(el('div', { className: 'near' }, el('h3', {}, `Flags (${fmt(e.flags.length)})`),
+    el('div', { className: 'partlist' }, ...e.flags.map(f => el('span', {}, f)))));
+  if (e.overlays?.length) out.push(el('div', { className: 'near' }, el('h3', {}, `Overlays (${fmt(e.overlays.length)})`),
+    el('div', { className: 'partlist' }, ...e.overlays.map(o => el('span', {}, typeof o === 'string' ? o : (o.name || o.linkage || JSON.stringify(o)))))));
+  return out;
+}
+
+function loadColors(d) {
+  const rows = (d.colors || []).map(c => {
+    const hash = parseInt(c.hash, 16) >>> 0, hashText = c.hash || ('0x' + hex8(hash));
+    return { name: c.name, hashText, group: c.group || 'other', parts: [], count: c.index, extra: c, hash, metrics: { index: c.index },
+      hay: `${c.name} ${hashText} ${c.hex || ''} ${c.group || ''} ${c.index} ${(c.colorblindVariants || []).join(' ')}`.toLowerCase() };
+  });
+  return { groups: [...new Set(rows.map(r => r.group))].sort(), rows };
+}
+function colorFacts(r) {
+  const e = r.extra;
+  return {
+    Index: e.index, 'Joaat hash': r.hashText, Unsigned: r.hash, Signed: r.hash | 0,
+    Hex: e.hex, RGBA: `${e.r}, ${e.g}, ${e.b}, ${e.a}`,
+    'Float RGBA': `${(e.r / 255).toFixed(3)}, ${(e.g / 255).toFixed(3)}, ${(e.b / 255).toFixed(3)}, ${(e.a / 255).toFixed(3)}`,
+    Group: e.group || 'other',
+  };
+}
+function colorExtra(r) {
+  const e = r.extra, out = [];
+  const bg = `rgba(${e.r}, ${e.g}, ${e.b}, ${(e.a / 255).toFixed(3)})`;
+  out.push(el('div', { className: 'swatch-row' },
+    el('span', { className: 'swatch-lg', style: `background: ${bg}` }),
+    el('div', {}, el('div', { style: 'font: 600 15px var(--mono)' }, e.hex), el('div', { style: 'font-size: 12px; color: var(--dim)' }, `rgba(${e.r}, ${e.g}, ${e.b}, ${e.a})`))));
+  if (e.colorblindVariants?.length) {
+    const labels = ['Protanopia', 'Deuteranopia', 'Tritanopia'];
+    out.push(el('div', { className: 'near' }, el('h3', {}, 'Colorblind-adaptive palettes'),
+      el('div', { className: 'swatch-row' }, ...e.colorblindVariants.map((hx, i) => el('span', { className: 'bico-wrap', style: 'border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; background: var(--bg)' },
+        el('span', { className: 'swatch', style: `background: ${hx}` }), el('span', { style: 'font: 12px var(--mono)' }, `${labels[i] || 'Mode ' + (i + 1)} ${hx}`))))));
+  }
+  const sn = snippetBox('colors', r);
+  if (sn) out.push(sn);
+  return out;
+}
+
+function loadScenarios(d) {
+  const rows = (d.scenarios || []).map(s => {
+    const hash = parseInt(s.hash, 16) >>> 0, hashText = s.hash || ('0x' + hex8(hash)), flags = s.flags || [];
+    return { name: s.name, hashText, group: s.group || 'other', parts: [], count: flags.length, extra: s, hash,
+      hay: `${s.name} ${hashText} ${s.group || ''} ${s.type || ''} ${s.prop || ''} ${(s.props || []).join(' ')} ${s.activity_type || ''} ${flags.join(' ')}`.toLowerCase() };
+  });
+  return { groups: [...new Set(rows.map(r => r.group))].sort(), rows };
+}
+function scenarioFacts(r) {
+  const e = r.extra;
+  return {
+    'Joaat hash': r.hashText, Unsigned: r.hash, Signed: r.hash | 0,
+    Group: e.group || 'other', ...(e.type ? { Type: e.type } : {}),
+    ...(e.prop ? { Prop: e.prop } : {}),
+    ...(e.activity_type ? { Activity: e.activity_type } : {}),
+    ...(e.spawn_probability != null ? { 'Spawn probability': String(e.spawn_probability) } : {}),
+    Flags: fmt((e.flags || []).length),
+  };
+}
+function scenarioExtra(r) {
+  const e = r.extra, out = [snippetBox('scenarios', r)].filter(Boolean);
+  const props = [...new Set([e.prop, ...(e.props || [])].filter(Boolean))];
+  if (props.length) out.push(el('div', { className: 'near' }, el('h3', {}, `Props (${fmt(props.length)})`),
+    el('div', { className: 'partlist' }, ...props.map(pr => el('a', { href: sectionUrl('objects', pr, new URLSearchParams()) }, pr)))));
+  if (e.flags?.length) out.push(el('div', { className: 'near' }, el('h3', {}, `Flags (${fmt(e.flags.length)})`),
+    el('div', { className: 'partlist' }, ...e.flags.map(f => el('span', {}, f)))));
+  return out;
+}
+
+const wantedNum = s => { const m = /(\d+)$/.exec(s || ''); return m ? +m[1] : 0; };
+function loadCrimes(d) {
+  const rows = (d.crimes || []).map(c => {
+    const hash = parseInt(c.hash, 16) >>> 0, hashText = c.hash || ('0x' + hex8(hash)), disp = c.base_stat_name || '';
+    return { name: c.name, shown: disp && disp.toLowerCase() !== c.name.toLowerCase() ? `${c.name} · ${disp}` : c.name, disp, hashText, group: c.group || 'other', parts: [], count: c.crime_value ?? 0, extra: c, hash,
+      metrics: { wanted: wantedNum(c.min_wanted_level), value: c.crime_value ?? 0 },
+      hay: `${c.name} ${disp} ${hashText} ${c.group || ''} ${c.severity || ''} ${c.min_wanted_level || ''} ${(c.flags || []).join(' ')} ${(c.triggers || []).join(' ')}`.toLowerCase() };
+  });
+  return { groups: [...new Set(rows.map(r => r.group))].sort(), rows };
+}
+function crimeFacts(r) {
+  const e = r.extra;
+  return {
+    ...(e.base_stat_name ? { 'Stat name': e.base_stat_name } : {}),
+    'Joaat hash': r.hashText, Unsigned: r.hash, Signed: r.hash | 0,
+    Group: e.group || 'other', Severity: e.severity || 'None',
+    ...(e.escalation_severity && e.escalation_severity !== 'None' ? { Escalation: e.escalation_severity } : {}),
+    'Min wanted': e.min_wanted_level || 'WANTED_CLEAN',
+    'Crime value': e.crime_value ?? 0,
+    ...(e.immediate_detection_range != null ? { 'Detection range': `${e.immediate_detection_range} m` } : {}),
+    ...(e.timeout != null ? { Timeout: `${e.timeout} s` } : {}),
+    ...(e.forgiveness ? { Forgiveness: `${e.forgiveness.min} – ${e.forgiveness.max}` } : {}),
+  };
+}
+function crimeExtra(r) {
+  const e = r.extra, out = [snippetBox('crimes', r)].filter(Boolean);
+  if (e.flags?.length) out.push(el('div', { className: 'near' }, el('h3', {}, `Flags (${fmt(e.flags.length)})`),
+    el('div', { className: 'partlist' }, ...e.flags.map(f => el('span', {}, f)))));
+  if (e.triggers?.length) out.push(el('div', { className: 'near' }, el('h3', {}, `Triggers (${fmt(e.triggers.length)})`),
+    el('div', { className: 'partlist' }, ...e.triggers.map(t => el('span', {}, typeof t === 'string' ? t : JSON.stringify(t))))));
+  for (const [label, obj] of [['Witness rules', e.witness], ['Dispatch rules', e.dispatch]]) {
+    const entries = obj && typeof obj === 'object' ? Object.entries(obj).filter(([, v]) => v != null && (!Array.isArray(v) || v.length)) : [];
+    if (entries.length) out.push(el('details', { className: 'fold', open: false }, el('summary', {}, label, el('small', {}, fmt(entries.length))),
+      el('table', { className: 'cliplist l' }, el('tr', {}, el('th', {}, 'Field'), el('th', { className: 'r' }, 'Value')),
+        ...entries.map(([k, v]) => el('tr', {}, el('td', {}, k), el('td', { className: 'r' }, Array.isArray(v) ? v.join(', ') : String(v)))))));
+  }
+  return out;
+}
+
+const fmtMs = ms => { if (!ms || ms <= 0) return ''; const s = Math.round(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+function loadRadio(d) {
+  const rows = (d.stations || []).map(s => {
+    const hash = parseInt(s.hash, 16) >>> 0, hashText = s.hash || ('0x' + hex8(hash)), disp = s.displayName || '';
+    const group = s.onWheel ? 'Wheel' : s.hidden ? 'Hidden' : 'Ambient';
+    const songHay = (s.tracks || []).filter(t => t.displayTitle || t.displayArtist).map(t => `${t.displayTitle || ''} ${t.displayArtist || ''}`).join(' ');
+    return { name: s.name, shown: disp ? `${disp} · ${s.name}` : s.name, disp, hashText, group, parts: [], count: s.titledTrackCount || s.trackCount || 0, extra: s, hash,
+      metrics: { tracks: s.titledTrackCount || 0, totalTracks: s.trackCount || 0, wheel: s.onWheel ? 1 : 0 },
+      hay: `${s.name} ${disp} ${hashText} ${group} ${s.genre || ''} ${songHay}`.toLowerCase() };
+  });
+  rows.sort((a, b) => b.metrics.wheel - a.metrics.wheel || b.metrics.tracks - a.metrics.tracks || a.name.localeCompare(b.name));
+  return { groups: ['Wheel', 'Ambient', 'Hidden'].filter(g => rows.some(r => r.group === g)), rows };
+}
+function radioFacts(r) {
+  const e = r.extra;
+  return {
+    ...(e.displayName ? { 'Station name': e.displayName } : {}),
+    'Joaat hash': r.hashText, Unsigned: r.hash, Signed: r.hash | 0,
+    'On radio wheel': e.onWheel ? 'yes' : 'no',
+    ...(e.band != null ? { Band: String(e.band) } : {}),
+    ...(e.genre ? { Genre: e.genre } : {}),
+    'Track lists': fmt(e.trackListCount || 0),
+    'Total tracks': fmt(e.trackCount || 0),
+    'Titled tracks': fmt(e.titledTrackCount || 0),
+    ...(e.totalDurationMs ? { 'Total length': fmtMs(e.totalDurationMs) } : {}),
+  };
+}
+function radioExtra(r) {
+  const out = [snippetBox('radio', r)].filter(Boolean), all = r.extra.tracks || [];
+  const titled = all.filter(t => t.displayTitle || t.displayArtist);
+  const shown = titled.length ? titled : all.slice(0, 120);
+  if (shown.length) {
+    const tbody = el('tbody', {}, ...shown.map(t => {
+      const title = t.displayTitle || t.titleId || t.hash;
+      const artist = t.displayArtist || (t.artistIds || []).join(', ') || '';
+      const tr = el('tr', {}, el('td', {}, title), el('td', {}, artist), el('td', { className: 'r' }, fmtMs(t.durationMs)));
+      tr.dataset.k = `${title} ${artist} ${t.hash || ''}`.toLowerCase();
+      return tr;
+    }));
+    const filt = el('input', { type: 'search', placeholder: 'Filter tracks or artists', ariaLabel: 'Filter tracks', style: 'width: 100%; margin: 8px 0 4px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; font-size: 12px; outline: 0;',
+      oninput: e => { const w = e.target.value.toLowerCase().trim(); for (const tr of tbody.children) tr.hidden = !!w && !tr.dataset.k.includes(w); } });
+    out.push(el('div', { className: 'near' },
+      el('h3', {}, titled.length ? `Titled tracks (${fmt(titled.length)} of ${fmt(all.length)})` : `Tracks (${fmt(all.length)})`),
+      filt,
+      el('table', { className: 'cliplist l' }, el('thead', {}, el('tr', {}, el('th', {}, 'Track'), el('th', {}, 'Artist'), el('th', { className: 'r' }, 'Length'))), tbody)));
+  }
+  return out;
+}
+
+function loadItems(d) {
+  const rows = (d.items || []).map(it => {
+    const name = it.name || it.id, hash = parseInt(it.id, 16) >>> 0, hashText = it.id || ('0x' + hex8(hash));
+    const disp = it.displayName || '', shown = disp ? (it.name ? `${disp} · ${it.name}` : disp) : name;
+    const group = it.category || 'other';
+    return { name, shown, disp, desc: it.description || '', hashText, group, parts: [], count: it.price ?? 0, extra: it, hash,
+      metrics: { price: it.price ?? null },
+      hay: `${name} ${disp} ${it.description || ''} ${hashText} ${group} ${it.manufacturer || ''} ${it.caliber || ''} ${it.swatch || ''} ${(it.tags || []).join(' ')}`.toLowerCase() };
+  });
+  return { groups: [...new Set(rows.map(r => r.group))].sort(), rows };
+}
+function itemFacts(r) {
+  const e = r.extra;
+  return {
+    ...(e.displayName ? { 'Display name': e.displayName } : {}),
+    'Item ID': r.hashText, Unsigned: r.hash, Signed: r.hash | 0,
+    ...(e.name ? { Model: e.name } : {}),
+    Category: e.category || 'other',
+    ...(e.price != null ? { Price: '$' + fmt(e.price) } : {}),
+    ...(e.sellPrice != null ? { 'Sell price': '$' + fmt(e.sellPrice) } : {}),
+    ...(e.manufacturer ? { Manufacturer: e.manufacturer } : {}),
+    ...(e.caliber ? { Caliber: e.caliber } : {}),
+    ...(e.fireMode ? { 'Fire mode': e.fireMode } : {}),
+    ...(e.swatch ? { Swatch: e.swatch } : {}),
+  };
+}
+function itemExtra(r) {
+  const e = r.extra, out = [];
+  if (e.swatch) out.push(el('div', { className: 'swatch-row' },
+    el('span', { className: 'swatch-lg', style: `background: ${e.swatch}` }),
+    el('div', {}, el('div', { style: 'font: 600 14px var(--mono)' }, e.swatch), ...(e.variant ? [el('div', { style: 'font-size: 12px; color: var(--dim)' }, e.variant)] : []))));
+  if (e.description) out.push(el('p', { className: 'desc-head' }, e.description));
+  const sn = snippetBox('items', r);
+  if (sn) out.push(sn);
+  if (e.tags?.length) out.push(el('div', { className: 'near' }, el('h3', {}, `Tags (${fmt(e.tags.length)})`),
+    el('div', { className: 'partlist' }, ...e.tags.map(t => el('span', {}, t)))));
+  return out;
+}
+
+// Interactive Leonida Map (#/gta6/map): zero-dependency pan/zoom canvas with regions, 879 locations & 1,357 interiors.
+const wmap = { ready: false, loading: false, img: null, regions: [], locs: [], ints: [], bounds: { minX: -11264, maxX: 4096, minY: -9216, maxY: 10752 },
+  layers: { counties: true, cities: true, neighborhoods: false, locations: true, interiors: true },
+  scale: 0.4, ox: 0, oy: 0, q: '', sel: null, focus: null, lastFocus: '', drag: null, wired: false };
+const mapWorldToImg = (x, y) => {
+  const b = wmap.bounds, w = wmap.img?.naturalWidth || 1280, h = wmap.img?.naturalHeight || 1664;
+  return [(x - b.minX) / (b.maxX - b.minX) * w, (b.maxY - y) / (b.maxY - b.minY) * h];
+};
+const mapImgToWorld = (ix, iy) => {
+  const b = wmap.bounds, w = wmap.img?.naturalWidth || 1280, h = wmap.img?.naturalHeight || 1664;
+  return [b.minX + (ix / w) * (b.maxX - b.minX), b.maxY - (iy / h) * (b.maxY - b.minY)];
+};
+const mapWorldToScreen = (x, y) => { const [ix, iy] = mapWorldToImg(x, y); return [wmap.ox + ix * wmap.scale, wmap.oy + iy * wmap.scale]; };
+const mapScreenToWorld = (sx, sy) => mapImgToWorld((sx - wmap.ox) / wmap.scale, (sy - wmap.oy) / wmap.scale);
+function pointInPoly(px, py, poly) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i], [xj, yj] = poly[j];
+    if (((yi > py) !== (yj > py)) && (px < (xj - xi) * (py - yi) / ((yj - yi) || 1e-9) + xi)) inside = !inside;
+  }
+  return inside;
+}
+function mapRegionHit(wx, wy) {
+  const order = { subneighborhood: 1, neighborhood: 2, city: 3, rural: 4, district: 5, county: 6, region: 7, water: 8, state: 9 };
+  let best = null, bestRank = 99;
+  for (const r of wmap.regions) {
+    const b = r.bounds;
+    if (b && (wx < b.minX || wx > b.maxX || wy < b.minY || wy > b.maxY)) continue;
+    const polys = [r.polygon, ...(r.extraPolygons || [])].filter(p => p?.length >= 3);
+    if (polys.some(poly => pointInPoly(wx, wy, poly))) {
+      const rk = order[r.kind] || 9;
+      if (rk < bestRank) { bestRank = rk; best = r; }
+    }
+  }
+  return best;
+}
+function mapFit(wx, wy, targetScale) {
+  const cv = $('mapCanvas'), w = cv.clientWidth || 800, h = cv.clientHeight || 600;
+  const iw = wmap.img?.naturalWidth || 1280, ih = wmap.img?.naturalHeight || 1664;
+  if (wx == null) {
+    wmap.scale = Math.min((w - 24) / iw, (h - 24) / ih);
+    wmap.ox = (w - iw * wmap.scale) / 2;
+    wmap.oy = (h - ih * wmap.scale) / 2;
+  } else {
+    wmap.scale = Math.max(0.2, Math.min(8, targetScale || Math.max(wmap.scale, 1.8)));
+    const [ix, iy] = mapWorldToImg(wx, wy);
+    wmap.ox = w / 2 - ix * wmap.scale;
+    wmap.oy = h / 2 - iy * wmap.scale;
+  }
+  drawWorldMap();
+}
+function mapRegionVisible(r) {
+  if (r.kind === 'county' || r.kind === 'district' || r.kind === 'region') return wmap.layers.counties;
+  if (r.kind === 'city' || r.kind === 'rural') return wmap.layers.cities;
+  if (r.kind === 'neighborhood' || r.kind === 'subneighborhood') return wmap.layers.neighborhoods;
+  return false;
+}
+function mapVisiblePins() {
+  const need = wmap.q.toLowerCase().split(/\s+/).filter(Boolean), out = [];
+  if (wmap.layers.locations) for (const l of wmap.locs) if (!need.length || need.every(w => l.hay.includes(w))) out.push(l);
+  if (wmap.layers.interiors) for (const i of wmap.ints) if (!need.length || need.every(w => i.hay.includes(w))) out.push(i);
+  return out;
+}
+function drawWorldMap() {
+  const cv = $('mapCanvas');
+  if (!cv || $('worldmap').hidden) return;
+  const dpr = Math.min(devicePixelRatio || 1, 2), w = cv.clientWidth || 800, h = cv.clientHeight || 600;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = '#0d1014'; ctx.fillRect(0, 0, w, h);
+  if (wmap.img?.complete && wmap.img.naturalWidth) {
+    ctx.drawImage(wmap.img, wmap.ox, wmap.oy, wmap.img.naturalWidth * wmap.scale, wmap.img.naturalHeight * wmap.scale);
+  }
+  // Region polygons
+  const strokes = { county: '#7da8d988', district: '#7da8d988', region: '#7da8d966', city: '#6ee7b788', rural: '#93c5fd55', neighborhood: '#fbbf2466', subneighborhood: '#fbbf2455' };
+  const fills = { county: '#7da8d90c', city: '#6ee7b712', neighborhood: '#fbbf2410' };
+  const labels = [];
+  for (const r of wmap.regions) {
+    if (!mapRegionVisible(r) && wmap.sel?.ref !== r) continue;
+    const isSel = wmap.sel?.ref === r;
+    const polys = [r.polygon, ...(r.extraPolygons || [])].filter(p => p?.length >= 3);
+    ctx.beginPath();
+    for (const poly of polys) {
+      for (let i = 0; i < poly.length; i++) {
+        const [sx, sy] = mapWorldToScreen(poly[i][0], poly[i][1]);
+        if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+      }
+      ctx.closePath();
+    }
+    ctx.fillStyle = isSel ? '#6ea8fe28' : (fills[r.kind] || '#ffffff08');
+    ctx.fill();
+    ctx.strokeStyle = isSel ? '#6ea8fe' : (strokes[r.kind] || '#8b949e66');
+    ctx.lineWidth = isSel ? 2 : 1.1;
+    ctx.stroke();
+    if (r.center && (isSel || r.kind === 'county' || (r.kind === 'city' && wmap.scale >= 0.45) || (r.kind === 'neighborhood' && wmap.scale >= 1.2))) {
+      labels.push([r, isSel]);
+    }
+  }
+  // Location & interior pins
+  const pins = mapVisiblePins();
+  const rPin = Math.max(2.6, Math.min(5.5, 2.2 + wmap.scale * 1.1));
+  for (const pin of pins) {
+    const [sx, sy] = mapWorldToScreen(pin.x, pin.y);
+    if (sx < -10 || sx > w + 10 || sy < -10 || sy > h + 10) continue;
+    const isSel = wmap.sel?.ref === pin;
+    ctx.beginPath(); ctx.arc(sx, sy, isSel ? rPin + 2.5 : rPin, 0, Math.PI * 2);
+    ctx.fillStyle = isSel ? '#ffffff' : (pin.type === 'interior' ? '#fbbf24' : '#6ea8fe');
+    ctx.fill();
+    ctx.strokeStyle = '#0d1014'; ctx.lineWidth = 1.2; ctx.stroke();
+  }
+  // Region labels drawn above pins for crisp legibility
+  for (const [r, isSel] of labels) {
+    const [cx, cy] = mapWorldToScreen(r.center.x, r.center.y);
+    if (cx > -80 && cx < w + 80 && cy > -20 && cy < h + 20) {
+      ctx.font = r.kind === 'county' ? '600 11px system-ui, sans-serif' : '500 10px system-ui, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.lineWidth = 3; ctx.strokeStyle = '#090b0ee6'; ctx.strokeText(r.displayName || r.name, cx, cy);
+      ctx.fillStyle = isSel ? '#ffffff' : (r.kind === 'county' ? '#dbeafe' : '#e6edf3e0');
+      ctx.fillText(r.displayName || r.name, cx, cy);
+    }
+  }
+  // Deep-link focus crosshair
+  if (wmap.focus) {
+    const [fx, fy] = mapWorldToScreen(wmap.focus.x, wmap.focus.y);
+    ctx.strokeStyle = '#6ea8fe'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(fx, fy, 11, 0, Math.PI * 2);
+    ctx.moveTo(fx - 17, fy); ctx.lineTo(fx - 6, fy); ctx.moveTo(fx + 6, fy); ctx.lineTo(fx + 17, fy);
+    ctx.moveTo(fx, fy - 17); ctx.lineTo(fx, fy - 6); ctx.moveTo(fx, fy + 6); ctx.lineTo(fx, fy + 17);
+    ctx.stroke();
+    if (wmap.focus.label) {
+      ctx.font = '600 12px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#090b0ee0'; ctx.fillText(wmap.focus.label, fx + 15, fy + 1);
+      ctx.fillStyle = '#ffffff'; ctx.fillText(wmap.focus.label, fx + 14, fy);
+    }
+  }
+  $('mapCount').textContent = `${fmt(pins.length)} pins`;
+}
+function drawMapSide() {
+  const side = $('mapSide'), q = wmap.q.trim();
+  if (wmap.sel) {
+    const s = wmap.sel, x = s.x, y = s.y, z = s.z ?? 50;
+    const tp = `SetEntityCoords(PlayerPedId(), ${x.toFixed(2)}, ${y.toFixed(2)}, ${Number(z).toFixed(2)}, false, false, false, false)`;
+    const href = s.type === 'location' ? sectionUrl('locations', s.name, new URLSearchParams())
+      : s.type === 'interior' ? sectionUrl('interiors', s.name, new URLSearchParams()) : '';
+    const facts = {
+      Type: s.sub || s.type,
+      ...(s.name && s.name !== s.label ? { Identifier: s.name } : {}),
+      ...(s.region ? { Region: s.region } : {}),
+      Coordinates: `${x.toFixed(1)}, ${y.toFixed(1)}${s.z != null ? ', ' + Number(s.z).toFixed(1) : ''}`,
+      ...(s.rooms != null ? { Rooms: fmt(s.rooms) } : {}),
+      ...(s.entities != null ? { Entities: fmt(s.entities) } : {}),
+    };
+    side.replaceChildren(
+      el('div', { style: 'display: flex; align-items: center; gap: 8px' },
+        el('h2', { style: 'flex: 1' }, s.label),
+        el('button', { className: 'btn', style: 'padding: 3px 8px; font-size: 12px', onclick: () => { wmap.sel = null; drawMapSide(); drawWorldMap(); } }, 'Clear')),
+      el('dl', { className: 'facts' }, ...Object.entries(facts).flatMap(([k, v]) => [el('dt', {}, k), el('dd', {}, String(v))])),
+      el('div', { className: 'gets' },
+        copyBtn('Copy coords', `${x.toFixed(2)}, ${y.toFixed(2)}, ${Number(z).toFixed(2)}`),
+        copyBtn('Copy teleport', tp),
+        ...(href ? [el('a', { className: 'btn', href }, 'Open detail')] : [])),
+      el('pre', { className: 'decl', style: 'margin-top: 10px; font-size: 11px; white-space: pre-wrap; word-break: break-word' }, tp));
+    return;
+  }
+  if (q) {
+    const need = q.toLowerCase().split(/\s+/).filter(Boolean);
+    const regHits = wmap.regions.filter(r => r.center && need.every(w => `${r.displayName || ''} ${r.name} ${r.kind}`.toLowerCase().includes(w)))
+      .map(r => ({ type: 'region', sub: r.kind, label: r.displayName || r.name, name: r.name, x: r.center.x, y: r.center.y, z: null, region: r.region || r.county || '', ref: r }));
+    const pinHits = mapVisiblePins().map(p => ({ ...p, ref: p }));
+    const all = [...regHits, ...pinHits];
+    side.replaceChildren(
+      el('div', { style: 'font-size: 12px; color: var(--dim)' }, `${fmt(all.length)} matches for "${q}"`),
+      all.length ? el('div', { className: 'maphits' }, ...all.slice(0, 60).map(h => el('button', {
+        onclick: () => { wmap.sel = h; mapFit(h.x, h.y, Math.max(wmap.scale, 2.2)); drawMapSide(); } },
+        el('b', {}, h.label), el('small', {}, `${h.sub || h.type} · ${h.x.toFixed(0)}, ${h.y.toFixed(0)}`))))
+      : el('p', { className: 'empty', style: 'padding: 18px 0' }, 'No map pins or regions match.'));
+    return;
+  }
+  side.replaceChildren(
+    el('h2', {}, 'Leonida'),
+    el('p', { className: 'note', style: 'margin-top: 6px; font-size: 13px' }, `${fmt(wmap.regions.length)} mapped regions, ${fmt(wmap.locs.length)} positioned locations and ${fmt(wmap.ints.length)} MLO interiors.`),
+    el('p', { className: 'hint', style: 'padding: 10px 0 0; font-size: 12px' }, 'Drag to pan, scroll to zoom. Click any pin or region to inspect coordinates and teleport snippets, or search in the top bar.'));
+}
+function wireWorldMap() {
+  if (wmap.wired) return;
+  wmap.wired = true;
+  const cv = $('mapCanvas');
+  $('mapLayers').addEventListener('click', e => {
+    const b = e.target.closest('button[data-layer]');
+    if (!b) return;
+    const k = b.dataset.layer;
+    wmap.layers[k] = !wmap.layers[k];
+    b.classList.toggle('on', wmap.layers[k]);
+    drawWorldMap();
+    if (wmap.q && !wmap.sel) drawMapSide();
+  });
+  $('mapReset').addEventListener('click', () => { wmap.focus = null; wmap.sel = null; mapFit(); drawMapSide(); });
+  $('mapZoomIn').addEventListener('click', () => {
+    const cx = cv.clientWidth / 2, cy = cv.clientHeight / 2, [wx, wy] = mapScreenToWorld(cx, cy);
+    mapFit(wx, wy, wmap.scale * 1.5);
+  });
+  $('mapZoomOut').addEventListener('click', () => {
+    const cx = cv.clientWidth / 2, cy = cv.clientHeight / 2, [wx, wy] = mapScreenToWorld(cx, cy);
+    mapFit(wx, wy, wmap.scale / 1.5);
+  });
+  cv.addEventListener('wheel', e => {
+    e.preventDefault();
+    const rect = cv.getBoundingClientRect(), sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+    const factor = e.deltaY < 0 ? 1.22 : 1 / 1.22;
+    const next = Math.max(0.2, Math.min(8, wmap.scale * factor));
+    const ix = (sx - wmap.ox) / wmap.scale, iy = (sy - wmap.oy) / wmap.scale;
+    wmap.scale = next; wmap.ox = sx - ix * next; wmap.oy = sy - iy * next;
+    drawWorldMap();
+  }, { passive: false });
+  cv.addEventListener('pointerdown', e => {
+    cv.setPointerCapture(e.pointerId);
+    cv.classList.add('drag');
+    wmap.drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, ox: wmap.ox, oy: wmap.oy, moved: false };
+  });
+  cv.addEventListener('pointermove', e => {
+    const rect = cv.getBoundingClientRect(), sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+    if (wmap.drag && wmap.drag.id === e.pointerId) {
+      const dx = e.clientX - wmap.drag.x0, dy = e.clientY - wmap.drag.y0;
+      if (Math.hypot(dx, dy) > 4) wmap.drag.moved = true;
+      wmap.ox = wmap.drag.ox + dx; wmap.oy = wmap.drag.oy + dy;
+      drawWorldMap();
+    }
+    const [wx, wy] = mapScreenToWorld(sx, sy), reg = mapRegionHit(wx, wy);
+    $('mapHud').replaceChildren(el('span', {}, reg ? (reg.displayName || reg.name) : 'Leonida'), el('b', {}, `${wx.toFixed(1)}, ${wy.toFixed(1)}`));
+  });
+  cv.addEventListener('pointerup', e => {
+    cv.classList.remove('drag');
+    const wasDrag = wmap.drag?.moved;
+    wmap.drag = null;
+    if (wasDrag) return;
+    const rect = cv.getBoundingClientRect(), sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+    let hit = null, bestD = 12;
+    for (const pin of mapVisiblePins()) {
+      const [px, py] = mapWorldToScreen(pin.x, pin.y), d = Math.hypot(px - sx, py - sy);
+      if (d < bestD) { bestD = d; hit = { ...pin, ref: pin }; }
+    }
+    if (!hit) {
+      const [wx, wy] = mapScreenToWorld(sx, sy), r = mapRegionHit(wx, wy);
+      if (r && r.center) hit = { type: 'region', sub: r.kind, label: r.displayName || r.name, name: r.name, x: r.center.x, y: r.center.y, z: null, region: r.region || r.county || '', ref: r };
+    }
+    wmap.sel = hit;
+    drawMapSide();
+    drawWorldMap();
+  });
+  new ResizeObserver(() => { if (!$('worldmap').hidden && wmap.ready) drawWorldMap(); }).observe($('mapCanvas'));
+}
+function renderWorldMap(p) {
+  wireWorldMap();
+  const q = p.get('q') || '';
+  if ($('q').value !== q) $('q').value = q;
+  wmap.q = q;
+  const fx = p.get('x'), fy = p.get('y'), fl = p.get('label') || '';
+  const fKey = fx && fy ? `${fx},${fy},${fl}` : '';
+  if (!wmap.ready) {
+    if (wmap.loading) return;
+    wmap.loading = true;
+    $('mapSide').replaceChildren(el('p', { className: 'empty' }, 'Loading Leonida map, regions, locations and interiors.'));
+    const img = new Image(); img.src = 'img/gta6/map/leonida-map.webp';
+    wmap.img = img;
+    img.onload = () => { if (wmap.ready) drawWorldMap(); };
+    Promise.all([json(VI_DATA + 'map_regions.json'), loadKind('locations'), loadKind('interiors')])
+      .then(([mr, locData, intData]) => {
+        wmap.bounds = mr.bounds || wmap.bounds;
+        wmap.regions = mr.regions || [];
+        wmap.locs = locData.rows.filter(r => r.extra.center).map(r => ({
+          type: 'location', sub: r.group, label: r.disp || r.name, name: r.name,
+          x: r.extra.center.x, y: r.extra.center.y, z: r.extra.center.z ?? null, region: r.extra.region || '', hay: r.hay }));
+        wmap.ints = intData.rows.filter(r => r.extra.pos).map(r => ({
+          type: 'interior', sub: 'interior · ' + r.group, label: r.disp || r.name, name: r.name,
+          x: r.extra.pos[0], y: r.extra.pos[1], z: r.extra.pos[2], rooms: r.extra.roomCount, entities: r.extra.entities, hay: r.hay }));
+        wmap.ready = true; wmap.loading = false;
+        if (fKey) {
+          wmap.lastFocus = fKey;
+          wmap.focus = { x: +fx, y: +fy, label: fl };
+          wmap.sel = { type: 'pin', sub: 'coordinates', label: fl || `${fx}, ${fy}`, name: '', x: +fx, y: +fy, z: null };
+          mapFit(+fx, +fy, 2.4);
+        } else mapFit();
+        drawMapSide();
+      }).catch(e => { wmap.loading = false; $('mapSide').replaceChildren(el('p', { className: 'empty' }, `Map data did not load (${e.message}).`)); });
+    return;
+  }
+  if (fKey && fKey !== wmap.lastFocus) {
+    wmap.lastFocus = fKey;
+    wmap.focus = { x: +fx, y: +fy, label: fl };
+    wmap.sel = { type: 'pin', sub: 'coordinates', label: fl || `${fx}, ${fy}`, name: '', x: +fx, y: +fy, z: null };
+    mapFit(+fx, +fy, 2.4);
+  }
+  drawMapSide();
+  drawWorldMap();
+}
+
 // A row known only by its hash goes after the named rows.
 const hashOnly = name => /^(hash_|0x)[0-9a-f]+$/i.test(name);
+const rowUnnamed = r => !r.disp && hashOnly(r.name);
 function loadKind(kind) {
   const K = KINDS[kind];
   return cat.loading[kind] ||= Promise.all([json(fileOf(kind)), K.also ? json(K.also).catch(() => []) : null, K.pics ? json(`data/gta6/pictures/${kind}.json`).catch(() => []) : []])
@@ -1912,7 +2653,7 @@ function loadKind(kind) {
       if (K.note && !c.note) c.note = K.note;
       if (!c.sources && !K.src) c.sources = [{ label: 'vi-data', url: VI_DATA_REPO }];
       for (const r of c.rows) { r.at = shot.get(r.name.toLowerCase()); r.pic = r.at !== undefined; }
-      c.rows.sort((a, b) => hashOnly(a.name) - hashOnly(b.name) || b.pic - a.pic); // named before hashes, pictured first
+      c.rows.sort((a, b) => rowUnnamed(a) - rowUnnamed(b) || b.pic - a.pic); // named before hashes, pictured first
       return cat.cache[kind] = c; })
     .catch(e => { cat.loading[kind] = null; throw e; });
 }
@@ -2267,9 +3008,9 @@ function sortCatRows(rows, sort) {
   if (sort === 'clip') return rows.slice().sort(desc(r => r.metrics?.clip));
   if (sort === 'range') return rows.slice().sort(desc(r => r.metrics?.range));
   if (sort === 'loadouts') return rows.slice().sort(desc(r => r.metrics?.loadouts));
-  if (sort === 'largest') return rows.slice().sort(desc(r => r.metrics?.radius, r => r.metrics?.volume));
-  if (sort === 'smallest') return rows.slice().sort(asc(r => r.metrics?.radius, r => r.metrics?.volume));
-  if (sort === 'lod') return rows.slice().sort(desc(r => r.metrics?.lod, r => r.metrics?.radius));
+  if (sort === 'largest') return rows.slice().sort(desc(r => r.metrics?.diag ?? r.metrics?.radius, r => r.metrics?.volume));
+  if (sort === 'smallest') return rows.slice().sort(asc(r => r.metrics?.diag ?? r.metrics?.radius, r => r.metrics?.volume));
+  if (sort === 'lod') return rows.slice().sort(desc(r => r.metrics?.lod, r => r.metrics?.diag ?? r.metrics?.radius));
   if (sort === 'rooms') return rows.slice().sort(desc(r => r.metrics?.rooms, r => r.metrics?.entities));
   if (sort === 'entities') return rows.slice().sort(desc(r => r.metrics?.entities));
   if (sort === 'portals') return rows.slice().sort(desc(r => r.metrics?.portals));
@@ -2278,6 +3019,12 @@ function sortCatRows(rows, sort) {
   if (sort === 'params') return rows.slice().sort(desc(r => r.metrics?.params));
   if (sort === 'radius') return rows.slice().sort(desc(r => r.metrics?.radius));
   if (sort === 'effects') return rows.slice().sort(desc(r => r.metrics?.effects));
+  if (sort === 'index') return rows.slice().sort(asc(r => r.metrics?.index));
+  if (sort === 'wanted') return rows.slice().sort(desc(r => r.metrics?.wanted, r => r.metrics?.value));
+  if (sort === 'value') return rows.slice().sort(desc(r => r.metrics?.value));
+  if (sort === 'tracks') return rows.slice().sort(desc(r => r.metrics?.tracks, r => r.metrics?.totalTracks));
+  if (sort === 'price_desc') return rows.slice().sort(desc(r => r.metrics?.price));
+  if (sort === 'price_asc') return rows.slice().sort(asc(r => r.metrics?.price));
   return rows;
 }
 // a set's last folder, as a card names it: "roadside/am_benches" is "benches"
@@ -2379,6 +3126,8 @@ function renderCatalogue(kind, selected, p) {
     const isClips = mode === 'clips';
     $('cgi').hidden = isClips || data.groups.length <= 60;
     $('cg').hidden = isClips || data.groups.length > 60;
+    const noteText = isClips ? 'Search across all 479,287 individual animation clips. Switch to Dictionaries to browse by folder.' : (data.note || '');
+    $('cnote').replaceChildren(noteText, ...(data.sources || []).flatMap((s, i) => [i ? ', ' : ' Source: ', el('a', { href: s.url, target: '_blank', rel: 'noopener noreferrer', className: 'who' }, s.label)]));
   }
   if (key !== cat.key) {
     cat.key = key;
@@ -2417,7 +3166,7 @@ function drawMoreCat() {
     const on = r.name === selected ? ' on' : '', href = sectionUrl(cat.kind, r.name, p);
     let badge = '';
     if (cat.kind === 'objects' && r.metrics) {
-      if (sort === 'largest' || sort === 'smallest') badge = `r ${r.metrics.radius < 0.1 ? r.metrics.radius.toFixed(3) : r.metrics.radius.toFixed(1)} m`;
+      if (sort === 'largest' || sort === 'smallest') badge = `${r.metrics.maxDim < 0.1 ? r.metrics.maxDim.toFixed(3) : r.metrics.maxDim.toFixed(1)} m`;
       else if (sort === 'lod') badge = `LOD ${fmt(Math.round(r.metrics.lod))} m`;
     } else if (K.counted && r.count) badge = plural(r.count, K.parts.toLowerCase());
     let row;
@@ -2429,15 +3178,23 @@ function drawMoreCat() {
           onclick: e => { e.preventDefault(); e.stopPropagation(); cmp.toggle(cat.kind, r.name); } }, icon('pin')));
       }
       row = el('a', { className: 'card' + on, href, title: r.disp ? `${r.name} — ${r.disp}` : r.name }, ph,
-        el('span', { className: 'cap' }, el('span', { className: 'nm' }, ...marked(r.shown || r.name)),
+        el('span', { className: 'cap' }, el('span', { className: 'nm' }, ...wbrMarked(r.shown || r.name)),
           ...(r.disp ? [el('span', { className: 'disp' }, ...marked(r.disp))] : []),
           el('small', {}, el('span', {}, shortGroup(K.label(r.group))), ...(badge ? [el('span', {}, badge)] : []))));
     } else {
+      const mark = cat.kind === 'blips' ? (r.blipIdx != null ? blipIcon(r.blipIdx) : (r.extra.colorHex ? el('span', { className: 'swatch', style: `background: ${r.extra.colorHex}` }) : null))
+        : cat.kind === 'colors' ? el('span', { className: 'swatch', style: `background: rgba(${r.extra.r}, ${r.extra.g}, ${r.extra.b}, ${(r.extra.a / 255).toFixed(3)})` })
+        : cat.kind === 'items' && r.extra.swatch ? el('span', { className: 'swatch', style: `background: ${r.extra.swatch}` }) : null;
+      const numText = cat.kind === 'weather' ? (r.extra.rain != null ? Math.round(r.extra.rain * 100) + '%' : '')
+        : cat.kind === 'items' ? (r.extra.price != null ? '$' + fmt(r.extra.price) : '')
+        : cat.kind === 'blips' ? (r.extra.kind === 'unresolved' ? '' : (r.extra.kind || ''))
+        : cat.kind === 'colors' ? fmt(r.extra.index)
+        : (K.parts && r.count ? fmt(r.count) : '');
       row = el('a', { className: 'row c' + on, href },
         ...(K.dot ? [el('i', { className: 'dot ' + K.dot(r), title: K.dot(r) === 'named' ? 'Named' : 'Known only by hash' })] : []),
-        el('span', {}, el('span', { className: 'line nm' }, ...marked(r.shown || r.name))),
+        el('span', {}, el('span', { className: 'line nm' }, ...(mark ? [mark, ' '] : []), ...marked(r.shown || r.name))),
         el('span', { className: 'grp', title: r.group }, K.view ? (r.group === 'Enums' ? 'enum' : '') : K.label(r.group)),
-        el('span', { className: 'num' }, K.parts && r.count ? fmt(r.count) : ''));
+        el('span', { className: 'num' }, numText));
     }
     cat.els.set(r.name, row);
     $('clist').append(row);
@@ -2469,8 +3226,8 @@ function drawModel(kind, r, p) {
   const groupLink = el('a', { className: 'who', href: sectionUrl(kind, '', new URLSearchParams({ g: r.group })), title: `Every row of this ${K.group.toLowerCase()}` }, K.label(r.group));
   const makeLink = r.info?.make ? el('a', { className: 'who', href: sectionUrl('vehicles', '', new URLSearchParams({ make: r.info.make })), title: `Every ${r.info.make} vehicle` }, r.info.make) : null;
   const facts = isWeapon
-    ? { 'Weapon hash': r.info.weapon, Unsigned: r.hash, Signed: r.hash | 0, ...(r.info.model ? { Model: r.info.model, 'Model hash': r.info.modelHash } : {}), ...(r.info.engineGroup && r.info.engineGroup !== r.group ? { 'Weapon group': r.info.engineGroup } : {}), ...(r.info.clip ? { 'Clip size': r.info.clip } : {}), ...(r.info.loadouts ? { Loadouts: r.info.loadouts } : {}), [K.group]: groupLink, ...(path ? { Path: path } : {}), ...(r.archive && !bare ? { Archive: r.archive } : {}), ...(r.kind ? { 'File kind': r.kind } : {}) }
-    : { 'Joaat hash': '0x' + hex8(r.hash), Unsigned: r.hash, Signed: r.hash | 0, '64-bit name hash': hash64, ...(makeLink ? { Manufacturer: makeLink } : {}), ...(r.info?.game ? { 'Game name': r.info.game } : {}), ...(r.info?.type ? { Type: r.info.type } : {}), ...(r.info?.handling ? { Handling: r.info.handling } : {}), [K.group]: groupLink, ...(K.noPath ? {} : { Path: path }), ...(r.archive ? { Archive: r.archive } : {}), ...(r.kind ? { 'File kind': r.kind } : {}),
+    ? { 'Weapon hash': r.info.weapon, Unsigned: r.hash, Signed: r.hash | 0, ...(r.info.manufacturer ? { Manufacturer: r.info.manufacturer } : {}), ...(r.info.fireMode ? { 'Fire mode': r.info.fireMode } : {}), ...(r.info.price != null ? { Price: '$' + fmt(r.info.price) } : {}), ...(r.info.model ? { Model: r.info.model, 'Model hash': r.info.modelHash } : {}), ...(r.info.engineGroup && r.info.engineGroup !== r.group ? { 'Weapon group': r.info.engineGroup } : {}), ...(r.info.clip ? { 'Clip size': r.info.clip } : {}), ...(r.info.loadouts ? { Loadouts: r.info.loadouts } : {}), [K.group]: groupLink, ...(path ? { Path: path } : {}), ...(r.archive && !bare ? { Archive: r.archive } : {}), ...(r.kind ? { 'File kind': r.kind } : {}) }
+    : { 'Joaat hash': '0x' + hex8(r.hash), Unsigned: r.hash, Signed: r.hash | 0, '64-bit name hash': hash64, ...(makeLink ? { Manufacturer: makeLink } : {}), ...(r.extra?.price != null ? { Price: '$' + fmt(r.extra.price) } : {}), ...(r.extra?.sellPrice != null ? { 'Sell price': '$' + fmt(r.extra.sellPrice) } : {}), ...(r.info?.game ? { 'Game name': r.info.game } : {}), ...(r.info?.type ? { Type: r.info.type } : {}), ...(r.info?.handling ? { Handling: r.info.handling } : {}), [K.group]: groupLink, ...(K.noPath ? {} : { Path: path }), ...(r.archive ? { Archive: r.archive } : {}), ...(r.kind ? { 'File kind': r.kind } : {}),
       ...(a ? { 'LOD distance': a.lod_dist, 'HD texture distance': a.hd_texture_dist, 'Box min': xyz(a.bb_min), 'Box max': xyz(a.bb_max), 'Size (x × y × z)': size, 'Sphere radius': a.bs_radius, Flags: '0x' + hex8(a.flags), 'Asset type': ASSET_LABELS[a.asset_type] || a.asset_type } : {}) };
   const targetClip = kind === 'animations' ? (p.get('clip') || '') : '';
   if (kind === 'animations') r._clip = targetClip || '';
@@ -2702,11 +3459,24 @@ function selftest() {
   console.assert(lwth.rows[0].group === 'americas' && lwth.rows[0].metrics.rain === 0.8, 'weather loader');
   const ltc = loadTimecycles({ modifiers: [{ name: 'sb53_tat_1_gf', hash: '0x8C2433A7', group: 'area_sb', file: 'tc_mods_area_sb.xml', params: 4, sample: {} }] });
   console.assert(ltc.rows[0].count === 4 && ltc.rows[0].group === 'area_sb', 'timecycles loader');
-  const lexp = loadExplosions({ explosions: [{ index: 0, tag: 'EXP_TAG_GRENADE', hash: '0x8A81EE87', damage_at_centre: 200, end_radius: 6, vfx_tag_name: 'EXP_VFXTAG_GRENADE' }] });
-  console.assert(lexp.rows[0].metrics.damage === 200 && lexp.rows[0].group === 'grenade', 'explosions loader');
+  const lexp = loadExplosions({ explosions: [{ index: 0, tag: 'EXP_TAG_GRENADE', hash: '0x8A81EE87', damage_at_centre: 200, end_radius: 6, vfx_tag: 'EXP_VFXTAG_GRENADE', vfx_explosion_info: [{ ptfx_ground: [{ asset: 'core', name: 'exp_grd_grenade' }] }] }] });
+  console.assert(lexp.rows[0].metrics.damage === 200 && lexp.rows[0].group === 'core' && lexp.rows[0].hay.includes('exp_grd_grenade'), 'explosions loader');
   const lptfx = loadPtfx({ assets: [{ name: 'amb_lights', hash: '0xD9591220', source_archive: 'data.rpf', effect_count: 1, effects: [{ name: 'bulb_g_01' }] }] });
   console.assert(lptfx.rows[0].count === 1 && lptfx.rows[0].hay.includes('bulb_g_01'), 'ptfx loader');
-  console.assert(buildSnippet('weapons', lw.rows[1], 'lua').includes('GiveWeaponToPed') && buildSnippet('vehicles', lv.rows[0], 'cpp').includes('CREATE_VEHICLE') && buildSnippet('weather', lwth.rows[0], 'js').includes('SetWeatherTypeNow'), 'snippets');
+  const lblip = loadBlips({ blips: [{ name: 'BLIP_STYLE_TEST', hash: '0x11111111', named: true, kind: 'style', category: 'Loot', color: 'COLOR_WHITE', colorHex: '#FFFFFF', linkage: 'blip_test' }] }, { side: 16, cells: 256, names: ['blip_test'] });
+  console.assert(lblip.rows[0].blipIdx === 0 && lblip.rows[0].group === 'Loot', 'blips loader');
+  const lcol = loadColors({ colors: [{ index: 5, name: 'COLOR_TEST', hash: '0x22222222', named: true, r: 255, g: 0, b: 128, a: 255, hex: '#FF0080', group: 'ui', colorblindVariants: ['#FF0080'] }] });
+  console.assert(lcol.rows[0].count === 5 && lcol.rows[0].group === 'ui', 'colors loader');
+  const lscn = loadScenarios({ scenarios: [{ name: 'Sit_Test', name_resolved: true, hash: '0x33333333', group: 'sit', prop: 'prop_bench', flags: ['A', 'B'] }] });
+  console.assert(lscn.rows[0].count === 2 && lscn.rows[0].hay.includes('prop_bench'), 'scenarios loader');
+  const lcrim = loadCrimes({ crimes: [{ name: 'CRIME_BANK_ROBBERY', name_resolved: true, hash: '0x44444444', group: 'theft', severity: 'High', min_wanted_level: 'WANTED_LEVEL4', crime_value: 500 }] });
+  console.assert(lcrim.rows[0].metrics.wanted === 4 && lcrim.rows[0].metrics.value === 500, 'crimes loader');
+  const lrad = loadRadio({ stations: [{ name: 'radio_flash_fm', hash: '0x55555555', displayName: 'Flash FM', onWheel: true, trackCount: 2, titledTrackCount: 1, tracks: [{ displayTitle: 'Out of Touch', displayArtist: 'Hall & Oates', durationMs: 240000 }] }] });
+  console.assert(lrad.rows[0].group === 'Wheel' && lrad.rows[0].hay.includes('out of touch'), 'radio loader');
+  const lit = loadItems({ items: [{ id: '0x66666666', displayName: 'Test Cap', category: 'clothing', price: 120, swatch: '#112233' }] });
+  console.assert(lit.rows[0].disp === 'Test Cap' && lit.rows[0].metrics.price === 120, 'items loader');
+  console.assert(wbrMarked('WEAPON_AUTORIFLE_ASSAULT').filter(x => x.tagName === 'WBR').length === 2, 'wbrMarked');
+  console.assert(buildSnippet('weapons', lw.rows[1], 'lua').includes('GiveWeaponToPed') && buildSnippet('vehicles', lv.rows[0], 'cpp').includes('CREATE_VEHICLE') && buildSnippet('weather', lwth.rows[0], 'js').includes('SetWeatherTypeNow') && buildSnippet('radio', lrad.rows[0], 'lua').includes('SetVehRadioStation'), 'snippets');
   const ls = loadScripts({ programs: [{ hash: '0x1', name: null, path: 'a/b/c', size: 10, functions: 2, natives: { '0xAA': 3, '0xBB': 7 } }] });
   console.assert(ls.rows[0].name === '0x1' && ls.rows[0].calls === 10 && ls.rows[0].natives[0][0] === '0xBB', 'scripts loader');
   const lu = loadUnnamed({ total_entries: 10, named_entries: 8, unnamed_entries: 2, folders: { f: [{ hash: '0x1', kind: 'file' }, { hash: '0x2', kind: 'file' }] } }, [{ hash: '0x1' }]);

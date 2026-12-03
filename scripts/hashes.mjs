@@ -93,6 +93,11 @@ async function main([treeFile, programFile, resolvedFile, nativesFile, structsFi
     ['timecycles', d => d.modifiers.map(x => x.name), 'timecycle'],
     ['explosions', d => d.explosions.map(x => x.tag), 'explosion'],
     ['ptfx', d => d.assets.map(x => x.name), 'ptfx'],
+    ['colors', d => d.colors.filter(x => x.named).map(x => x.name), 'color'],
+    ['blips', d => d.blips.filter(x => x.named).map(x => x.name), 'blip'],
+    ['scenarios', d => d.scenarios.filter(x => x.name_resolved).map(x => x.name), 'scenario'],
+    ['crimes', d => d.crimes.filter(x => x.name_resolved).map(x => x.name), 'crime'],
+    ['radio', d => d.stations.map(x => x.name), 'radio'],
   ];
   for (const [file, namesOf, kind] of worldLists) {
     const p = join(viDataDir, file + '.json');
