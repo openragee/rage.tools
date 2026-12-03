@@ -302,6 +302,7 @@ body.sel .pics #cdetail { display: block; }
 [data-kind=weapons] .ph .sp { inset: -16.67% 0; }
 .cap { display: flex; flex-direction: column; gap: 2px; padding: 9px 11px 10px; border-top: 1px solid var(--line-soft); }
 .cap .nm { font: 600 13px/1.35 var(--mono); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.cap .disp { font-size: 12px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cap small { margin-top: auto; }
 .cap { flex: 1; }
 .card.on .cap .nm { color: var(--accent); }
@@ -315,11 +316,32 @@ body.sel .pics #cdetail { display: block; }
 .chips button small { margin-left: 6px; font-size: 11px; opacity: .75; }
 .pics #cdetail { padding: 0; }
 .hero { position: relative; aspect-ratio: 4 / 3; display: grid; place-items: center; background: radial-gradient(100% 80% at 50% 35%, #262c37 0%, #1b1f26 60%, var(--panel) 100%); border-bottom: 1px solid var(--line); }
+.hero.zoomable { cursor: zoom-in; }
+.hero.zoomable::after { content: "Zoom"; position: absolute; right: 10px; bottom: 8px; font-size: 11px; color: var(--dim); background: #101216b8; border: 1px solid var(--line); border-radius: 5px; padding: 1px 7px; opacity: 0; transition: opacity .15s; pointer-events: none; }
+.hero.zoomable:hover::after { opacity: 1; }
 .hero img { width: 82%; height: 92%; object-fit: contain; opacity: 0; transition: opacity .3s; }
 .hero img.in { opacity: 1; }
 .hero > .i { width: 44px; height: 44px; color: #343a45; stroke-width: 1.3; }
 .pics #cdetail .body { padding: 16px; }
 .pics #cdetail .close { display: block; z-index: 1; }
+.disp-head { margin: 4px 0 0; font-size: 14px; color: var(--dim); }
+.disp-head b { color: var(--text); font-weight: 550; }
+.kstats { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 8px; margin-top: 12px; }
+.kstat { border: 1px solid var(--line); border-radius: 7px; padding: 7px 10px; background: var(--bg); min-width: 0; }
+.kstat span { display: block; font-size: 11px; color: var(--dim); }
+.kstat b { display: block; font: 600 14px/1.3 var(--mono); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kstat small { display: block; font-size: 11px; color: var(--dim); }
+.modtag { display: inline-flex; align-items: center; gap: 5px; font: 12px var(--ui); color: var(--text); border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px; background: var(--raised); }
+.modtag a { border: 0; padding: 0; color: var(--dim); font: 11px var(--mono); }
+.modtag a:hover { color: var(--accent); }
+#lightbox { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 28px; background: #090b0ee6; backdrop-filter: blur(4px); cursor: zoom-out; }
+#lightbox .lb-box { position: relative; max-width: min(820px, 92vw); max-height: 88vh; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 18px 20px 14px; background: radial-gradient(95% 80% at 50% 42%, #242a35 0%, #171a1f 68%, #12151a 100%); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 24px 64px #000a; cursor: default; }
+#lightbox img { max-width: min(760px, 84vw); max-height: 70vh; width: auto; height: auto; object-fit: contain; display: block; }
+#lightbox .lb-cap { text-align: center; }
+#lightbox .lb-cap b { display: block; font: 600 14px var(--mono); }
+#lightbox .lb-cap span { font-size: 13px; color: var(--dim); }
+#lightbox .lb-close { position: absolute; top: 6px; right: 6px; padding: 10px; color: var(--dim); border-radius: 7px; }
+#lightbox .lb-close:hover { color: var(--text); background: var(--raised); }
 .sub { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; color: var(--dim); }
 .tag { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 99px; padding: 1px 9px; font-size: 12px; color: var(--dim); white-space: nowrap; }
 a.tag:hover { color: var(--text); border-color: #3a414d; }
@@ -562,6 +584,7 @@ table.members tr:hover td { background: var(--raised); }
           <h1 id="ctitle"></h1>
           <select id="cg" aria-label="Group"></select>
           <input id="cgi" type="search" list="cgl" aria-label="Folder" hidden><datalist id="cgl"></datalist>
+          <select id="csort" aria-label="Sort" hidden></select>
           <span id="ccount"></span>
           <span class="gets"><a class="btn" id="cjson" download><svg class="i"><use href="#i-download"/></svg>JSON</a><button class="btn" id="ccsv"><svg class="i"><use href="#i-download"/></svg>CSV</button></span>
         </div>
@@ -665,6 +688,7 @@ table.members tr:hover td { background: var(--raised); }
 </main>
 </div>
 <div id="probe" hidden></div>
+<div id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Image preview"></div>
 
 <script>
 const CHUNK = 300; // rows added per scroll step
@@ -1220,8 +1244,10 @@ function buildPanel(t, rows) {
 const plain = g => g;
 const KINDS = {
   vehicles: { pics: true, counted: true, title: 'Vehicles', path: '', noPath: true, group: 'Class', parts: 'Parts', label: plain, load: loadVehicles,
+    sorts: [['', 'Default order'], ['speed', 'Fastest first'], ['mass', 'Heaviest first'], ['parts', 'Most parts'], ['name', 'Name (A–Z)']],
     note: 'Every vehicle the game defines, from its own vehicle records.' },
-  weapons: { pics: true, counted: true, title: 'Weapons', path: 'models/weapons/', flat: true, group: 'Type', parts: 'Parts', label: plain, load: loadWeapons,
+  weapons: { pics: true, counted: true, title: 'Weapons', path: 'models/weapons/', flat: true, group: 'Category', parts: 'Parts', label: plain, load: loadWeapons,
+    sorts: [['', 'Default order'], ['damage', 'Highest damage'], ['clip', 'Largest clip'], ['range', 'Longest range'], ['loadouts', 'Most loadouts'], ['name', 'Name (A–Z)']],
     note: 'Player-usable weapons from the game\'s weapon records, listed by the weapon name hash key used in scripts.' },
   peds: { pics: true, title: 'Peds', path: 'packs/base/data/character_kits_streamed/', flat: true, group: 'Prefix', parts: '', label: plain, load: loadPeds,
     note: 'Each row is a character kit, the set of parts a ped is built from. 1,643 kits have no name yet and are left out.' },
@@ -1248,25 +1274,59 @@ const csvCell = v => /[",\n]/.test(String(v)) ? `"${String(v).replaceAll('"', '"
 // vi-data dump loaders.
 const vehicleClass = c => /^0x/i.test(c || '') ? 'hash ' + c.slice(2).toLowerCase() : (c || 'other').replace(/^VC_/, '').toLowerCase().replaceAll('_', ' ');
 const gameHash = s => /^0x[0-9A-F]{8}$/i.test(s || '') ? 'hash_' + s.slice(2).toUpperCase() : (s || '');
+const drivetrainOf = h => {
+  const f = h?.fDriveBiasFront, r = h?.fDriveBiasRear;
+  if (typeof f !== 'number' || typeof r !== 'number' || (f === 0 && r === 0)) return '';
+  if (f > 0 && r > 0) return 'AWD';
+  return f > 0 ? 'FWD' : 'RWD';
+};
 function loadVehicles(d) {
   const rows = d.vehicles.map(v => {
     const hash = joaat(v.name), group = vehicleClass(v.model?.vehicleClass), parts = v.parts || [];
-    const info = { game: gameHash(v.model?.gameName), type: (v.model?.type || '').replace(/^VEHICLE_TYPE_/, '').toLowerCase(), handling: gameHash(v.model?.handlingId) };
-    return { name: v.name, group, archive: v.archive || '', kind: v.kind || '', parts, count: parts.length, arch: null, info, extra: v, hash,
-      hay: `${v.name} ${info.game} 0x${hex8(hash)} ${hash} ${parts.join(' ')}`.toLowerCase() };
+    const displayName = v.displayName || '', make = v.make || '';
+    const fullDisp = make && displayName && !displayName.toLowerCase().includes(make.toLowerCase()) ? `${make} ${displayName}` : displayName;
+    const disp = fullDisp && fullDisp.toLowerCase() !== v.name.toLowerCase() ? fullDisp : '';
+    const speed = typeof v.performance?.topSpeed === 'number' && v.performance.topSpeed > 0 ? v.performance.topSpeed : null;
+    const accel = typeof v.performance?.accelZeroSixty === 'number' && v.performance.accelZeroSixty > 0.5 ? v.performance.accelZeroSixty : null;
+    const mass = typeof v.handling?.fMass === 'number' && v.handling.fMass > 0 ? v.handling.fMass : null;
+    const drive = drivetrainOf(v.handling);
+    const info = { game: gameHash(v.model?.gameName), make, makeKey: gameHash(v.model?.vehicleMakeName), type: (v.model?.type || '').replace(/^VEHICLE_TYPE_/, '').toLowerCase(), handling: gameHash(v.model?.handlingId) };
+    const metrics = { speed, accel, mass, drive };
+    return { name: v.name, disp, group, archive: v.archive || '', kind: v.kind || '', parts, count: parts.length, arch: null, info, metrics, extra: v, hash,
+      hay: `${v.name} ${displayName} ${make} ${info.makeKey} ${info.game} ${group} 0x${hex8(hash)} ${hash} ${parts.join(' ')}`.toLowerCase() };
   });
   return { groups: [...new Set(rows.map(r => r.group))].sort(), rows };
 }
+const WEAPON_GROUPS = {
+  AUTORIFLE: 'autorifle', SMG: 'smg', SHOTGUN: 'shotgun', PISTOL: 'pistol', REVOLVER: 'revolver',
+  SNIPER: 'sniper', TACRIFLE: 'tactical rifle', HEAVY: 'heavy', LAUNCHED: 'launcher',
+  MELEE: 'melee', THROWN: 'thrown', PROXIMITY: 'thrown', TOOL: 'tool', SPORTS: 'sports',
+  SPECIAL: 'special', UNARMED: 'unarmed',
+};
+const weaponGroup = (name, fallback) => {
+  const m = /^WEAPON_([A-Z]+)/.exec(name || '');
+  return (m && WEAPON_GROUPS[m[1]]) || fallback || 'other';
+};
 const playerWeapon = w => w.name === 'WEAPON_UNARMED' || (w.loadouts > 0 && !!w.model && !/^VEHICLE_WEAPON_/i.test(w.name || ''));
 function loadWeapons(d) {
   const rows = d.weapons.filter(playerWeapon).map(w => {
     const name = w.name || ('hash_' + w.hash.slice(2)), hash = joaat(name), parts = w.parts || [];
+    const group = weaponGroup(name, w.group);
+    const displayName = w.displayName || '', specs = Array.isArray(w.specs) ? w.specs : (displayName ? [displayName] : []);
+    const disp = displayName;
     const model = w.model || '', modelHash = model ? '0x' + hex8(joaat(model)) : '';
-    const opts = Object.values(w.slots || {}).flatMap(l => l.map(o => o.model)).join(' ');
-    const clip = w.stats?.['ClipInfos.Size'] != null ? String(w.stats['ClipInfos.Size']) : '';
-    const info = { weapon: w.hash, model, modelHash, clip, loadouts: w.loadouts };
-    return { name, group: w.group, archive: w.archive || '', kind: w.kind || '', parts, count: parts.length, arch: null, info, extra: w, hash,
-      hay: `${name} ${model} ${w.hash} 0x${hex8(hash)} ${hash} ${hash | 0} ${modelHash} ${parts.join(' ')} ${opts}`.toLowerCase() };
+    const slotKeys = Object.keys(w.slots || {}), opts = Object.values(w.slots || {}).flatMap(l => l.flatMap(o => [o.model, o.label || ''])).join(' ');
+    const st = w.stats || {};
+    const damage = typeof st['DamageModes[0].Damage'] === 'number' && st['DamageModes[0].Damage'] > 0 ? st['DamageModes[0].Damage'] : null;
+    const clipVal = st['ClipInfos.Size'] ?? st['Attributes.ClipSize'];
+    const clipNum = typeof clipVal === 'number' && clipVal > 0 ? clipVal : null;
+    const range = typeof st['WeaponRanges.WeaponRange'] === 'number' && st['WeaponRanges.WeaponRange'] > 0 ? st['WeaponRanges.WeaponRange'] : null;
+    const weight = typeof st['Attributes.Weight'] === 'number' && st['Attributes.Weight'] > 0 ? st['Attributes.Weight'] : null;
+    const caliber = (st.Caliber || '').replace(/^WEAPON_CALIBER_/, '').toLowerCase().replaceAll('_', ' ');
+    const info = { weapon: w.hash, model, modelHash, clip: clipNum != null ? String(clipNum) : '', loadouts: w.loadouts, engineGroup: w.group, specs };
+    const metrics = { damage, clip: clipNum, range, weight, caliber, loadouts: w.loadouts || 0 };
+    return { name, disp, group, archive: w.archive || '', kind: w.kind || '', parts, count: parts.length, arch: null, info, metrics, extra: w, hash,
+      hay: `${name} ${specs.join(' ')} ${group} ${w.group || ''} ${model} ${w.hash} 0x${hex8(hash)} ${hash} ${hash | 0} ${modelHash} ${caliber} ${parts.join(' ')} ${slotKeys.join(' ')} ${opts}`.toLowerCase() };
   });
   return { groups: [...new Set(rows.map(r => r.group))].sort(), rows };
 }
@@ -1450,7 +1510,17 @@ function moreBox(kind, r) {
     }
   } else if (kind === 'weapons') {
     slotHead = ['Slot', 'Options'];
-    slotRows = Object.entries(e.slots || {}).map(([slot, opts]) => [slot, el('div', { className: 'partlist', style: 'margin: 0' }, ...[...new Set(opts.map(o => o.model))].map(partLink))]);
+    slotRows = Object.entries(e.slots || {}).map(([slot, opts]) => {
+      const seen = new Map();
+      for (const o of opts) {
+        if (!seen.has(o.model)) seen.set(o.model, new Set());
+        if (o.label) seen.get(o.model).add(o.label);
+      }
+      const items = [...seen.entries()].map(([model, labels]) => labels.size
+        ? el('span', { className: 'modtag' }, [...labels].slice(0, 3).join(' / '), partLink(model))
+        : partLink(model));
+      return [slot, el('div', { className: 'partlist', style: 'margin: 0' }, ...items)];
+    });
     const stats = Object.entries(e.stats || {});
     sections = [['Statistics', stats.filter(([k]) => !isHashed(k))]];
     hashed = stats.filter(([k]) => isHashed(k));
@@ -1494,6 +1564,48 @@ function sheetsWorth(kind, rows) {
   return r => { const url = sheetOf(kind, r); return sheets.has(url) || share.get(url) >= SHEET_WORTH; };
 }
 const framed = (kind, r, className, sheet) => el(className === 'hero' ? 'div' : 'span', { className }, icon(kind), ...(r.pic ? [sheet?.(r) ? sprite(kind, r) : picture(kind, r.name, '')] : []));
+// Full-size image preview modal for pictured catalogue items.
+function openLightbox(kind, r) {
+  const lb = $('lightbox');
+  lb.replaceChildren(el('div', { className: 'lb-box', onclick: e => e.stopPropagation() },
+    el('button', { className: 'lb-close', ariaLabel: 'Close', onclick: closeLightbox }, icon('close')),
+    el('img', { alt: r.name, src: `img/gta6/${kind}/${encodeURIComponent(r.name.toLowerCase())}.webp` }),
+    el('div', { className: 'lb-cap' }, el('b', {}, r.name), ...(r.disp ? [el('span', {}, r.disp)] : []))));
+  lb.hidden = false;
+}
+function closeLightbox() { $('lightbox').hidden = true; $('lightbox').replaceChildren(); }
+function keyStats(kind, r) {
+  const m = r.metrics;
+  if (!m) return null;
+  const cells = [];
+  if (kind === 'weapons') {
+    if (m.damage != null) cells.push(['Damage', String(m.damage)]);
+    if (m.clip != null) cells.push(['Clip', String(m.clip)]);
+    if (m.range != null) cells.push(['Range', `${Math.round(m.range)} m`]);
+    if (m.caliber && m.caliber !== 'none') cells.push(['Caliber', m.caliber]);
+    else if (m.weight != null) cells.push(['Weight', String(m.weight)]);
+  } else if (kind === 'vehicles') {
+    if (m.speed != null) cells.push(['Top speed', `${Math.round(m.speed * 2.23694)} mph`, `${Math.round(m.speed * 3.6)} km/h`]);
+    if (m.accel != null) cells.push(['0–60 mph', `${m.accel.toFixed(1)} s`]);
+    if (m.mass != null) cells.push(['Mass', `${fmt(Math.round(m.mass))} kg`]);
+    if (m.drive) cells.push(['Drive', m.drive]);
+  }
+  if (!cells.length) return null;
+  return el('div', { className: 'kstats' }, ...cells.map(([lbl, val, sub]) => el('div', { className: 'kstat' }, el('span', {}, lbl), el('b', {}, val), ...(sub ? [el('small', {}, sub)] : []))));
+}
+function sortCatRows(rows, sort) {
+  if (!sort) return rows;
+  const desc = fn => (a, b) => (fn(b) ?? -Infinity) - (fn(a) ?? -Infinity) || a.name.localeCompare(b.name);
+  if (sort === 'name') return rows.slice().sort((a, b) => a.name.localeCompare(b.name));
+  if (sort === 'speed') return rows.slice().sort(desc(r => r.metrics?.speed));
+  if (sort === 'mass') return rows.slice().sort(desc(r => r.metrics?.mass));
+  if (sort === 'parts') return rows.slice().sort(desc(r => r.count));
+  if (sort === 'damage') return rows.slice().sort(desc(r => r.metrics?.damage));
+  if (sort === 'clip') return rows.slice().sort(desc(r => r.metrics?.clip));
+  if (sort === 'range') return rows.slice().sort(desc(r => r.metrics?.range));
+  if (sort === 'loadouts') return rows.slice().sort(desc(r => r.metrics?.loadouts));
+  return rows;
+}
 // a set's last folder, as a card names it: "roadside/am_benches" is "benches"
 const plural = (n, word) => fmt(n) + ' ' + (n === 1 ? word.replace(/s$/, '') : word);
 const shortGroup = g => g.split('/').pop().replace(/^am_/, '').replaceAll('_', ' ');
@@ -1549,15 +1661,17 @@ function renderCatalogue(kind, selected, p) {
     $('cchips').hidden = !chips;
     $('cg').hidden = many || chips; $('cgi').hidden = !many; $('cgi').placeholder = `Every ${K.group.toLowerCase()} (${fmt(data.groups.length)}): type to filter`;
     $('cgl').replaceChildren(...(many ? data.groups.map(g => el('option', { value: g }, `${fmt(size[g]?.length || 0)} ${K.title.toLowerCase()}`)) : []));
+    $('csort').hidden = !K.sorts;
+    $('csort').replaceChildren(...(K.sorts || []).map(([v, label]) => el('option', { value: v }, label)));
   }
   if (key !== cat.key) {
     cat.key = key;
-    const q = p.get('q') || '', g = p.get('g') || '';
+    const q = p.get('q') || '', g = p.get('g') || '', sort = K.sorts ? (p.get('sort') || '') : '';
     if ($('q').value !== q) $('q').value = q;
-    $('cg').value = g; $('cgi').value = g;
+    $('cg').value = g; $('cgi').value = g; $('csort').value = sort;
     for (const b of $('cchips').children) { b.classList.toggle('on', b.dataset.g === g); b.ariaPressed = b.dataset.g === g; }
     words = q.toLowerCase().split(/\s+/).filter(Boolean);
-    cat.hits = data.rows.filter(r => (!g || r.group === g) && words.every(w => r.hay.includes(w)));
+    cat.hits = sortCatRows(data.rows.filter(r => (!g || r.group === g) && words.every(w => r.hay.includes(w))), sort);
     $('ccount').textContent = cat.hits.length === data.rows.length ? fmt(cat.hits.length) + ' ' + (K.unit || K.title.toLowerCase()) : `${fmt(cat.hits.length)} of ${fmt(data.rows.length)}`;
     $('clist').replaceChildren();
     cat.els.clear(); cat.drawn = 0;
@@ -1576,8 +1690,9 @@ function drawMoreCat() {
   const chunk = cat.hits.slice(cat.drawn, cat.drawn + CHUNK), sheet = K.pics && sheetsWorth(cat.kind, chunk);
   for (const r of chunk) {
     const on = r.name === selected ? ' on' : '', href = sectionUrl(cat.kind, r.name, p);
-    const row = K.pics ? el('a', { className: 'card' + on, href, title: r.name }, framed(cat.kind, r, 'ph', sheet),
+    const row = K.pics ? el('a', { className: 'card' + on, href, title: r.disp ? `${r.name} — ${r.disp}` : r.name }, framed(cat.kind, r, 'ph', sheet),
         el('span', { className: 'cap' }, el('span', { className: 'nm' }, ...marked(r.shown || r.name)),
+          ...(r.disp ? [el('span', { className: 'disp' }, ...marked(r.disp))] : []),
           el('small', {}, el('span', {}, shortGroup(K.label(r.group))), ...(K.counted && r.count ? [el('span', {}, plural(r.count, K.parts.toLowerCase()))] : []))))
       : el('a', { className: 'row c' + on, href },
       ...(K.dot ? [el('i', { className: 'dot ' + K.dot(r), title: K.dot(r) === 'named' ? 'Named' : 'Known only by hash' })] : []),
@@ -1613,8 +1728,8 @@ function drawModel(kind, r, p) {
   const bare = isWeapon && !r.kind;
   const groupLink = el('a', { className: 'who', href: sectionUrl(kind, '', new URLSearchParams({ g: r.group })), title: `Every row of this ${K.group.toLowerCase()}` }, K.label(r.group));
   const facts = isWeapon
-    ? { 'Weapon hash': r.info.weapon, Unsigned: r.hash, Signed: r.hash | 0, ...(r.info.model ? { Model: r.info.model, 'Model hash': r.info.modelHash } : {}), ...(r.info.clip ? { 'Clip size': r.info.clip } : {}), ...(r.info.loadouts ? { Loadouts: r.info.loadouts } : {}), [K.group]: groupLink, ...(path ? { Path: path } : {}), ...(r.archive && !bare ? { Archive: r.archive } : {}), ...(r.kind ? { 'File kind': r.kind } : {}) }
-    : { 'Joaat hash': '0x' + hex8(r.hash), Unsigned: r.hash, Signed: r.hash | 0, '64-bit name hash': hash64, ...(r.info?.game ? { 'Game name': r.info.game } : {}), ...(r.info?.type ? { Type: r.info.type } : {}), ...(r.info?.handling ? { Handling: r.info.handling } : {}), [K.group]: groupLink, ...(K.noPath ? {} : { Path: path }), ...(r.archive ? { Archive: r.archive } : {}), ...(r.kind ? { 'File kind': r.kind } : {}),
+    ? { 'Weapon hash': r.info.weapon, Unsigned: r.hash, Signed: r.hash | 0, ...(r.info.model ? { Model: r.info.model, 'Model hash': r.info.modelHash } : {}), ...(r.info.engineGroup && r.info.engineGroup !== r.group ? { 'Weapon group': r.info.engineGroup } : {}), ...(r.info.clip ? { 'Clip size': r.info.clip } : {}), ...(r.info.loadouts ? { Loadouts: r.info.loadouts } : {}), [K.group]: groupLink, ...(path ? { Path: path } : {}), ...(r.archive && !bare ? { Archive: r.archive } : {}), ...(r.kind ? { 'File kind': r.kind } : {}) }
+    : { 'Joaat hash': '0x' + hex8(r.hash), Unsigned: r.hash, Signed: r.hash | 0, '64-bit name hash': hash64, ...(r.info?.make ? { Manufacturer: r.info.make } : {}), ...(r.info?.game ? { 'Game name': r.info.game } : {}), ...(r.info?.type ? { Type: r.info.type } : {}), ...(r.info?.handling ? { Handling: r.info.handling } : {}), [K.group]: groupLink, ...(K.noPath ? {} : { Path: path }), ...(r.archive ? { Archive: r.archive } : {}), ...(r.kind ? { 'File kind': r.kind } : {}),
       ...(a ? { 'LOD distance': a.lod_dist, 'HD texture distance': a.hd_texture_dist, 'Box min': xyz(a.bb_min), 'Box max': xyz(a.bb_max), 'Size (x × y × z)': size, 'Sphere radius': a.bs_radius, Flags: '0x' + hex8(a.flags), 'Asset type': ASSET_LABELS[a.asset_type] || a.asset_type } : {}) };
   const clipBox = kind === 'animations' && r.count ? el('div', { className: 'near' }, el('h3', {}, `Clips (${fmt(r.count)})`), el('p', {}, 'Loading the clips.')) : null;
   if (clipBox) {
@@ -1626,16 +1741,23 @@ function drawModel(kind, r, p) {
   }
   if (K.pics) { delete facts[K.group]; delete facts['File kind']; if (facts['Game name'] === r.name) delete facts['Game name']; } // the group and kind are tags under the name
   const COPIED = new Set(['Weapon hash', 'Joaat hash', 'Unsigned', 'Signed', '64-bit name hash', 'Model', 'Model hash', 'Path', 'Archive']);
+  const dispText = isWeapon && r.info?.specs?.length > 1 ? r.info.specs.join(' · ') : r.disp;
+  const kstats = keyStats(kind, r);
+  const hashHex = isWeapon ? r.info.weapon : '0x' + hex8(r.hash);
   const body = [el('h2', {}, r.name),
+    ...(dispText ? [el('p', { className: 'disp-head' }, el('b', {}, dispText))] : []),
     ...(K.pics ? [el('div', { className: 'sub' }, el('a', { className: 'tag', href: sectionUrl(kind, '', new URLSearchParams({ g: r.group })), title: `Every row of this ${K.group.toLowerCase()}` }, K.label(r.group)),
       ...(r.kind ? [el('span', { className: 'tag' }, r.kind)] : []), ...(K.counted && r.count ? [el('span', { className: 'tag' }, plural(r.count, K.parts.toLowerCase()))] : []))] : []),
+    ...(kstats ? [kstats] : []),
     el('dl', { className: 'facts' }, ...Object.entries(facts).flatMap(([k, v]) => [el('dt', {}, k), el('dd', COPIED.has(k) ? { className: 'cp', title: 'Click to copy' } : {}, v instanceof Node ? v : String(v))])),
-    el('div', { className: 'gets' }, copy('Copy name', r.name), ...(K.pics ? [] : [copy('Copy hash', '0x' + hex8(r.hash)), copy('Copy 64-bit hash', hash64)]), ...(K.noPath || !path ? [] : [copy('Copy path', path)]), copy('Copy link', link)),
+    el('div', { className: 'gets' }, copy('Copy name', r.name), copy('Copy hash', hashHex), ...(K.pics ? [copy('Copy GetHashKey', `GetHashKey("${r.name}")`)] : [copy('Copy 64-bit hash', hash64)]), ...(K.noPath || !path ? [] : [copy('Copy path', path)]), copy('Copy link', link)),
     ...(r.extra ? [moreBox(kind, r)] : []),
     ...(r.parts.length ? [el('div', { className: 'near' }, el('h3', {}, `${K.parts} (${fmt(r.parts.length)})`), el('div', { className: 'partlist' }, ...r.parts.map(part => kind === 'weapons' ? partLink(part) : el('span', {}, part))))] : []),
     ...(clipBox ? [clipBox] : [])];
+  const hero = K.pics ? framed(kind, r, 'hero') : null;
+  if (hero && r.pic) { hero.classList.add('zoomable'); hero.title = 'Click to zoom'; hero.onclick = () => openLightbox(kind, r); }
   $('cdetail').replaceChildren(el('a', { id: 'cclose', className: 'close', href: sectionUrl(kind, '', p), ariaLabel: 'Close' }, icon('close')),
-    ...(K.pics ? [framed(kind, r, 'hero'), el('div', { className: 'body' }, ...body)] : body));
+    ...(K.pics ? [hero, el('div', { className: 'body' }, ...body)] : body));
   $('cdetail').scrollTop = 0;
 }
 $('cdetail').addEventListener('click', e => {
@@ -1674,13 +1796,15 @@ $('sort').addEventListener('change', e => setParam('sort', e.target.value));
 $('quick').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { setParam('ns', b.classList.contains('on') ? '' : b.dataset.ns); scrollTo(0, 0); } });
 $('names').addEventListener('input', drawHashes);
 $('cg').addEventListener('change', e => { setParam('g', e.target.value); scrollTo(0, 0); });
+$('csort').addEventListener('change', e => { setParam('sort', e.target.value); scrollTo(0, 0); });
 $('cchips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { setParam('g', b.dataset.g); scrollTo(0, 0); } });
 $('cgi').addEventListener('change', e => { const v = e.target.value.trim(), d = cat.cache[cat.kind]; if (!v || d?.groups.includes(v)) { setParam('g', v); scrollTo(0, 0); } });
+$('lightbox').addEventListener('click', closeLightbox);
 addEventListener('keydown', e => {
   const tag = document.activeElement.tagName, { parts, p } = route();
   if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(tag)) { e.preventDefault(); $('q').focus(); $('q').select(); }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if (parts[0] !== 'search') location.hash = searchUrl($('q').value); $('q').focus(); $('q').select(); return; }
-  if (e.key === 'Escape' && parts[2]) location.hash = sectionUrl(parts[1], '', p);
+  if (e.key === 'Escape') { if (!$('lightbox').hidden) return closeLightbox(); if (parts[2]) location.hash = sectionUrl(parts[1], '', p); }
   const grid = $('clist').classList.contains('grid'), sideways = grid && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && tag !== 'INPUT';
   if ((e.key === 'ArrowDown' || e.key === 'ArrowUp' || sideways) && KINDS[parts[1]] && !/TEXTAREA|SELECT/.test(tag) && cat.hits.length) {
     e.preventDefault();
@@ -1783,14 +1907,18 @@ function selftest() {
   const diff = compareTables({ a: { label: 'A' }, b: { label: 'B' }, summary: [['x', 1, 2]], kinds: [['k', 1, null]], archives: [], only: { a: ['p'], b: [] }, onlyCount: { a: 3, b: 0 } });
   console.assert(diff.tables.map(t => t.id).join() === 'summary,kinds,only-a' && diff.tables[1].rows[0].join() === 'k,1,—,−1' && diff.tables[2].note.startsWith('3 files'), 'build comparison tables');
   console.assert(plural(1, 'parts') === '1 part' && plural(2, 'parts') === '2 parts' && shortGroup('roadside/am_benches') === 'benches' && shortGroup('commercial/am_shop_grocery') === 'shop grocery', 'card captions');
-  const lv = loadVehicles({ vehicles: [{ name: 'airbus', archive: 'levels.rpf', kind: 'fragment', parts: ['p1'], model: { vehicleClass: 'VC_SERVICE', type: 'VEHICLE_TYPE_CAR', gameName: 'airbus', handlingId: 'airbus' }, handling: {}, performance: null }] });
-  console.assert(lv.rows[0].group === 'service' && lv.rows[0].info.type === 'car' && lv.rows[0].count === 1, 'vehicles loader');
+  const lv = loadVehicles({ vehicles: [
+    { name: 'airbus', displayName: 'Airport Bus', make: 'Whiffler', archive: 'levels.rpf', kind: 'fragment', parts: ['p1'], model: { vehicleClass: 'VC_SERVICE', type: 'VEHICLE_TYPE_CAR', gameName: 'airbus', handlingId: 'airbus' }, handling: { fMass: 9000 }, performance: { topSpeed: 30 } },
+    { name: 'bison', displayName: 'Bison', make: 'Bravado', archive: 'levels.rpf', kind: 'fragment', parts: [], model: { vehicleClass: 'VC_PICKUP', type: 'VEHICLE_TYPE_CAR', gameName: 'bison', handlingId: 'bison' }, handling: { fMass: 3000 }, performance: { topSpeed: 50 } },
+  ] });
+  console.assert(lv.rows[0].group === 'service' && lv.rows[1].group === 'pickup' && lv.rows[0].disp === 'Whiffler Airport Bus' && lv.rows[0].hay.includes('whiffler') && sortCatRows(lv.rows, 'speed')[0].name === 'bison', 'vehicles loader');
   const lw = loadWeapons({ weapons: [
-    { name: 'WEAPON_TOOL_FUELCAN', hash: '0x018F98F8', model: 'prop_am_fuel_can_01a', group: 'unarmed', archive: 'data.rpf', kind: null, loadouts: 1, parts: [], slots: { Root: [{ model: 'm1', condition: null, material_id: null }] }, stats: { 'ClipInfos.Size': 12 } },
+    { name: 'WEAPON_TOOL_FUELCAN', displayName: 'Gas Can', hash: '0x018F98F8', model: 'prop_am_fuel_can_01a', group: 'unarmed', archive: 'data.rpf', kind: null, loadouts: 1, parts: [], slots: { Root: [{ model: 'm1', condition: null, label: 'Standard', material_id: null }] }, stats: { 'ClipInfos.Size': 12, 'DamageModes[0].Damage': 25, 'WeaponRanges.WeaponRange': 40 } },
+    { name: 'WEAPON_AUTORIFLE_ASSAULT', displayName: 'Kozlov KZ-59', specs: ['Kozlov KZ-59', 'Kozlov Hind'], hash: '0x77CB0C4D', model: 'w_ar_kozlov_01', group: 'longarm', archive: 'data.rpf', kind: 'drawable', loadouts: 8, parts: [], slots: {}, stats: { 'ClipInfos.Size': 30, 'DamageModes[0].Damage': 35, 'WeaponRanges.WeaponRange': 250 } },
     { name: 'WEAPON_FIRE', hash: '0xDF8E89EB', model: null, group: 'unarmed', archive: 'data.rpf', kind: null, loadouts: 0, parts: [], slots: {}, stats: {} },
     { name: 'VEHICLE_WEAPON_TANK', hash: '0x73F7C04B', model: 'w_ammo_120mm_01', group: 'unarmed', archive: 'data.rpf', kind: null, loadouts: 0, parts: [], slots: {}, stats: {} },
   ] });
-  console.assert(lw.rows.length === 1 && lw.rows[0].name === 'WEAPON_TOOL_FUELCAN' && lw.rows[0].info.model === 'prop_am_fuel_can_01a' && lw.rows[0].info.clip === '12' && lw.rows[0].hay.includes('m1') && lw.rows[0].hay.includes('prop_am_fuel_can_01a'), 'weapons loader');
+  console.assert(lw.rows.length === 2 && lw.rows[0].group === 'tool' && lw.rows[1].group === 'autorifle' && lw.rows[1].disp === 'Kozlov KZ-59' && lw.rows[0].hay.includes('standard') && lw.rows[1].hay.includes('kozlov hind') && sortCatRows(lw.rows, 'damage')[0].name === 'WEAPON_AUTORIFLE_ASSAULT', 'weapons loader');
   const lp = loadPeds({ kits: [{ name: 'a_f_test', archive: 'packs.rpf', characters: 5, tags: { age: ['young'] }, slots: {} }] });
   console.assert(lp.rows[0].group === 'a', 'peds loader');
   const ls = loadScripts({ programs: [{ hash: '0x1', name: null, path: 'a/b/c', size: 10, functions: 2, natives: { '0xAA': 3, '0xBB': 7 } }] });

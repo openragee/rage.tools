@@ -75,8 +75,16 @@ async function main([treeFile, programFile, resolvedFile, nativesFile, structsFi
     for (const name of namesOf(JSON.parse(readFileSync(join(viDataDir, kind + '.json'), 'utf8'))))
       if (!/^hash_/.test(name)) add(hex32(joaat(name)), name, 'model');
   const isPlayerWeapon = w => w.name === 'WEAPON_UNARMED' || (w.loadouts > 0 && !!w.model && !/^VEHICLE_WEAPON_/i.test(w.name || ''));
-  for (const w of JSON.parse(readFileSync(join(viDataDir, 'weapons.json'), 'utf8')).weapons)
+  for (const w of JSON.parse(readFileSync(join(viDataDir, 'weapons.json'), 'utf8')).weapons) {
     if (w.name && !/^hash_/.test(w.name)) add(hex32(joaat(w.name)), w.name, isPlayerWeapon(w) ? 'weapon' : 'joaat');
+    for (const sl of Object.keys(w.slots || {})) if (!/^0x/i.test(sl)) add(hex32(joaat(sl)), sl, 'joaat');
+  }
+  for (const v of JSON.parse(readFileSync(join(viDataDir, 'vehicles.json'), 'utf8')).vehicles) {
+    const m = v.model || {};
+    if (m.vehicleClass && !/^0x/i.test(m.vehicleClass)) add(hex32(joaat(m.vehicleClass, true)), m.vehicleClass, 'parser');
+    for (const f of ['vehicleMakeName', 'gameName', 'handlingId'])
+      if (m[f] && typeof m[f] === 'string' && !/^0x/i.test(m[f])) add(hex32(joaat(m[f])), m[f], 'joaat');
+  }
 
   const natives = JSON.parse(readFileSync(nativesFile, 'utf8'));
   for (const [space, group] of Object.entries(natives)) if (group && typeof group === 'object')
