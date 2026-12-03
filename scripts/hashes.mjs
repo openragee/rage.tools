@@ -74,8 +74,9 @@ async function main([treeFile, programFile, resolvedFile, nativesFile, structsFi
   for (const [kind, namesOf] of modelLists)
     for (const name of namesOf(JSON.parse(readFileSync(join(viDataDir, kind + '.json'), 'utf8'))))
       if (!/^hash_/.test(name)) add(hex32(joaat(name)), name, 'model');
+  const isPlayerWeapon = w => w.name === 'WEAPON_UNARMED' || (w.loadouts > 0 && !!w.model && !/^VEHICLE_WEAPON_/i.test(w.name || ''));
   for (const w of JSON.parse(readFileSync(join(viDataDir, 'weapons.json'), 'utf8')).weapons)
-    if (w.name && !/^hash_/.test(w.name)) add(hex32(joaat(w.name)), w.name, 'weapon');
+    if (w.name && !/^hash_/.test(w.name)) add(hex32(joaat(w.name)), w.name, isPlayerWeapon(w) ? 'weapon' : 'joaat');
 
   const natives = JSON.parse(readFileSync(nativesFile, 'utf8'));
   for (const [space, group] of Object.entries(natives)) if (group && typeof group === 'object')

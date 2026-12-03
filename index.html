@@ -1222,7 +1222,7 @@ const KINDS = {
   vehicles: { pics: true, counted: true, title: 'Vehicles', path: '', noPath: true, group: 'Class', parts: 'Parts', label: plain, load: loadVehicles,
     note: 'Every vehicle the game defines, from its own vehicle records.' },
   weapons: { pics: true, counted: true, title: 'Weapons', path: 'models/weapons/', flat: true, group: 'Type', parts: 'Parts', label: plain, load: loadWeapons,
-    note: 'Every weapon the game defines, from its own weapon records, listed by the weapon name hash key used in scripts.' },
+    note: 'Player-usable weapons from the game\'s weapon records, listed by the weapon name hash key used in scripts.' },
   peds: { pics: true, title: 'Peds', path: 'packs/base/data/character_kits_streamed/', flat: true, group: 'Prefix', parts: '', label: plain, load: loadPeds,
     note: 'Each row is a character kit, the set of parts a ped is built from. 1,643 kits have no name yet and are left out.' },
   objects: { pics: true, title: 'Objects', path: 'levels/americas/props/', group: 'Set', parts: 'Detail levels', label: plain, load: loadObjects },
@@ -1257,8 +1257,9 @@ function loadVehicles(d) {
   });
   return { groups: [...new Set(rows.map(r => r.group))].sort(), rows };
 }
+const playerWeapon = w => w.name === 'WEAPON_UNARMED' || (w.loadouts > 0 && !!w.model && !/^VEHICLE_WEAPON_/i.test(w.name || ''));
 function loadWeapons(d) {
-  const rows = d.weapons.map(w => {
+  const rows = d.weapons.filter(playerWeapon).map(w => {
     const name = w.name || ('hash_' + w.hash.slice(2)), hash = joaat(name), parts = w.parts || [];
     const model = w.model || '', modelHash = model ? '0x' + hex8(joaat(model)) : '';
     const opts = Object.values(w.slots || {}).flatMap(l => l.map(o => o.model)).join(' ');
@@ -1784,8 +1785,12 @@ function selftest() {
   console.assert(plural(1, 'parts') === '1 part' && plural(2, 'parts') === '2 parts' && shortGroup('roadside/am_benches') === 'benches' && shortGroup('commercial/am_shop_grocery') === 'shop grocery', 'card captions');
   const lv = loadVehicles({ vehicles: [{ name: 'airbus', archive: 'levels.rpf', kind: 'fragment', parts: ['p1'], model: { vehicleClass: 'VC_SERVICE', type: 'VEHICLE_TYPE_CAR', gameName: 'airbus', handlingId: 'airbus' }, handling: {}, performance: null }] });
   console.assert(lv.rows[0].group === 'service' && lv.rows[0].info.type === 'car' && lv.rows[0].count === 1, 'vehicles loader');
-  const lw = loadWeapons({ weapons: [{ name: 'WEAPON_TOOL_FUELCAN', hash: '0x018F98F8', model: 'prop_am_fuel_can_01a', group: 'unarmed', archive: 'data.rpf', kind: null, loadouts: 1, parts: [], slots: { Root: [{ model: 'm1', condition: null, material_id: null }] }, stats: { 'ClipInfos.Size': 12 } }] });
-  console.assert(lw.rows[0].name === 'WEAPON_TOOL_FUELCAN' && lw.rows[0].info.model === 'prop_am_fuel_can_01a' && lw.rows[0].info.clip === '12' && lw.rows[0].hay.includes('m1') && lw.rows[0].hay.includes('prop_am_fuel_can_01a'), 'weapons loader');
+  const lw = loadWeapons({ weapons: [
+    { name: 'WEAPON_TOOL_FUELCAN', hash: '0x018F98F8', model: 'prop_am_fuel_can_01a', group: 'unarmed', archive: 'data.rpf', kind: null, loadouts: 1, parts: [], slots: { Root: [{ model: 'm1', condition: null, material_id: null }] }, stats: { 'ClipInfos.Size': 12 } },
+    { name: 'WEAPON_FIRE', hash: '0xDF8E89EB', model: null, group: 'unarmed', archive: 'data.rpf', kind: null, loadouts: 0, parts: [], slots: {}, stats: {} },
+    { name: 'VEHICLE_WEAPON_TANK', hash: '0x73F7C04B', model: 'w_ammo_120mm_01', group: 'unarmed', archive: 'data.rpf', kind: null, loadouts: 0, parts: [], slots: {}, stats: {} },
+  ] });
+  console.assert(lw.rows.length === 1 && lw.rows[0].name === 'WEAPON_TOOL_FUELCAN' && lw.rows[0].info.model === 'prop_am_fuel_can_01a' && lw.rows[0].info.clip === '12' && lw.rows[0].hay.includes('m1') && lw.rows[0].hay.includes('prop_am_fuel_can_01a'), 'weapons loader');
   const lp = loadPeds({ kits: [{ name: 'a_f_test', archive: 'packs.rpf', characters: 5, tags: { age: ['young'] }, slots: {} }] });
   console.assert(lp.rows[0].group === 'a', 'peds loader');
   const ls = loadScripts({ programs: [{ hash: '0x1', name: null, path: 'a/b/c', size: 10, functions: 2, natives: { '0xAA': 3, '0xBB': 7 } }] });
